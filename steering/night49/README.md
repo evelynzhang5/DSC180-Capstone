@@ -17,8 +17,15 @@ it before every unit of work. Stage caps:
 | 3 | 1.5 |
 | 4 | 2.0 |
 
-**GPU type.** **A30 only** (amended Nov 27, 21:30, before any output). A pending pod waits in the queue with no fallback. Each
-session's GPU and record count are logged (`gpu_sessions.jsonl`).
+**GPU type.** **GTX 1080 Ti (11 GB)** (amended Nov 28, 07:05, before any output).
+- The earlier A30-only rule (Nov 27, 21:30) left the pod pending for about 9.5 h.
+- DSMLP's admission check gives every DSC180A_FA26_001 GPU pod `gpu-class=small` (verified with server-side dry runs), and the
+  only small-class A30, n57, has been disabled since the workspace-mount failures reported on Nov 26.
+- The 1080 Ti is the only small-class GPU currently schedulable.
+- Budget caps and stop rules are unchanged. The slower GPU means fewer configurations fit under each cap; unfinished work is
+  reported as not run, never extrapolated.
+
+Each session's GPU and record count are logged (`gpu_sessions.jsonl`).
 
 **Stop rules.**
 - A failed check stops the stages that depend on it.

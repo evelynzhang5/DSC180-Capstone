@@ -1,6 +1,6 @@
 #!/bin/bash
 # Login-node cron job (every 10 min): keeps one night-49 pod alive until DONE or FAILED, then removes itself.
-# A30 only. A pending pod waits in the queue; a pod stuck initialising (mount failure) > 15 min is relaunched.
+# GPU: 1080ti (amended Nov 28 07:05; the course is limited to gpu-class=small and the only small A30, n57, is disabled). A pending pod waits in the queue; a pod stuck initialising (mount failure) > 15 min is relaunched.
 export USER=${USER:-$(id -un)} LOGNAME=${LOGNAME:-$(id -un)}   # cron sets neither; kubevars.sh needs USER
 export PATH=/usr/local/bin:/usr/bin:/bin
 source /opt/launch-sh/lib/kubevars.sh
@@ -9,6 +9,7 @@ W=/dsmlp/workspaces-fs05/DSC180A_FA26_001/home/yuz271
 N=$W/DSC180-Capstone/outputs/night49
 P=n49
 mkdir -p $N
+GPU=1080ti
 launch() {
   echo "$(date '+%F %T') launching $P on $1"
   echo "$1" > $N/launch_gpu
@@ -31,12 +32,12 @@ if [ -n "$st" ]; then
   age=$(( $(date +%s) - $(date -d "$created" +%s) ))
 fi
 case "$st" in
-  "") launch a30 ;;
+  "") launch $GPU ;;
   Running|ContainerCreating|PodInitializing) : ;;
-  Pending) : ;;                                   # A30 only (user decision): wait in the queue, no fallback
+  Pending) : ;;                                   # wait in the queue
   Init*)
     if [ $age -gt 900 ]; then
-      echo "$(date '+%F %T') stuck initialising ${age}s: $line"; kubectl delete pod $P --wait=true; launch a30
+      echo "$(date '+%F %T') stuck initialising ${age}s: $line"; kubectl delete pod $P --wait=true; launch $GPU
     fi ;;
-  *) echo "$(date '+%F %T') pod ended ($st); relaunching"; kubectl delete pod $P --wait=true; launch a30 ;;
+  *) echo "$(date '+%F %T') pod ended ($st); relaunching"; kubectl delete pod $P --wait=true; launch $GPU ;;
 esac
