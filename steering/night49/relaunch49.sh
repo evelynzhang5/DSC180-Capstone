@@ -1,5 +1,5 @@
 #!/bin/bash
-# Login-node cron job (every 10 min): keeps one night-49 pod alive until DONE or FAILED, then removes itself.
+# Login-node cron job (every 10 min): keeps one night-49 pod alive until DONE and elig/DONE (or FAILED), then removes itself.
 # GPU: 1080ti (amended Nov 28 07:05; the course is limited to gpu-class=small and the only small A30, n57, is disabled). A pending pod waits in the queue; a pod stuck initialising (mount failure) > 15 min is relaunched.
 export USER=${USER:-$(id -un)} LOGNAME=${LOGNAME:-$(id -un)}   # cron sets neither; kubevars.sh needs USER
 export PATH=/usr/local/bin:/usr/bin:/bin
@@ -21,7 +21,7 @@ if echo "$line" | grep -q -E "refused|Unable to connect|error: You must be logge
 echo "$line" | grep -q NotFound && line=""
 st=$(echo "$line" | awk '{print $3}')
 echo "$(date '+%F %T') tick: pod ${st:-none}"
-if [ -f $N/DONE ] || [ -f $N/FAILED ]; then
+if { [ -f $N/DONE ] && [ -f $N/elig/DONE ]; } || [ -f $N/FAILED ]; then
   if [ -n "$st" ] && [ "$st" != "Running" ]; then kubectl delete pod $P --wait=false; fi
   if [ -z "$st" ]; then crontab -l | grep -v relaunch49 | crontab -; echo "$(date '+%F %T') program finished; cron entry removed"; fi
   exit 0

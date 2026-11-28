@@ -174,6 +174,30 @@ Not run on GPU tonight. Three reasons:
 The report states the objective options (absolute vs added) and the validation tests a predictor must pass, per the
 review's stop rule: stop with a diagnosis rather than train a misleading predictor.
 
+## Follow-up: Stage 2 coverage check (frozen Nov 28, 12:30, before it ran)
+
+**Why.** Stage 2 hit its 1.0 GPU-hour cap after 10 of the 12 planned pairs. Only 8 of those 10 were blur-measurable,
+and check 3 needs ≥ 10 measurable. So the frozen decision was never made, and Stage 4 stays skipped.
+
+**What runs** (`elig49.py`): in the same pod job after the driver writes DONE, on the same ledger (8-hour total; it
+does not run if the budget is spent). Baseline only, with no steering edit:
+- for every CamEdit val pair (49) in sha1 order, the unedited immediate reference at k_c and its continuation;
+- blur-region tiles;
+- known disk blur r = 1 and r = 3;
+- the real CamEdit blurred counterpart.
+
+Pairs 1–10 must reproduce Stage 2's logged controls (determinism check).
+
+**Rule, fixed now:**
+- **If planned pairs 11 and 12 are both measurable with controls in range,** completing them can resolve the original
+  test (10 measurable). Running them is a separate GPU request, not part of tonight's budget, and goes to the user
+  first.
+- **Otherwise the original 12-pair test cannot pass check 3,** and any further test is an explicitly amended one:
+  - **Eligibility:** baseline-measurable with controls in range, from `elig.json` only.
+  - **Selection:** the first 12 eligible val pairs in sha1 order.
+  - Fixed before any intervention is run on newly selected pairs. Pairs are never swapped after outcomes are seen.
+  - Disclosure: the descriptive rows of pairs 1–10 have already been seen (`ablate49.py`).
+
 ## Outcome labels used in the report
 
 - Learned direction works locally but fails during generation → investigate transfer or persistence.
