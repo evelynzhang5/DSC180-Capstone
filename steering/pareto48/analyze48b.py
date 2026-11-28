@@ -56,6 +56,7 @@ def summarize(rows):
         bias_med=q([r["r"] - T for r in meas], 50),
         scene_med_meas=q(sc_m, 50), scene_q1_meas=q(sc_m, 25), scene_q3_meas=q(sc_m, 75),
         scene_med_all=q([r["scene"] for r in R], 50),
+        dino_subj_med=q([r["dino_subj"] for r in R], 50), iou_med=q([r["iou"] for r in R], 50),
         _flags=dict(ont_pres={c: o and r["preserved"] for c, o, r in zip(cs, ont, R)},
                     resp_pres={c: r["response"] and r["preserved"] for c, r in zip(cs, R)}),
     )
@@ -67,6 +68,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--phase", default="layers_full")
     ap.add_argument("--layers", default="attn,late,mid")
+    ap.add_argument("--pilot", default=None, help="pilot records.jsonl for the BokehDiff point and post-hoc control")
     a = ap.parse_args()
     layers = a.layers.split(",")
     os.makedirs(a.out, exist_ok=True)
@@ -101,13 +103,22 @@ def main():
                        max_resp_pres=max(c["resp_pres"] for c in cf), max_ont_pres=max(c["ont_pres"] for c in cf),
                        max_on_target=max(c["on_target"] for c in cf))
     fl = summarize(floor) if floor else None
+    pilot = {}
+    if a.pilot and os.path.exists(a.pilot):
+        pr = defaultdict(list)
+        for ln in open(a.pilot):
+            r = json.loads(ln)
+            if r["split"] == "dev" and r["method"] in ("bokeh", "posthoc"):
+                pr[r["method"]].append(r)
+        pilot = {k: summarize(v) for k, v in pr.items()}
     out = dict(configs=[dict(method=k[0], layer=k[1], m=k[2], sched=k[3],
                              **{kk: vv for kk, vv in v.items() if not kk.startswith("_")}) for k, v in sorted(S.items())],
                learned_vs_random=tests, n_tests=len(tests), gate=gate,
-               floor={kk: vv for kk, vv in fl.items() if not kk.startswith("_")} if fl else None)
+               floor={kk: vv for kk, vv in fl.items() if not kk.startswith("_")} if fl else None,
+               pilot={k: {kk: vv for kk, vv in v.items() if not kk.startswith("_")} for k, v in pilot.items()})
     json.dump(out, open(f"{a.out}/layers48b.json", "w"), indent=1, default=float)
     write_md(out, f"{a.out}/layers48b.md")
-    plot(S, fl, layers, f"{a.out}/pareto_layers.png")
+    plot(S, fl, layers, f"{a.out}/pareto_layers.png", pilot)
     print(open(f"{a.out}/layers48b.md").read())
 
 
@@ -119,19 +130,23 @@ def write_md(o, path):
         f = o["floor"]
         L += [f"**Hardware floor** (unsteered on this GPU vs the pilot's references): scene change median "
               f"{f['scene_med_all']:.3f}; response {f['response']}/{f['n']}; measurable {f['measurable']}.", ""]
-    L += ["## Per layer", "", "| layer | frozen gate (need) | best response ∧ preserved | best on target | "
+    L += ["The frozen gate (response ∧ preserved, response = r ≥ 1 px or detail loss when unmeasurable) is reported "
+          "unchanged. **On target ∧ preserved is the additional target-based analysis** (Nov 27 amendment). Detail loss "
+          "is not read as blur where content changes.", "", "## Per layer", "", "| layer | frozen gate (need) | best response ∧ preserved | best on target | "
           "**best on target ∧ preserved** |", "|---|---|---|---|---|"]
     for k, g in o["gate"].items():
         L.append(f"| {k} | {'PASS' if g['frozen_gate_pass'] else 'fail'} ({g['need']}) | {g['max_resp_pres']} | "
                  f"{g['max_on_target']} | **{g['max_ont_pres']}** |")
     L += ["", "## Configurations", "", "| method | layer | m | steps | response | preserved | resp ∧ pres | on target | "
-          "**on target ∧ pres** | measurable | \\|r−3\\| med [IQR] | scene (measurable) med [IQR] | scene (all) |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "**on target ∧ pres** | measurable | \\|r−3\\| med [IQR] | scene (measurable) med [IQR] | scene (all) | "
+          "subject DINOv2 | subject IoU |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for c in o["configs"]:
         L.append(f"| {c['method']} | {c['layer']} | {c['m']:g} | {c['sched']} | {c['response']} | {c['preserved']} | "
                  f"{c['resp_pres']} | {c['on_target']} | **{c['ont_pres']}** | {c['measurable']}/{c['n']} | "
                  f"{c['err_med']:.2f} [{c['err_q1']:.2f}, {c['err_q3']:.2f}] | {c['scene_med_meas']:.3f} "
-                 f"[{c['scene_q1_meas']:.3f}, {c['scene_q3_meas']:.3f}] | {c['scene_med_all']:.3f} |")
+                 f"[{c['scene_q1_meas']:.3f}, {c['scene_q3_meas']:.3f}] | {c['scene_med_all']:.3f} | "
+                 f"{c['dino_subj_med']:.3f} | {c['iou_med']:.3f} |")
     L += ["", f"## Learned vs random ({o['n_tests']} exact sign tests, unadjusted)", "",
           "The random control replaces only the activation direction and keeps the learned noise-alignment term.", "",
           "| layer | m | steps | outcome | learned only | random only | p |", "|---|---|---|---|---|---|---|"]
@@ -141,7 +156,7 @@ def write_md(o, path):
     open(path, "w").write("\n".join(L) + "\n")
 
 
-def plot(S, fl, layers, path):
+def plot(S, fl, layers, path, pilot=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -164,6 +179,15 @@ def plot(S, fl, layers, path):
     if fl and fl["measurable"]:
         ax.axhline(fl["scene_med_all"], color="#999", lw=0.8, ls=":")
         ax.text(ax.get_xlim()[1], fl["scene_med_all"], " unsteered floor", va="bottom", ha="right", fontsize=7, color="#777")
+    for k, v in (pilot or {}).items():
+        if k == "bokeh":
+            ax.plot(v["err_med"], v["scene_med_meas"], "s", color="#1b7f3b", ms=9)
+            ax.annotate(f"BokehDiff (pilot, {v['measurable']}/{v['n']} measurable)", (v["err_med"], v["scene_med_meas"]),
+                        fontsize=7, xytext=(6, -10), textcoords="offset points", color="#1b7f3b")
+        else:
+            ax.plot(v["err_med"], 0.0, "*", mfc="white", mec="#555", ms=11)
+            ax.annotate("post-hoc blur: constructed control\n(scene change 0 by construction; not a validated winner)",
+                        (v["err_med"], 0.0), fontsize=6.5, xytext=(6, 4), textcoords="offset points", color="#555")
     ax.axvline(TOL, color="#999", lw=0.8, ls="--")
     ax.text(TOL, ax.get_ylim()[1], " on-target tolerance", va="top", fontsize=7, color="#777")
     ax.set_xlabel("|measured added blur − 3 px|  (px; median over measurable scenes, IQR bars)")

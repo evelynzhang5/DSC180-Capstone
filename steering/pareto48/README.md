@@ -630,6 +630,10 @@ fair test. Dev prompts only; **the 12 confirmation prompts stay ungenerated.**
 - **Hardware floor:** `narfm|mid|m0|all` (s = 0, γ = 0, the unsteered baseline on this GPU), scored against the
   pilot's frozen references.
 - **Order** (resumable after a pod limit): learned attn, late, mid; then random attn, late, mid.
+- **Order amendment (Nov 27, before any output):** the sweep is Stage 1 of the night-49 program
+  (`steering/night49/README.md`), under a GPU-hour cap. So each configuration runs learned then random back to back,
+  and partial coverage stays paired. Layer-major order: attn, late, then mid (mid already has full pilot coverage);
+  within a layer, steps late, middle, all, early; strengths 0.5, 1, 2.
 
 **Scoring:** the pilot's frozen references, regions, metrics and rules (`rules48.json`, centroid 36.7 px), on the 10
 eligible dev scenes.

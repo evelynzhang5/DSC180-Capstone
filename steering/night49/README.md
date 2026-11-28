@@ -1,0 +1,174 @@
+# Night 49: does the learned blur direction cause blur, and does targeting the background and the steps help?
+
+Frozen before any output of this program existed (Nov 27, 2026). Dev data only; **the 12 held-out prompts are not
+generated.** No refocusing, no glass training. Driver: `night49.py`, run by `night49.sh` on DSMLP pods. A cron job
+on the login node (`relaunch49.sh`) relaunches the pod after the 6-hour pod limit, so the run does not depend on a
+laptop. Outputs:
+- Stage 1: `outputs/pareto48L/`;
+- Stages 2–4 and the ledger: `outputs/night49/`.
+
+**GPU budget.** At most **8.0 GPU-hours** of pod run time, excluding queue time. The driver keeps a ledger and checks
+it before every unit of work. Stage caps:
+
+| stage | cap (GPU h) |
+|---|---|
+| 1 | 3.0 |
+| 2 | 1.0 |
+| 3 | 1.5 |
+| 4 | 2.0 |
+
+**GPU type.** An A30 is requested first; after 30 minutes pending the relaunch falls back to a 1080 Ti. Each
+session's GPU and record count are logged (`gpu_sessions.jsonl`).
+
+**Stop rules.**
+- A failed check stops the stages that depend on it.
+- Budget left over is not spent for its own sake.
+- When the driver finishes it writes `DONE`, the pod exits, and the cron job removes itself.
+
+## Stage 1: finish and assess the layer sweep
+
+- **What runs:** `pareto48` "Full layer sweep" with its Nov 27 amendments: learned/random pairs, layer-major attn,
+  late, mid. Missing configurations are resumed, never rerun. The frozen gate and verdict are kept unchanged.
+- **Scoring:** `analyze48b.py`. On target ∧ preserved is the clearly labelled target-based analysis; |r − 3| on the
+  same measurable scenes; coverage shown.
+- **Figure, also showing:**
+  - the pilot's BokehDiff point;
+  - post-hoc blur, labelled as a **constructed control** (it is the scene-change reference itself).
+- **Layers carried into Stage 2, frozen rule:** rank the layers that have ≥ 6 learned configurations by
+  1. best on target ∧ preserved;
+  2. then best response ∧ preserved;
+  3. then lowest median |r − 3| among configurations with ≥ 5 measurable scenes.
+
+  Take the top two. If fewer than two layers are covered, fill with `mid` (pilot coverage).
+
+## Stage 2: does the learned direction cause blur? (component ablation)
+
+**Data:** 12 CamEdit **val** pairs. Distinct scenes; the first 12 val ids in sha1 order. The directions were trained
+on the train split, and val was used only for RFM early stopping. These pairs are diagnostic dev data.
+
+**Setup:**
+- **Noise level:** the 50-step schedule index k_c whose σ is closest to 0.344 (the collection level). Both σ values
+  are reported.
+- **Model call:** empty prompt, a single conditional call, as in collection.
+- **Noise:** the sharp latent is noised with the pair's seeded ε (`scene_seed`).
+
+**Edit at k_c, built with the sampler's arithmetic** (`SD.sample`):
+- x0 = x0c + s·(x0h − x0c) [activation] + γ·(W_class − W_full)(z/√ᾱ, σ) [noise alignment];
+- s = 4m and γ = γ0·m with the pilot's γ0;
+- the hook is h + w‖h‖ d̂ with w = 0.7·sign.
+
+**Conditions, predefined:**
+- m ∈ {0.5, 1}, sign ∈ {+, −} (the negative sign flips both d̂ and γ).
+- Components:
+  - `act` (activation only);
+  - `na` (noise alignment only; layer-independent, computed once);
+  - `full`;
+  - `rand_act`: seeded random d̂ of the same size, no noise alignment;
+  - `rand_full`: random d̂ **with the same noise-alignment term as `full`**.
+- Plus the zero edit.
+
+**Measured:**
+- **Immediate:** decoded x0 at k_c.
+- **Final after continuing DDIM to step 49:** `final_one` (edit at k_c only) and `final_all` (edit at k_c…49, the
+  persistence variant).
+- **Regions per pair, from the CamEdit pair itself:**
+  - *blur region:* local DoG(1→3) energy of the blurred source ≤ 0.6 × the sharp source, smoothed over 31 px;
+  - *focus region:* ratio ≥ 0.9.
+- **Blur:** disk-fit added radius (round 40 TileStack) on texture tiles in the blur region of the unedited reference
+  (immediate: unedited x0; final: unedited continuation); DoG ratio in the blur region.
+- **Preservation:**
+  - DINOv2 patch change 1 − cos against the same reference;
+  - low-pass ΔE;
+  - log DoG ratio in the focus region.
+
+**Checks (all must pass, or Stage 2 is invalid and Stage 4 is skipped):**
+1. The zero edit reproduces its matched baseline bit-for-bit (immediate and both finals).
+2. All outputs and measurements are finite where defined.
+3. Intended blur controls are detected on the immediate references: known disk blur r = 1 recovered within ±0.5 px,
+   and r = 3 within ±1.0 px, in ≥ 9 of the measurable pairs (≥ 10 measurable).
+4. The real CamEdit blurred counterpart, noised with the same ε, reads ≥ 0.5 px added radius in ≥ 8/12 pairs.
+
+**Question and rule** (per layer, m, sign +, component c ∈ {act, full}; at the immediate and `final_all` levels):
+- **Blur:** ≥ 8/12 measurable and median added radius ≥ 0.25 px.
+- **Beyond random:** the paired radius exceeds the matched random control (act vs rand_act, full vs rand_full) in
+  ≥ 10 of the pairs measurable for both (exact sign test p < 0.05 at n = 12).
+- **Preserved:** median DINOv2 change ≤ 0.05 and median ΔE ≤ 4.
+- **A credible learned blur response** = blur ∧ beyond random ∧ preserved for `act` or `full` at some layer and m, at
+  the immediate or `final_all` level.
+- The negative sign and `na` alone are reported, not decided.
+
+## Stage 3: transfer across noise levels (diagnostic; retraining only on evidence)
+
+**Noise levels:** schedule indices k ∈ {8, 25, 38, k_c, 48}. Same two layers; existing directions.
+
+**Reported:**
+- AUC and paired accuracy of the raw projection h·d̂ on the val + test scenes (scene split), from a fresh collection
+  of all 321 pairs at each k (seeded ε, empty prompt);
+- mean ‖h‖, the hook's added norm (w‖h‖), and ‖s(x0h − x0c)‖ / ‖x0c‖;
+- the Stage-2 immediate test (m = 1, sign +, act vs rand_act) repeated at each k;
+- split-half stability at the collection level: DualRFM retrained on even- and odd-sha1 train scenes (the pilot's
+  stored activations, same hyperparameters), with cosines between the halves and with the original, and test AUC.
+
+**Noise-level mismatch, frozen rule, per layer:** either
+- AUC ≥ 0.95 at k_c but ≤ 0.75 at some other k; or
+- median paired (act − rand_act) radius > 0.25 px at k_c but ≤ 0.05 px at some other k.
+
+**Only on a mismatch:** train band directions at k ∈ {8, 25, 38} (train split) and report their AUC, their cosine
+with the original, and the immediate test with each band direction. This is a new variant with the original as
+baseline; Stage 4 still uses the original directions (one factor at a time). High AUC is never read as effective
+steering.
+
+## Stage 4: masked steering and step-count pilot (only if Stage 2 finds a credible response)
+
+**Setup:**
+- **Layer:** the one with the credible response. If more than one has it, the better Stage-1 rank.
+- **Screening prompts:** 4 dev prompts (d01, d03, d04, d05).
+- **Noise alignment:** disabled (γ = 0) in every arm. A masked activation hook does not make an unmasked
+  noise-alignment update spatially selective.
+
+**Factors:**
+
+| factor | conditions |
+|---|---|
+| spatial | original edit; background-masked edit |
+| timing | last 5, 10, 20 steps |
+| direction | learned; matched random |
+| strength | m ∈ {1, 2} (s = 4m, w = 0.7) |
+
+**Masked edit:**
+- The hook adds (w‖h‖ d̂) ⊙ M with **no renormalisation**.
+- M is the frozen reference background mask (`regions/dev`), area-averaged to the layer's spatial grid (soft).
+- The ratio ‖edit ⊙ M‖ / ‖edit‖ is logged.
+- This is **reference-assisted steering**: it needs one unsteered render per prompt for the mask; that cost is
+  reported.
+
+**Advance to all 10 eligible dev prompts only if** both hold:
+- a configuration is on target ∧ preserved in ≥ 3/4 screening cases;
+- the learned direction beats its random control on paired |r − 3| in ≥ 3/4 cases (unmeasurable = worst; both
+  unmeasurable = tie, not better).
+
+**Selection, frozen before the expansion:** most on target ∧ preserved, then lowest median |r − 3|, then lowest
+median scene change. The selection is written before the 10-prompt run, which includes its random control.
+
+**Provisional dev success:** on target ∧ preserved in ≥ 7/10, with measurement failures counted explicitly. This is
+not held-out confirmation.
+
+## Stage 5: TFG target repair (diagnosis only tonight)
+
+Not run on GPU tonight. Three reasons:
+- **Target mismatch:** the guider requested an *absolute* predictor reading of 3 (`tfg48.BlurGuider`), while the task
+  is 3 px *added* relative to the unsteered image.
+- **No validated label:** the repair the review proposes is a reference-conditioned, σ-conditioned added-blur
+  predictor trained on model-predicted clean images of separate scenes. It needs a validated label for "added blur
+  on an intermediate estimate". A known blur added to an intermediate image defines an incremental transformation
+  only, not that image's absolute or final blur.
+- **Not testable unattended:** building and validating that predictor safely without supervision is beyond tonight.
+
+The report states the objective options (absolute vs added) and the validation tests a predictor must pass, per the
+review's stop rule: stop with a diagnosis rather than train a misleading predictor.
+
+## Outcome labels used in the report
+
+- Learned direction works locally but fails during generation → investigate transfer or persistence.
+- Masked steering improves target attainment and preservation → freeze for a later held-out test.
+- No useful response → report the tested limitations and stop; no new models or datasets.
