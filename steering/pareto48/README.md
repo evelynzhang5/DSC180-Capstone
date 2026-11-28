@@ -513,6 +513,9 @@ is in `results/report.md`. Note that its counts include the two excluded cases.
     reference (0/10 measurable).
   - **Random-direction control at the selected configuration:** it responds just as often (8/10 vs 7/10) with *less*
     scene change (0.25 vs 0.47). At this setting the learned blur direction does no better than a random one.
+    *Caveat (added Nov 27):* the random control replaced only the activation direction and kept the learned
+    noise-alignment term, so this shows the learned direction adds nothing *given that term*. It does not show
+    that the whole NA-RFM intervention is no better than an unguided random edit.
   - Late-third steering preserves the scene (10/10 at m 0.5) but adds only about 1 px, and 0/10 are on target.
 - **TFG:**
   - No configuration responds in ≥ 7/10 ("no repeatable response").
@@ -649,3 +652,19 @@ eligible dev scenes.
 - median and IQR per configuration over the 10 eligible scenes;
 - configurations with fewer than 5 measurable scenes in a separate strip, not on the axis;
 - learned and random directions shown separately.
+
+**Amendment, Nov 27, 2026, made before any sweep output existed.** It follows an external review. The frozen gate
+above is kept and reported as frozen, but it is not the primary outcome. It credits "response" for r ≥ 1 px, or
+for detail loss when blur is unmeasurable, so a layer could pass while missing 3 px.
+- **Primary reported outcome per configuration:** on target (measurable, |r − 3| ≤ 1.33) **and** preserved.
+  Unmeasurable blur never counts as on target.
+- **Accuracy axis:** median |r − 3| over measurable scenes. Signed r − 3 appears only in a supplementary bias plot.
+- **Same scene subset for both coordinates:** scene change is the median over the same measurable scenes, with
+  coverage (measurable / 10) printed at each point.
+- **Low coverage:** configurations with < 5 measurable scenes go in a separate strip, not dropped.
+- **Learned vs random:** compared on on-target ∧ preserved and on the frozen "response ∧ preserved" (exact sign
+  test, unadjusted, number of tests stated).
+- **Scope of the random control:** it replaces only the activation direction. It **keeps the learned noise-alignment
+  term** (γ·(W_class − W_full), from the blur class). It therefore tests the learned direction *given* that term, not
+  an unguided random intervention. The same applies to the pilot's random control.
+- **Script:** `analyze48b.py`; figure `results/layers/pareto_layers.png`.
