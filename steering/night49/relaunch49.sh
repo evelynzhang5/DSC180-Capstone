@@ -1,6 +1,6 @@
 #!/bin/bash
 # Login-node cron job (every 10 min): keeps one night-49 pod alive until DONE or FAILED, then removes itself.
-# Prefers an A30; a pod pending > 30 min, or stuck initialising (mount failure) > 15 min, is replaced by a 1080 Ti.
+# A30 only. A pending pod waits in the queue; a pod stuck initialising (mount failure) > 15 min is relaunched.
 export USER=${USER:-$(id -un)} LOGNAME=${LOGNAME:-$(id -un)}   # cron sets neither; kubevars.sh needs USER
 export PATH=/usr/local/bin:/usr/bin:/bin
 source /opt/launch-sh/lib/kubevars.sh
@@ -33,13 +33,10 @@ fi
 case "$st" in
   "") launch a30 ;;
   Running|ContainerCreating|PodInitializing) : ;;
-  Pending)
-    if [ $age -gt 1800 ] && [ "$(cat $N/launch_gpu 2>/dev/null)" = "a30" ]; then
-      echo "$(date '+%F %T') A30 pending ${age}s; switching to 1080 Ti"; kubectl delete pod $P --wait=true; launch 1080ti
-    fi ;;
+  Pending) : ;;                                   # A30 only (user decision): wait in the queue, no fallback
   Init*)
     if [ $age -gt 900 ]; then
-      echo "$(date '+%F %T') stuck initialising ${age}s: $line"; kubectl delete pod $P --wait=true; launch 1080ti
+      echo "$(date '+%F %T') stuck initialising ${age}s: $line"; kubectl delete pod $P --wait=true; launch a30
     fi ;;
   *) echo "$(date '+%F %T') pod ended ($st); relaunching"; kubectl delete pod $P --wait=true; launch a30 ;;
 esac

@@ -17,7 +17,7 @@ it before every unit of work. Stage caps:
 | 3 | 1.5 |
 | 4 | 2.0 |
 
-**GPU type.** An A30 is requested first; after 30 minutes pending the relaunch falls back to a 1080 Ti. Each
+**GPU type.** **A30 only** (amended Nov 27, 21:30, before any output). A pending pod waits in the queue with no fallback. Each
 session's GPU and record count are logged (`gpu_sessions.jsonl`).
 
 **Stop rules.**
