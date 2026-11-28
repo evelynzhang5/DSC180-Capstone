@@ -353,6 +353,45 @@ def edit_cfg(D, layer, comp, m, sign):
     return e
 
 
+def s2_pair(ctx, D, kc, p, layers, keep_grid=False):
+    """One Stage-2 pair: references, zero-edit checks, controls and every predefined condition."""
+    rows, checks = [], []
+    sh, bl = load_pair(p["id"])
+    blur, focus = pair_regions(sh, bl)
+    zt = D.noised(sh, p["id"], kc)
+    zb = D.noised(bl, p["id"], kc)
+    imm0, fin0, _ = D.run(zt, kc, None, persist=False)
+    mi = PairMeter(ctx.M, imm0, blur, focus)
+    mf = PairMeter(ctx.M, fin0, blur, focus)
+    # checks: zero edit through the edit code path
+    for persist in (False, True):
+        zi, zf_, _ = D.run(zt, kc, dict(act=True, gamma=0.0, layer=layers[0], d=D.direction(layers[0], "learned"),
+                                         w=0.0, s=C.S_BASE), persist)
+        checks.append(dict(pair=p["id"], persist=persist, imm_exact=bool(np.array_equal(zi, imm0)),
+                           fin_exact=bool(np.array_equal(zf_, fin0))))
+    # controls on the immediate reference
+    c = dict(pair=p["id"], n_tiles=len(mi.tiles))
+    for rk in (1.0, 3.0):
+        c[f"disk{rk:g}"] = mi(Mx.disk_blur(imm0, rk))["r"]
+    immb, _, _ = D.run(zb, kc, None, persist=False)
+    c["camedit_blurred"] = mi(immb)["r"]
+    conds = [("na", None, m, sg) for m, sg in SIGN_M]
+    conds += [(comp, layer, m, sg) for layer in layers for comp in ("act", "full", "rand_act", "rand_full")
+              for m, sg in SIGN_M]
+    ex = {}
+    for comp, layer, m, sg in conds:
+        e = edit_cfg(D, layer or layers[0], comp, m, sg)
+        imm, fone, info = D.run(zt, kc, e, persist=False)
+        _, fall, _ = D.run(zt, kc, e, persist=True)
+        r = dict(pair=p["id"], comp=comp, layer=layer, m=m, sign=sg, **info)
+        for lvl, img, meter in (("imm", imm, mi), ("final_one", fone, mf), ("final_all", fall, mf)):
+            r[lvl] = meter(img)
+        rows.append(r)
+        if m == 1.0 and sg == 1 and keep_grid:
+            ex[(comp, layer)] = (imm, fall)
+    return rows, checks, c, ((p["id"], imm0, fin0, immb, ex) if keep_grid else None)
+
+
 # ================================================================ Stage 2
 def s2(ctx, L, layers):
     if done("s2"):
@@ -366,43 +405,13 @@ def s2(ctx, L, layers):
         if not L.ok("s2"):
             finish("s2", status="capped", n_pairs=i)
             return jload(stage_file("s2"))
-        sh, bl = load_pair(p["id"])
-        blur, focus = pair_regions(sh, bl)
-        zt = D.noised(sh, p["id"], kc)
-        zb = D.noised(bl, p["id"], kc)
-        imm0, fin0, _ = D.run(zt, kc, None, persist=False)
-        mi = PairMeter(ctx.M, imm0, blur, focus)
-        mf = PairMeter(ctx.M, fin0, blur, focus)
-        # checks: zero edit through the edit code path
-        for persist in (False, True):
-            zi, zf_, _ = D.run(zt, kc, dict(act=True, gamma=0.0, layer=layers[0], d=D.direction(layers[0], "learned"),
-                                             w=0.0, s=C.S_BASE), persist)
-            checks.append(dict(pair=p["id"], persist=persist, imm_exact=bool(np.array_equal(zi, imm0)),
-                               fin_exact=bool(np.array_equal(zf_, fin0))))
-        # controls on the immediate reference
-        c = dict(pair=p["id"], n_tiles=len(mi.tiles))
-        for rk in (1.0, 3.0):
-            c[f"disk{rk:g}"] = mi(Mx.disk_blur(imm0, rk))["r"]
-        immb, _, _ = D.run(zb, kc, None, persist=False)
-        c["camedit_blurred"] = mi(immb)["r"]
-        ctrl.append(c)
-        conds = [("na", None, m, sg) for m, sg in SIGN_M]
-        conds += [(comp, layer, m, sg) for layer in layers for comp in ("act", "full", "rand_act", "rand_full")
-                  for m, sg in SIGN_M]
-        ex = {}
-        for comp, layer, m, sg in conds:
-            e = edit_cfg(D, layer or layers[0], comp, m, sg)
-            imm, fone, info = D.run(zt, kc, e, persist=False)
-            _, fall, _ = D.run(zt, kc, e, persist=True)
-            r = dict(pair=p["id"], comp=comp, layer=layer, m=m, sign=sg, **info)
-            for lvl, img, meter in (("imm", imm, mi), ("final_one", fone, mf), ("final_all", fall, mf)):
-                r[lvl] = meter(img)
-            rows.append(r)
-            if m == 1.0 and sg == 1 and i < 6:
-                ex[(comp, layer)] = (imm, fall)
-        if i < 6:
-            grid.append((p["id"], imm0, fin0, immb, ex))
-        log(f"s2 pair {i + 1}/12 {p['id']}: tiles {len(mi.tiles)}, controls {c}")
+        r_, k_, c_, g_ = s2_pair(ctx, D, kc, p, layers, keep_grid=i < 6)
+        rows += r_
+        checks += k_
+        ctrl.append(c_)
+        if g_:
+            grid.append(g_)
+        log(f"s2 pair {i + 1}/12 {p['id']}: tiles {c_['n_tiles']}, controls {c_}")
         (OUTN / "s2").mkdir(parents=True, exist_ok=True)
         (OUTN / "s2" / "rows.json").write_text(json.dumps(dict(rows=rows, checks=checks, controls=ctrl), default=float))
     L.tick()

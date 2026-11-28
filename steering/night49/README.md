@@ -375,3 +375,20 @@ Untested, and so not ruled out:
 
 Noise alignment produces measurable blur but fails preservation immediately. It has no matched control yet, because
 `rand_full` keeps it.
+
+## Completing Stage 2 with planned pairs 11 and 12 (frozen Nov 28, before it ran)
+
+**Approved by the user** after the coverage check showed both pairs measurable.
+
+**What runs:** `s2finish49.py`, one pod, with the same settings as pairs 1–10:
+- **Pairs:** exactly planned pairs 11 and 12 (0073154, 0079679).
+- **Unchanged:** checkpoint, GPU type (GTX 1080 Ti), layer (`mid`), k_c, conditions, controls and scoring.
+- **Code:** the per-pair code was moved into `s2_pair` without changing its logic, and the driver's `s2` now calls it.
+
+**Verdict:** the frozen `decide_s2`, unchanged, across all 12 planned pairs. Measurable and unmeasurable pairs are
+listed explicitly.
+
+**Bookkeeping:**
+- Runtime goes on the night-49 ledger as `s2_finish`.
+- The pairs 1–10 rows are kept as `rows_first10.json`.
+- No other stage runs, and the pod is released afterwards.
