@@ -174,6 +174,68 @@ Not run on GPU tonight. Three reasons:
 The report states the objective options (absolute vs added) and the validation tests a predictor must pass, per the
 review's stop rule: stop with a diagnosis rather than train a misleading predictor.
 
+## Stage 5 diagnosis: TFG's target is an absolute reading, the task is added blur
+
+No GPU was used. The evidence is round 48's code and audit (`steering/pareto48/README.md`, "C. TFG").
+
+**What the guider optimises.**
+- `tfg48.BlurGuider.get_guidance`:
+  - log p(x̂0) = −(P̄(decode(x̂0)) − T)², with T = `T_BLUR` = 3.0;
+  - P̄ is the predictor's mean reading over the background mask.
+- P was trained to read the **absolute** disk radius of a clean image's background.
+- The evaluator scores **added** radius: the steered final against the unsteered final of the same seed (disk fit on
+  the reference's tiles).
+
+**Why that mismatch matters.**
+1. **The guider stops at the wrong point.**
+   - If the unsteered image's background already reads b₀ (absolute), the guider is satisfied at about 3 − b₀ px of
+     added blur, not 3. It pushes toward sharpening if b₀ > 3.
+   - The undershoot grows with how blurry the prompt's background already is.
+   - The guider never sees the reference, so it cannot correct for this.
+2. **It reads blur on an intermediate estimate, which isn't the final image.**
+   - The x̂0 that TFG decodes is a posterior-mean estimate. Its softness depends on σ and mostly disappears by the
+     final step.
+   - The audit measured P's slope on known disk blur at 0.92 on clean references but 0.58 on in-trajectory x̂0, while
+     the disk fit stays at 1.01.
+   - An absolute reading of x̂0ₜ therefore mixes three things: the scene's own blur, the estimate's σ-dependent
+     softness, and the edit.
+3. **The audit's numbers are consistent with both effects.**
+   - P gained 2.3–2.4 px. The independent disk fit gained 1.1–1.8 px on the finals, measurable in only 5–7 of 10
+     cases.
+   - Gradients are correct (finite-difference error 0.18%), so TFG optimised this objective faithfully.
+   - Effect 1 (b₀ > 0) is a mechanism, not a measurement. Per-prompt b₀ was not logged and is the first number to
+     record.
+
+**Objective options.**
+
+| option | objective | needs | open problem |
+|---|---|---|---|
+| A. per-prompt absolute target | −(P̄(x̂0ₜ) − (b₀ + 3))², b₀ = P̄ of the unsteered final | one reference render per prompt (reference-assisted, as in Stage 4) | still reads σ-dependent softness (slope 0.58) |
+| B. difference of readings | −(P̄(x̂0ₜ) − P̄(x̂0ₜ^ref) − 3)², reference trajectory at the same step and seed | reference trajectory in lockstep (≈ 2× cost) | the shared softness cancels only to first order; slope < 1 still under-reads the edit |
+| C. added-blur predictor | −(Q(x̂0ₜ, x̂0ₜ^ref, σₜ) − 3)², Q trained to predict the **final** added radius | a validated label (below) | building and validating Q |
+
+**Label problem (why C was not built tonight).** "Added blur on an intermediate estimate" has no direct ground truth.
+Blurring x̂0ₜ with a known disk defines an increment applied to that image. It says nothing about the final image's
+blur after the remaining denoising steps. A usable label is the **final** added radius, measured by the disk fit on
+completed steered and unsteered trajectories, paired with every intermediate x̂0ₜ along them. That requires
+generating labelled trajectories. It cannot be done safely unattended.
+
+**Tests a predictor must pass before any guided run.** These follow the review's stop rule: if a test fails, stop and
+report rather than guide.
+1. **Final-image validity:** on held-out final images, Q(ref ⊛ disk r, ref) recovers r with slope 0.9–1.1 and
+   Spearman ≥ 0.95, matching the disk fit.
+2. **Intermediate calibration:** in each guided σ bin, Q(x̂0ₜ, x̂0ₜ^ref, σ) predicts the eventual final added radius
+   with slope 0.8–1.2 on held-out trajectories. This is the test P failed (0.58).
+3. **Nuisance invariance:**
+   - Halving the contrast, a median filter, and content change at matched DINOv2 distance each read below the
+     response of r = 1 px. These are the same gates P passed on clean images.
+4. **Exploitation check:**
+   - Gradient ascent on Q alone, applied to a frozen image, must raise the disk-fit radius by at least half of Q's
+     gain (the audit's E1).
+   - An independently trained second predictor must read at least half of Q's gain (E3).
+5. **Separation:** training scenes and prompts are disjoint from all dev and confirmation prompts. The 12 held-out
+   prompts stay ungenerated.
+
 ## Follow-up: Stage 2 coverage check (frozen Nov 28, 12:30, before it ran)
 
 **Why.** Stage 2 hit its 1.0 GPU-hour cap after 10 of the 12 planned pairs. Only 8 of those 10 were blur-measurable,
