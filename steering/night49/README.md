@@ -311,7 +311,7 @@ Files are in `results/`.
   "capped at 10 of 12 pairs".
 
 **Descriptive ablation (`results/ablation49.md`): not a verdict.**
-- **Noise alignment carries nearly all of the effect.** `full`, `na` and `rand_full` (random activation plus the same
+- **Noise alignment accounts for nearly all the measured response.** `full`, `na` and `rand_full` (random activation plus the same
   noise alignment) are nearly identical.
   - Immediate, m = 1, +: ≈ 1.05 px added radius (7/10 measurable) and DoG 0.90. DINOv2 change 0.085–0.092 exceeds the
     0.05 preservation limit.
@@ -434,10 +434,11 @@ in `s2_complete.json` are unadjusted for the 24 per-layer cells. None would pass
 - **The learned activation direction does not cause blur** at the collection noise level on the mid layer:
   - median added radius 0.06–0.13 px, the measurement floor;
   - no better than a random direction of the same norm (4–5 wins of 10);
-  - it preserves the scene because it barely changes it (edit size 0.04).
-- **Every blur response comes from the noise-alignment term.**
-  - `full` and `rand_full` (random activation, same noise alignment) are equivalent: 1.05 vs 1.02 px immediately,
-    0.57 vs 0.43 px at `final_all`.
+  - it preserves the scene, but preservation with a negligible blur response is not useful control. A likely reason
+    is that the edit is small (0.04 of ‖x0c‖); that is an interpretation, not tested.
+- **Noise alignment accounts for nearly all the measured response.**
+  - `full` and `rand_full` (random activation, same noise alignment) are close: 1.05 vs 1.02 px immediately, 0.57 vs
+    0.43 px at `final_all`. That is closeness, not proof of an exact decomposition.
   - `na` alone gives 1.00 px immediately and 0.43 px at `final_all`.
   - At m = 1 that response fails preservation: DINOv2 0.08–0.09 immediately, and 0.05–0.06 at `final_all`.
 - **Scope:** one layer (`mid`), one edit noise level (k_c, σ 0.346), w = 0.7, s = 4m with m ≤ 1, empty prompt, and 12
@@ -450,11 +451,29 @@ in `s2_complete.json` are unadjusted for the 24 per-layer cells. None would pass
 review's words: the tested activation directions have not produced useful blur control. That is not a claim that
 steering cannot work.
 
-**Next step (proposed, not run).** A focused noise-alignment experiment with four arms:
-1. no intervention;
-2. activation edit only;
-3. noise alignment only;
-4. both.
+**Summary.** The tested activation direction can recognise blur (AUC ≈ 0.999), but adding it does not produce useful
+blur control. Noise alignment accounts for nearly all the measured response. This is a component diagnosis, not a
+successful method for controllable depth of field.
 
-Every random control states which component it randomizes, and noise alignment gets its own matched control. This is
-more justified than another layer or direction sweep.
+**Next step (proposed, not run).** The four-arm decomposition (none / activation / noise alignment / both) has now
+been run, so it is not repeated. The new question:
+
+> Does the blur-specific noise-alignment term produce more useful blur than an equally strong nonspecific
+> perturbation?
+
+| arm | purpose |
+|---|---|
+| no intervention | baseline |
+| blur-class noise alignment | candidate intervention |
+| shuffled-label noise alignment | tests whether the sharp/blurred labels carry useful information |
+| norm-matched random update | tests whether a generic perturbation gives a similar effect |
+
+**Design constraints.**
+- **Comparable controls:** the same training scenes, fitting procedure and update magnitudes.
+- **Seeds:** several random seeds for each control.
+- **Levels:** report immediate effects and final outputs, since the response weakens during continued denoising.
+- **Scope of the first test:** one fixed noise level and a small strength grid.
+- **Gate:** measurable blur ∧ preservation ∧ advantage over both controls, before any repeated-update or timing sweep.
+- **Data:** development data only; the held-out prompts stay ungenerated.
+
+This bears on the mentors' question because noise alignment is part of the implemented NA-RFM pipeline.
