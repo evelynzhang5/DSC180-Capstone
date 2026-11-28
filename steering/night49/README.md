@@ -392,3 +392,69 @@ listed explicitly.
 - Runtime goes on the night-49 ledger as `s2_finish`.
 - The pairs 1–10 rows are kept as `rows_first10.json`.
 - No other stage runs, and the pod is released afterwards.
+
+### Stage 2 verdict, all 12 planned pairs (Nov 28, 13:59)
+
+This supersedes the capped Stage 2 and the 10-pair ablation notes above. Files: `results/stages/s2_complete.json`
+and `results/ablation49.md` (12 pairs).
+
+**Run.**
+- Pairs 11–12 ran on a 1080 Ti (n06) and took 0.20 GPU-h.
+- **Ledger total: 5.82 h** of 8.0.
+- Pod `s2x` released.
+
+**Checks: all pass, so the test is valid.**
+- Zero edit bit-identical: 24/24.
+- All outputs finite.
+- 10/12 pairs measurable, with disk controls 10/10 (1 px) and 10/10 (3 px).
+- CamEdit blur ≥ 0.5 px: 10/12.
+- Measurable pairs: 0043536, 0061109, 0048063, 0052904, 0084926, 0080002, 0005341, 0084603, 0073154, 0079679.
+- **Unmeasurable pairs:**
+  - 0076853 (0 tiles in the blur region);
+  - 0061997 (1 tile; 2 are needed).
+
+**Verdict (frozen rule): no credible learned blur response.** At no layer, m or level does `act` or `full` meet
+blur ∧ beyond random ∧ preserved. Sign +, mid layer:
+
+| component | m | level | measurable | r median (random) | wins / losses vs random (n) | DINOv2 / ΔE | blur | beyond random | preserved |
+|---|---|---|---|---|---|---|---|---|---|
+| act | 0.5 | imm | 10 | 0.13 (0.13) | 5 / 4 (10) | 0.006 / 0.21 | no | no | yes |
+| act | 0.5 | final_all | 10 | 0.13 (0.13) | 5 / 4 (10) | 0.004 / 0.17 | no | no | yes |
+| act | 1 | imm | 10 | 0.06 (0.00) | 4 / 2 (10) | 0.016 / 0.41 | no | no | yes |
+| act | 1 | final_all | 10 | 0.13 (0.19) | 4 / 5 (10) | 0.013 / 0.35 | no | no | yes |
+| full | 0.5 | imm | 9 | 0.13 (0.13) | 1 / 6 (9) | 0.034 / 0.90 | no | no | yes |
+| full | 0.5 | final_all | 9 | 0.25 (0.13) | 4 / 3 (9) | 0.030 / 1.00 | yes | no | yes |
+| full | 1 | imm | 8 | 1.05 (1.02) | 5 / 3 (8) | 0.089 / 1.82 | yes | no | no |
+| full | 1 | final_all | 8 | 0.57 (0.43) | 3 / 4 (8) | 0.056 / 1.51 | yes | no | no |
+
+"Beyond random" needs ≥ 10 wins (exact sign test p < 0.05 at n = 12). The largest is 5. The exact sign-test p-values
+in `s2_complete.json` are unadjusted for the 24 per-layer cells. None would pass even unadjusted.
+
+**Reading.**
+- **The learned activation direction does not cause blur** at the collection noise level on the mid layer:
+  - median added radius 0.06–0.13 px, the measurement floor;
+  - no better than a random direction of the same norm (4–5 wins of 10);
+  - it preserves the scene because it barely changes it (edit size 0.04).
+- **Every blur response comes from the noise-alignment term.**
+  - `full` and `rand_full` (random activation, same noise alignment) are equivalent: 1.05 vs 1.02 px immediately,
+    0.57 vs 0.43 px at `final_all`.
+  - `na` alone gives 1.00 px immediately and 0.43 px at `final_all`.
+  - At m = 1 that response fails preservation: DINOv2 0.08–0.09 immediately, and 0.05–0.06 at `final_all`.
+- **Scope:** one layer (`mid`), one edit noise level (k_c, σ 0.346), w = 0.7, s = 4m with m ≤ 1, empty prompt, and 12
+  CamEdit val pairs.
+  - A larger activation edit, other layers, other noise levels, or prompted generation were not tested.
+  - **Noise alignment has not been tested against a control of its own.** `rand_full` randomizes only the activation
+    direction.
+
+**Outcome label (frozen list): "No useful response"** for the learned activation direction as tested. In the
+review's words: the tested activation directions have not produced useful blur control. That is not a claim that
+steering cannot work.
+
+**Next step (proposed, not run).** A focused noise-alignment experiment with four arms:
+1. no intervention;
+2. activation edit only;
+3. noise alignment only;
+4. both.
+
+Every random control states which component it randomizes, and noise alignment gets its own matched control. This is
+more justified than another layer or direction sweep.
