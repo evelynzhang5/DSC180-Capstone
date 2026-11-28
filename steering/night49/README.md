@@ -265,3 +265,113 @@ Pairs 1–10 must reproduce Stage 2's logged controls (determinism check).
 - Learned direction works locally but fails during generation → investigate transfer or persistence.
 - Masked steering improves target attainment and preservation → freeze for a later held-out test.
 - No useful response → report the tested limitations and stop; no new models or datasets.
+
+## Results (Nov 28, 2026)
+
+**Run.**
+- **Hardware:** one GTX 1080 Ti (n05), one pod session for the driver and one for the coverage check.
+- **GPU time:** **5.62 h** of 8.0, excluding queue time.
+
+| stage | used | cap |
+|---|---|---|
+| 1 | 3.43 h | 3.0 h |
+| 2 | 1.02 h | 1.0 h |
+| 3 | 0.97 h | 1.5 h |
+| coverage check | 0.20 h | |
+
+- **Stage 1 overran its cap by 0.43 h.** The budget is checked before each configuration starts, and the last one
+  began at 2.83 h.
+- **Release:** the pod was released at 13:00 and the cron entry removed itself at 13:10.
+- **Smoke test:** passed.
+- **Unsteered floor:** this GPU reproduces the pilot's references (scene change 0.008).
+
+Files are in `results/`.
+
+**Stage 1 (capped; attention layer only, 5 of 12 configurations; late and mid layers not run).**
+- **Configurations run:** late steps at m = 0.5, 1 and 2; middle steps at m = 0.5 and 1.
+- **On target ∧ preserved:** 0/10 in every learned configuration.
+- **Measurability:** the learned direction was measurable in only 1–4 of 10 scenes.
+- **Scene change:** it changed the scene far more than the matched random control (median 0.23–0.41 on all scenes,
+  against 0.06–0.17).
+- **Learned vs random:** 10 exact sign tests, unadjusted for multiple comparisons. None is significant, and every
+  nonzero difference favours random.
+- **Frozen gate:** fails for this layer.
+- **Ranking:** no layer reached the 6 configurations needed, so Stage 2 used `mid` by rule.
+- **Scope:** this is the attention layer at late and middle steps only. Early and all-step schedules and the other two
+  layers were not tested.
+
+**Stage 2 (capped after 10 of 12 pairs; frozen decision not made; Stage 4 therefore skipped).**
+- **Checks that ran:**
+  - zero edit bit-identical 20/20;
+  - all outputs finite;
+  - disk controls in range 8/8 measurable;
+  - CamEdit blur ≥ 0.5 px in 8/10.
+- **Why no decision:** only 8 of 10 pairs were measurable, and check 3 needs ≥ 10.
+- **The driver's Stage 4 log line is inaccurate.** It says "Stage 2 invalid (checks failed)"; the accurate reason is
+  "capped at 10 of 12 pairs".
+
+**Descriptive ablation (`results/ablation49.md`): not a verdict.**
+- **Noise alignment carries nearly all of the effect.** `full`, `na` and `rand_full` (random activation plus the same
+  noise alignment) are nearly identical.
+  - Immediate, m = 1, +: ≈ 1.05 px added radius (7/10 measurable) and DoG 0.90. DINOv2 change 0.085–0.092 exceeds the
+    0.05 preservation limit.
+  - `final_all`: 0.60 px (`na`) and 0.88 px (`full`), with DINOv2 change 0.051–0.057.
+  - `final_one`: back to the 0.13 px floor, so a single-step edit does not persist.
+  - Negative sign at `final_all`, m = 1: 0/10 measurable and DINOv2 change 0.29, so this term is not a symmetric blur
+    axis.
+- **The activation edit is small.**
+  - Size: ‖term‖/‖x0c‖ of 0.042 at m = 1, against 0.19 for noise alignment.
+  - Effect: 0.13 px, the measurement floor. Paired against random it wins 4–5 of 8 pairs and loses 1–3, with a median
+    difference of 0.00–0.13 px.
+  - Preservation is fine (DINOv2 change ≤ 0.016).
+- **Measurability:** the activation edit leaves it unchanged (8/10). Noise alignment lowers it (7/10, and 0–5/10 at the
+  negative sign).
+
+**Stage 3 (mid layer; complete).**
+
+| k | σ | AUC (val + test) | paired acc | mean ‖h‖ | x0 edit size (act, m = 1) | immediate act − rand_act (median, n both) |
+|---|---|---|---|---|---|---|
+| 8 | 5.63 | 0.870 | 0.960 | 712 | 0.191 | unmeasurable (0) |
+| 25 | 1.52 | 0.996 | 1.000 | 877 | 0.185 | 0.68 px (6) |
+| 38 | 0.62 | 0.999 | 1.000 | 973 | 0.082 | 0.13 px (9) |
+| **44 = k_c** | 0.346 (collection 0.344) | 0.999 | 1.000 | 992 | 0.042 | 0.00 px (10) |
+| 48 | 0.14 | 0.999 | 1.000 | 988 | 0.013 | 0.00 px (10) |
+
+- **Split-half:**
+  - the halves agree at cosine 0.82;
+  - each agrees with the original at 0.94–0.95;
+  - test AUC is 0.998 and 1.000.
+- **Mismatch rule:** not triggered. AUC never falls to 0.75 or below, and the immediate effect is not above 0.25 px at
+  k_c. No band directions were trained.
+- **Reading:**
+  - The direction *detects* blur at every noise level from σ 1.5 down.
+  - Its immediate *effect* is largest at high noise, which is also where the x0-level edit is largest (the same hook
+    gives a 4× larger x0 change at k = 25 than at k_c).
+  - So "effect versus noise level" is confounded with edit size. It is not evidence of transfer failure.
+  - The k = 25 value rests on 6 pairs and is descriptive.
+
+**Stage 4:** skipped, as the stop rule requires.
+
+**Stage 5:** see the diagnosis above. No GPU was used.
+
+**Coverage check (`results/elig.json`; baseline only, no interventions).**
+- **Determinism:** pairs 1–10 reproduce Stage 2's controls exactly (identical tile counts, maximum difference 0).
+- **Planned pairs 11 and 12** (0073154: 6 tiles; 0079679: 7 tiles) are both measurable with controls in range.
+- **The original test can therefore be resolved:**
+  - 10/12 measurable;
+  - disk controls 10/10;
+  - CamEdit blur ≥ 0.5 px in 10/12.
+- **Cost:** completing pairs 11–12 takes about 12 GPU-minutes on the 1080 Ti and is not yet run (user decision).
+- **All val pairs:** 44/49 are measurable with controls in range, if an amended test is ever needed.
+
+**Outcome label.** "No useful response" for the activation direction **as tested**:
+- the attention layer at late and middle steps;
+- the mid layer at one noise level with edit size 0.04.
+
+Untested, and so not ruled out:
+- the activation direction at a matched, larger edit size;
+- the late and mid layers in generation;
+- the original Stage 2 decision.
+
+Noise alignment produces measurable blur but fails preservation immediately. It has no matched control yet, because
+`rand_full` keeps it.

@@ -1,0 +1,17 @@
+{
+ "status": "done",
+ "mismatch": {
+  "mid": {
+   "auc_drop": false,
+   "effect_vanishes": false,
+   "mismatch": false
+  }
+ },
+ "k": [
+  8,
+  25,
+  38,
+  44,
+  48
+ ]
+}

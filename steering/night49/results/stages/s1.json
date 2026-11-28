@@ -1,0 +1,17 @@
+{
+ "capped": true,
+ "rank": [],
+ "top_layers": [
+  "mid"
+ ],
+ "gate": {
+  "attn": {
+   "need": 7,
+   "frozen_gate_pass": false,
+   "max_resp_pres": 0,
+   "max_ont_pres": 0,
+   "max_on_target": 2
+  }
+ },
+ "coverage": {}
+}
