@@ -35,7 +35,7 @@ def main():
     kc, _ = N.k_collect(ctx.sd)
     layer = N.jload(N.stage_file("s1"))["top_layers"][0]
     stored = json.loads((OUT / "rows.json").read_text())["rows"]
-    idx = {(r["pair"], r["comp"], r["m"], r["sign"]): r for r in stored}
+    idx = {(r["pair"], r["comp"], r["layer"], r["m"], r["sign"]): r for r in stored}
     rows = {"imm": [], "final_all": []}
     repro = []
     for p in N.diag_pairs()[:6]:
@@ -52,7 +52,7 @@ def main():
         for comp in COMPS:
             e = N.edit_cfg(D, layer, comp, 1.0, 1)
             imm, fall, _ = D.run(zt, kc, e, persist=True)
-            s = idx[(p["id"], comp, None if comp == "na" else layer, 1.0, 1)] if (p["id"], comp, None if comp == "na" else layer, 1.0, 1) in idx else None
+            s = idx[(p["id"], comp, None if comp == "na" else layer, 1.0, 1)]          # KeyError if missing
             a, b = mi(imm), mf(fall)
             if s:
                 repro.append(dict(pair=p["id"], comp=comp,
@@ -67,6 +67,7 @@ def main():
         N.log(f"s2grid {p['id']} done")
     for lvl, R in rows.items():
         Image.fromarray(np.concatenate(R, 0)).save(OUT / f"grid_{lvl}_m1.jpg", quality=90)
+    assert len(repro) == 6 * len(COMPS), len(repro)
     exact = all((np.isnan(x[0]) and np.isnan(x[1])) or x[0] == x[1] for r in repro for x in (r["imm_r"], r["fin_r"]))
     (OUT / "grid_repro.json").write_text(json.dumps(dict(exact=exact, rows=repro), default=float, indent=1))
     L.stage = None
