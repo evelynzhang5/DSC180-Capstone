@@ -499,11 +499,19 @@ def s3(ctx, L, layers, s2res):
     ks = sorted(set(K_STAGE3 + [kc]))
     pairs = camedit_pairs()
     out = dict(k=ks, sigma={k: sig[k] for k in ks}, layers=layers, auc={}, norms={}, immediate={})
+    prev = jload(OUTN / "s3" / "s3.json")             # resume after a pod limit: keep finished noise levels
+    if prev and prev.get("layers") == layers:
+        for key in ("auc", "norms", "immediate"):
+            out[key] = {l: {int(k): v for k, v in d.items()} for l, d in prev.get(key, {}).items()}
+        if "split_half" in prev and "error" not in prev["split_half"]:
+            out["split_half"] = prev["split_half"]
     hooks = {l: sd.hook(l) for l in layers}
     for l in layers:
         hooks[l].capture = True
     dirs = {l: ctx.dirs[l].float() for l in layers}
     for k in ks:
+        if all(k in out["immediate"].get(l, {}) for l in layers):
+            continue
         if not L.ok("s3"):
             out["capped_at_k"] = k
             break
@@ -559,9 +567,10 @@ def s3(ctx, L, layers, s2res):
     for l in layers:
         hooks[l].capture = False
     # split-half stability at the collection level, from the pilot's stored activations
-    if L.ok("s3"):
+    if "split_half" not in out and L.ok("s3"):
         try:
             out["split_half"] = split_half(layers)
+            (OUTN / "s3" / "s3.json").write_text(json.dumps(out, default=float, indent=1))
         except Exception as e:                          # diagnostic only; never stops the program
             import traceback
             out["split_half"] = dict(error=repr(e), tb=traceback.format_exc()[-2000:])
