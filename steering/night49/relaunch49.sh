@@ -15,6 +15,7 @@ launch() {
 }
 line=$(kubectl get pod $P --no-headers 2>/dev/null)
 st=$(echo "$line" | awk '{print $3}')
+echo "$(date '+%F %T') tick: pod ${st:-none}"
 if [ -f $N/DONE ] || [ -f $N/FAILED ]; then
   if [ -n "$st" ] && [ "$st" != "Running" ]; then kubectl delete pod $P --wait=false; fi
   if [ -z "$st" ]; then crontab -l | grep -v relaunch49 | crontab -; echo "$(date '+%F %T') program finished; cron entry removed"; fi
