@@ -933,3 +933,71 @@ mean 0.4–0.7, max 40–42 from batch splitting alone). Fix without loosening t
 recomputed from the **unedited** x̂0 (the references' arithmetic), then + √ᾱ_{t−1}·Δ0 — the same TFG update
 algebraically, and bitwise the reference when Δ0 = 0. The run stopped before select, as F2.2 requires; the smoke
 output was overwritten by the rerun.
+
+## F2. Results (A30, Nov 29, 13:29–13:44; 0.26 GPU-h; written after the run): `outputs/steer51/d/target_tfg/`
+
+**Development rerun on reused scenes, not an independent result.** Test scenes x01–x12 were inspected in F and E.
+
+### Checks (smoke, train scenes t01a, t01b, t02a)
+| check | result |
+|---|---|
+| 1. unguided arm reproduces the stored reference | mean and max \|Δ\| = 0 (after the amendment above; the first F2 smoke, 0.55 / 45, is kept as `smoke_failed_floor.json` on DSMLP) |
+| 2. DDIM step = √ᾱ_{t−1} x̂0 + √(1 − ᾱ_{t−1}) ε | max error 0 |
+| 3. one-step propagation of a known edit, k = 34 / 39 / 44 | TFG form 0.789 / 0.885 / 0.958; recompute form 0.054 / 0.073 / 0.126; all within 2e-7 of the analytic values |
+
+**Survival probe** (x̂0 replaced once by the encoded target at step k, then unguided to the end; 3 train scenes):
+
+| k | TFG form: final r (per scene) | subject DINO | recompute form: final r |
+|---|---|---|---|
+| 34 | 2.29, unmeasurable, 2.68 | 0.78–0.97 | 0.00–0.25 |
+| 39 | 2.59, 2.82, 2.85 | 0.80–0.98 | 0.00 |
+| 44 | 2.94, 3.00, 2.99 | 0.89–0.99 | 0.00–0.80 |
+
+A one-time full edit at step 44 survives the remaining 5 steps almost intact; an edit at step 34 keeps most of the
+blur but lets later steps change content more.
+
+### Selection (select split, 10 scenes)
+| arm | success | transient / content / not reached / unmeasurable | final r | r at step 44 | subject DINO |
+|---|---|---|---|---|---|
+| none | 0.0 | 1 / 0 / 9 / 0 | 0.00 | 0.00 | 1.000 |
+| g1 | 0.0 | 1 / 0 / 9 / 0 | 0.19 | 0.99 | 0.997 |
+| g2 | 0.2 | 3 / 0 / 4 / 1 | 1.21 | 1.82 | 0.978 |
+| **g3** | **0.6** | 2 / 1 / 0 / 1 | 2.36 | 2.79 | 0.950 |
+
+g3 selected (frozen rule).
+
+### Test split (11 scenes, reused evaluation)
+| arm | success | transient / content / not reached / unmeasurable | final r | r at step 44 | \|r − 3\| | subject DINO | background MAE to target (reference's) |
+|---|---|---|---|---|---|---|---|
+| none | 0/11 | 1 / 0 / 10 / 0 | 0.00 | 0.00 | 3.00 | 1.000 | 9.71 (9.71) |
+| **g3 (F2)** | **6/11 (55%)** | 1 / 2 / 1 / 1 | **2.66** | 2.81 | 0.34 | 0.952 | 3.94 |
+| g3 (F, recompute) | 0/11 | 3 / 0 / 8 / 0 | 0.13 | 1.29 | — | 0.995 | 8.24 |
+
+Per case (F2, g3): successes x05, x07, x08, x09, x10, x11 (final r 2.58–2.80, DINO 0.91–0.98); content change x03
+(snail, r 2.69, DINO 0.82: shell texture softened) and x12 (fisherman, r 2.28, DINO 0.51: very small subject box);
+transient x01 (koala: r 2.52 at step 44, 0.00 final; its background is already soft, reference-to-target MAE 1.73);
+not reached x04 (r 1.30); unmeasurable x02.
+
+Figure: `outputs/steer51/figs/f2_test_grid.jpg`. Columns: reference, target, F (recompute), F2; rows: x07, x10, x08,
+x03, x12, x01.
+
+### Interpretation (scoped: SD 1.5, DDIM 50, one window 34–44, x̂0-space image-matching guidance, these scenes)
+- **The repair is what changes the outcome.** Same scenes, target, loss, window, strengths and measurement: 0/11 →
+  6/11, median final r 0.13 → 2.66. F's null result was the update arithmetic, not diffusion.
+- **Mentor's table:** the dominant pattern is "target blur survives sampling with preservation" (6/11; 6/10 on
+  select). Persistence is not the main bottleneck here: the median drop from step 44 to the final image is 0.15 px,
+  and only 1/11 case is transient. The remaining failures are content change on the subject (2/11) and one each of
+  not reached, transient and unmeasurable.
+- **Relation to the predictor result (E):** with the same starts, explicit-target guidance reaches the specified blur
+  where the learned blur score could not (gate: 7%). This supports "the tested predictor objective was a major
+  bottleneck"; it is a diagnostic baseline, not a method, because the target is post-processing.
+- **Limits:** reused scenes and selection on 10 scenes with a 3-point grid; n = 11; g3 is the largest strength tried
+  (the optimum may lie above it); subject preservation by DINO on the subject box is weak for very small subjects;
+  subject pixels still change (median subject MAE to reference ≈ 9 grey levels) even when DINO passes.
+- **Earlier experiments:** round 48 and night 50 NA-RFM / activation edits use the recompute arithmetic of their
+  upstream method. The probe shows that arithmetic transmits 5–13% of an x̂0 edit per late step, and that even a full
+  one-time replacement under it leaves r ≈ 0–0.8 in the final image. Their weak or non-persistent late effects should
+  therefore not be read as evidence that diffusion erases late edits.
+
+### Next (not run)
+F3 confirmation on fresh scenes with the F2 configuration unchanged (g3, window 34–44), frozen before generation.

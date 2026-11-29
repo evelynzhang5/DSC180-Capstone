@@ -1,0 +1,8 @@
+{
+ "case": "t01a",
+ "none_vs_stored_mean_abs": 0.550744374593099,
+ "none_vs_stored_max": 45.0,
+ "s_none": 2.889575242996216,
+ "s_g2": 13.328532695770264,
+ "g2_changed_mean_abs": 5.295366923014323
+}
