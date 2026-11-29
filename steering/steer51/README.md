@@ -237,3 +237,62 @@ an **unguided** state at pre-activation −20. Both are real, and they are diffe
   every guided step. It is not by itself evidence for retraining on intermediates.
 - Retraining on intermediate estimates with explicit added-blur labels stays the fallback if the repaired quantity
   fails those controls.
+
+---
+
+## C. TFG guidance quantity: candidates, calibration and controls (CPU; plan frozen Nov 29, before any part-C output): `guide51.py`
+
+**Question.** Which predictor-derived quantity gives guidance a usable signal from a sharp start?
+- A pre-softplus value of −20 is **not** −20 px, so no candidate is paired with a "3" target.
+- Every candidate uses one **operation-based target**: T = S(B₃(x_ref)). Here x_ref is the decoded **unsteered**
+  estimate at the same step, and B₃ is the frozen added-blur operation: a 3 px disk blur of the background, with the
+  subject composited back by the frozen subject mask (`metrics48.posthoc`).
+- The candidate is a **guidance surrogate**. The independent disk-fit measurement decides success.
+
+**Candidates** (each is a mean over the frozen background mask at 64 × 64):
+- **S1:** the current softplus output, in px.
+- **S2:** the pre-softplus output, unitless.
+- **S3:** a calibrated transform of S2, S3(x) = f(S2(x) − S2(x_ref)).
+  - f is the inverse of the median curve r ↦ ΔS2(r), fitted on the calibration scenes only by piecewise-linear
+    interpolation. The curve must be strictly increasing; otherwise S3 is undefined and reported as failed.
+  - S3 is a monotone reparametrisation of S2. Its level sets and normalised gradient steps are therefore S2's. Only its
+    calibration error is reported separately.
+
+**Images:**
+- **Scenes:** the 10 eligible dev prompts. Calibration scenes are the first 5 in `eligible_cases` order; held-out
+  scenes are the other 5.
+- **Stages per scene:**
+  - unguided decoded x̂0 at k = 20, 30, 40, recomputed on CPU in fp32 with the night-50 formulas;
+  - the final unguided reference;
+  - the round-48 guided-run images `k34_pre` (one guided step) and `k49_pre` (end of the guided run).
+- **Variants of each image:**
+  - known added background blur r ∈ {0, 0.25, 0.5, 0.75, 1, 2, 3} px;
+  - nuisance controls, with the subject composited back the same way:
+    - contrast reduction to 0.7× and 0.5× around the background mean;
+    - texture removal by a 3 × 3 and a 5 × 5 median filter.
+
+**Checks.** A candidate passes only if all of P1–P5 hold:
+
+| | check | pass |
+|---|---|---|
+| P1 | monotonic, especially 0–1 px (unguided stages and references, all scenes) | S is non-decreasing over the r grid, with any drop ≤ 1% of S(3) − S(0), in ≥ 90% of image series; **and** S(1) − S(0) ≥ 0.10 × (S(3) − S(0)) in ≥ 90% |
+| P2 | usable gradient (unguided k = 20, 30, 40, all scenes) | first-order reach ρ̂ = ‖∇_{x̂0} S‖ · 0.01‖x̂0‖ / (T − S(x_ref)): a 1% latent change could cover ≥ 5% of the gap to target, in ≥ 90% of cases (gradients through the fp32 VAE decoder) |
+| P3 | blur vs nuisance (unguided stages and references) | median over images of \|ΔS(nuisance)\| / ΔS(r = 2) ≤ 0.5, for each of the four nuisance controls |
+| P4 | guided images | P1's monotonic condition holds on `k49_pre` in ≥ 80% of scenes, **and** median ΔS(3) on `k49_pre` / ΔS(3) on the same scene's reference ≥ 0.5 |
+| P5 | gradient steps increase **measured** blur (held-out scenes, unguided k = 20, 30, 40) | normalised ascent in latent x̂0 (step 0.5% of ‖x̂0‖, at most 40 steps) until S ≥ T. Target reached in ≥ 70% of cases; where reached, disk-fit added r of the decoded result (frozen background tiles, against the starting decode) ≥ 1.5 px in ≥ 70%, with background contrast ratio ≥ 0.8 |
+
+**Reported regardless of the pass or fail outcome:**
+- every curve S(r);
+- nuisance responses;
+- calibration error of S3 and of S1 differences on held-out scenes, |f(ΔS) − r|;
+- gradient norms;
+- the score against the measured blur along each ascent.
+
+**Only a passing candidate goes to the small generation test:**
+- corrected operation-based target;
+- the ρ and μ routes tested separately;
+- the disk-fit evaluator at every guided step, because of the unresolved second issue, the under-response after
+  guidance.
+
+That test is specified after part C reports. If no candidate passes, predictor training on intermediate estimates
+with explicit added-blur labels becomes the next TFG step.
