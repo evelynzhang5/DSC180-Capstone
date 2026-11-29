@@ -349,17 +349,28 @@ with explicit added-blur labels becomes the next TFG step.
   | 0.7 | 11/27 | 11 |
   | 1.4 | 3/27 | 4 |
 
-  So the destruction of measurable structure tracks the size of the output change, not the direction.
+  At matched output change, learned and random arms lose measurable structure at similar rates.
 
-**Night 50's "beats random" was an edit-size effect.** Against **equal-feature** random arms (night 50's control,
-about 3× smaller output change), the learned direction wins 8/1 at w_L = 0.7 (gain 0.06 px, p 0.039 unadjusted). The
-advantage disappears at matched output change.
+**The advantage over equal-feature random controls disappeared after matching output change; no blur-specific
+advantage was established.**
+- Against **equal-feature** random arms (night 50's control, about 3× smaller output change), the learned direction
+  wins 8/1 at w_L = 0.7 (gain 0.06 px, p 0.039 unadjusted).
+- At matched output change that advantage is not seen.
+- This is not proof that the earlier advantage was *entirely* an edit-size effect: matching was imperfect at 0.35, and
+  0.7 and 1.4 are underpowered.
 
-**Content change is also a matter of size, not direction.** At matched output change the learned arm's DINOv2 change
-is within ±0.07 of the random median (+0.013 at 0.7).
+**Content change.** At matched output change, the learned arm's DINOv2 change is within ±0.07 of the random median
+(+0.013 at 0.7). This is descriptive; it is not a test of equivalence.
 
-**Useful control: 0 of 27 pairs at every strength.**
+**Useful control: 0 of 27 eligible pairs at every strength. This is the strongest practical finding.**
 - No learned arm was on its pair's target and preserved.
+- **The denominator is all 27 eligible pairs**, including those the edit made unmeasurable:
+
+  | learned w | unmeasurable |
+  |---|---|
+  | 0.35 | 3 |
+  | 0.7 | 16 |
+  | 1.4 | 24 |
 - Median DINOv2 change was 0.058, 0.163 and 0.359 at w_L = 0.35, 0.7 and 1.4.
 
 **Conclusion, scoped as frozen.** For this encoder direction (`down_blocks.3.resnets.1`, night 50 E3) and the tested
@@ -368,24 +379,31 @@ range:
 - w_L 0.35–1.4;
 - activation window steps 31–49 in a continuation from k0 = 25;
 
-there is no evidence of blur-specific influence beyond what any edit of the same output size produces. At the one
-adequately powered strength the learned direction is indistinguishable from random. The other strengths are
-underpowered for a positive claim, and their descriptive results also show no advantage.
+the learned direction has **no demonstrated advantage** over random directions of matched output change. This is not
+proven equivalence:
+- at the one adequately powered strength (0.35), the matched random edits were about 27% larger on evaluation pairs;
+- at 0.7 and 1.4 too few pairs remained measurable.
 
-This closes **this direction and range**, not activation steering generally. By the plan, step 4 (masked steering,
+No tested configuration produced a useful, preserved edit.
+
+This justifies stopping **this encoder-direction search** (this direction and range). It does not show that
+activation steering in general cannot work. By the plan, step 4 (masked steering,
 last-k windows) is **not** triggered.
 
 ## C. Results (CPU pod, Nov 28, 22:17–23:47; written after the run): `outputs/steer51/guide/`
 
-**No candidate passed. The one with a usable gradient, S2, fails on independent measurement.**
+**These guidance quantities failed the prerequisite ascent test.**
+- This is a CPU screening result: images and latents were optimised directly, **not** guided and then denoised further.
+  It is not a TFG generation failure. It blocks the generation sweep under the frozen rule.
+- S2, the candidate with a usable gradient, fails on independent measurement.
 
 | check | S1 (softplus) | S2 (pre-softplus) | S3 (calibrated S2) |
 |---|---|---|---|
-| P1 monotonic / 0–1 px | 100% / **80%** ✗ | 95% / 98% ✓ | undefined (see defect) |
-| P2 usable gradient (reach ≥ 0.05) | **80%** of cases ✗ (median 0.39) | 100% ✓ (median 1.0) | as S2 |
+| P1 monotonic / 0–1 px | 100% / **80%** ✗ | 95% / 98% ✓ | **undefined under the frozen calibration rule** |
+| P2 usable gradient (reach ≥ 0.05) | **80%** of cases ✗ (median 0.39) | 100% ✓ (median 1.0) | not tested |
 | P3 nuisance / ΔS(2 px): contrast 0.7, 0.5; median 3, 5 | 0.03, 0.08, 0.27, **0.82** ✗ | 0.11, 0.25, **0.51, 0.94** ✗ | – |
 | P4 guided `k49_pre`: monotonic; ΔS(3) vs reference | 100%; **0.44** ✗ | 100%; **0.20** ✗ | – |
-| P5 ascent: target reached; measured r ≥ 1.5 px among reached | 73%; **1/11** ✗ (median r 0.99) | 67%; **1/10** ✗ (median r 1.04) | as S2 ✗ |
+| P5 ascent: target reached; measured r ≥ 1.5 px among reached | 73%; **1/11** ✗ (median r 0.99) | 67%; **1/10** ✗ (median r 1.04) | not tested |
 
 - **The central result is P5.**
   - Normalised gradient ascent drives the score to the operation-based target, which is the score of the same image
@@ -409,18 +427,134 @@ last-k windows) is **not** triggered.
   bit-identical to r = 0 in all 60 image series.
 - So the low-blur check effectively began at 0.75 px, and S3's calibration curve had two zero steps, which made S3
   undefined by its frozen rule.
-- **This does not change the outcome:**
-  - S3's normalised ascent is S2's (a monotone reparametrisation), so S3 fails P5 with S2;
-  - P5 fails for every candidate.
+- **S3 status:** undefined under the frozen calibration rule, so it has no empirical result.
+  - *Separate analytical note:* any increasing transform of S2 has S2's gradient direction, so it would share S2's
+    weakness under normalised ascent.
+  - The empirical statement covers S1 and S2 only.
 - Sub-pixel blur needs a different operator, for example a Gaussian or a supersampled disk, in any future check.
 
-**Consequence (frozen rule): output repair is inadequate.** No candidate passes, so the next TFG step is **predictor
-training**. Parts A and C fix what that training must include:
-1. Intermediate estimates (unguided **and** guided states), labelled by the explicit added-blur operation applied.
-2. **Nuisance negatives**, such as texture removal (median and bilateral filters) and contrast changes, labelled as
-   zero added blur, so that the gradient cannot satisfy the score by smoothing texture.
-3. A non-saturating output, such as a log-radius or linear head, so that sharp starts keep a gradient.
-4. Validation by the same P1–P5 checks with a sub-pixel-capable blur operator, with P5's independent disk-fit
-   measurement as the deciding test.
+**Consequence (frozen rule).** Output repair of the current predictor is inadequate, so the next TFG step is a
+**bounded predictor experiment** (section D). The ascent shows why accuracy on ordinary examples is not enough:
+optimisation finds texture-removal changes that raise the score without the intended defocus.
 
-The small TFG generation test stays blocked until a predictor passes P5.
+The small TFG generation test stays blocked until a predictor passes D's ascent gate.
+
+---
+
+## D. Bounded TFG predictor experiment (plan frozen Nov 29, 2026, before any data generation or training)
+
+**Question.** Can a retrained, reference-conditioned predictor stay sensitive to the requested defocus operation, and
+resistant to texture and contrast shortcuts, **when its own gradients are used to optimise images**?
+- Passing D justifies only the small TFG sampling test (step 6). It does not show that guidance works during
+  diffusion.
+- Retraining is judged on whether the diagnosed failures are repairable, not on prediction error.
+
+**Budget:**
+- **One development round:**
+  - data ≤ 2.0 GPU-h;
+  - training ≤ 1.5 GPU-h;
+  - at most 3 training configurations compared on the selection split.
+- **One fresh validation** on the test split: ≤ 1.0 GPU-h plus CPU, run **once**.
+- If the selected predictor fails the gate, this TFG objective is **closed as a bounded negative**, and a different
+  guidance objective goes to the mentors. There is no second repair round against the same scenes.
+
+### Step 1. Frozen splits (`prompts51.py`)
+
+| split | prompts | seeds | use |
+|---|---|---|---|
+| train | 36 | 301–336 and 351–386 (72 scenes) | predictor training only |
+| select | 12 | 401–412 | choosing among ≤ 3 configurations and checkpoints only |
+| test | 12 | 501–512 | the final static suite and ascent gate, run once |
+| dev (10 eligible) | – | 101–112 | **regression checks only**: reported, never used to select or decide (repeatedly inspected in parts A and C) |
+
+- **No subject noun is shared** with the dev or confirmation lists or between splits (checked by
+  `prompts51.overlap_check()`), and each background is new.
+- **The confirmation prompts, the 12 held-out prompts and the CamEdit test split stay untouched.**
+- **Scene-specific data stays in its split.** Every training image, guided state and mask comes from train-split
+  scenes. Guided states for select and test are generated for evaluation only and never trained on.
+
+### Step 2. Paired training examples
+
+**Sources** (train split only):
+- unguided decoded x̂0 at k = 10, 20, 30, 40, and the final image;
+- guided pre-guidance estimates at k = 30, 40, 49 from the round-48 TFG configuration (current predictor, absolute
+  target, late window).
+
+**Masks:** subject and background regions from each scene's **unsteered final image**, using the round-48 region
+pipeline. Guided states use their own scene's unsteered masks, and the guided-to-unsteered misalignment is recorded.
+
+**Target: added defocus relative to the reference.** For a source y, the candidate is T(y), where T is a random
+composition of the operations below. The label is a **per-pixel map of the added defocus operation's radius**. It is
+never a total or absolute blur.
+
+| operation | label contribution |
+|---|---|
+| background defocus of radius r, with the subject composited back (feathered) | r on background pixels |
+| subject defocus of radius r_s (a negative for background guidance) | r_s on subject pixels |
+| contrast ×c (c ∈ [0.5, 1.3]), median 3/5, bilateral, mild unsharp masking, brightness | 0 added (any blur y already has keeps its effect in both images) |
+| compositions, in random order (for example, contrast then defocus, defocus then median) | the sum of the defocus contributions only |
+| y unchanged | 0 |
+
+- **Units.** r is the **disk-equivalent radius in px at 512**, the unit of the disk-fit evaluator.
+- **The defocus operator must be valid below 1 px:** render at 4× (bicubic upsample, disk of radius 4r, area
+  downsample).
+- **Known kernel, not known total.** A kernel applied to an already-blurred or guided image is a known *additional*
+  operation. Its label is that operation's r, not a total radius.
+
+### Step 3. Reference-conditioned predictor
+
+- **Input:** the reference and candidate images concatenated (6 channels, 256 × 256).
+- **Output:** a per-pixel added-defocus map from a **linear head**, which does not saturate.
+- **Loss:** Huber on the label map.
+- **Guidance quantity:** the background-mask mean of the map; the target is the requested r directly, for example 3.
+- **The reference is the same-seed unsteered image.** Its preparation cost (one unsteered pass per prompt) and its
+  information must also be made available to every method compared in step 6.
+
+### Step 4. Validation beyond the training renderer (static; select for choosing, test once for the decision)
+
+**Sources:** unguided k = 20, 30, 40 and the final image, plus guided k = 40 and 49 for each scene.
+
+| check | operations | pass (test split) |
+|---|---|---|
+| V1 defocus sensitivity | 4× supersampled disk, r ∈ {0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4}; the evaluator's own disk operator, r ≥ 0.75; Gaussian σ ∈ {0.5, 1, 2} (reported as σ, no unit conversion) | monotonic (drops ≤ 1% of range) in ≥ 90% of series for each operator family, and on guided sources separately; median \|P − r\| ≤ 0.5 px at r = 3 for disk operators |
+| V2 nuisance shortcuts | median 3/5, bilateral, contrast 0.5/0.7/1.3, unsharp masking, and the combinations contrast+median and median+unsharp | median \|P_bg\| ≤ 0.5 px for each |
+| V3 subject blur only | subject defocus r_s = 3, background unchanged | median \|P_bg\| ≤ 0.5 px |
+| V4 content change | swap two 64 × 64 background tiles; paste a background patch from another test scene | median \|P_bg\| ≤ 0.5 px |
+
+### Step 5. Ascent gate (test split, run once; the deciding test)
+
+**Start states:** for each of the 12 test scenes, unguided k = 20, 30, 40 and guided k = 40, 49. That gives 60
+states, and each runs at targets **1.5, 3 and 4.5 px**: 180 cases.
+
+**Ascent:**
+- normalised steps in latent x̂0 of 0.5% of ‖x̂0‖, at most 60, on P(decode(x), y₀);
+- y₀ is the decoded start;
+- stop when the reading reaches the target.
+
+**Independent measurement of the decoded result:**
+- **added defocus r:** disk fit on the frozen background tiles against y₀;
+- **subject preservation:** DINOv2 similarity on the subject box ≥ 0.85, and subject DoG log-ratio ≥ −0.35;
+- **background structure:** contrast ratio ≥ 0.8, and the result is measurable;
+- **exploitation:** |P − r| ≤ max(1.33, 0.2 × target).
+
+**A case succeeds iff** the target is reached ∧ measurable ∧ |r − target| ≤ max(1.33, 0.2 × target) ∧ subject
+preserved ∧ structure kept ∧ the exploitation check holds. **The denominator is always all cases,** including
+unreached and unmeasurable ones. Failures are reported by cause.
+
+**Pass:**
+- V1–V4 pass;
+- success ≥ 60% at target 3;
+- ≥ 50% at targets 1.5 and 4.5;
+- ≥ 50% on guided start states at target 3.
+
+**Comparisons through the identical gate:**
+- **the current predictor**, as S1(x) − S1(y₀): expected to fail, which shows the gate discriminates;
+- **an oracle ascent** toward B_target(y₀) as a ceiling;
+- **the dev regression scenes**, which are reported only.
+
+### Step 6. Small TFG sampling test (only if step 5 passes; specified after step 5 reports)
+
+Test the ρ and μ routes separately and together on the test-split prompts, with:
+- the disk-fit evaluator at every guided step;
+- guided-to-reference misalignment measured;
+- the reference's cost counted for every compared method.
