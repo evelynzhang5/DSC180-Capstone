@@ -12,6 +12,10 @@ Per scene (select split for the strength choice, test split for the report):
   measured     = final image and the decoded x0 at the last guided step, both with eval51's measurement against y
 
 MODE=smoke|select|test (default: smoke, then select, then test in one session).
+UPDATE=recompute (F, first run: the DDIM step uses eps recomputed from the edited x0 and the unchanged latent; only
+       5-13% of an x0 edit reaches z_{t-1}; kept for the record)
+UPDATE=tfg       (F2, the correction: upstream TFG's x0-guidance form, x_prev = DDIM(z_t, eps) + sqrt(abar_prev) * Delta0,
+       Training-Free-Guidance/methods/tfg.py line 129; outputs in d/target_tfg/, ledger stage Ftarget2)
 usage (repo root, GPU pod):  P48_OUT=outputs/pareto48L python steering/steer51/target51.py
 """
 import json
@@ -30,8 +34,11 @@ from PIL import Image  # noqa: E402
 import ops51 as O     # noqa: E402
 
 N, C = E.N, E.C
-N.CAP, N.CAP_TOTAL = dict(N.CAP, Ddiag=0.2, Ftarget=0.6), N.CAP_TOTAL + 0.8
-FO = E.D / "target"
+UPDATE = os.environ.get("UPDATE", "recompute")
+assert UPDATE in ("recompute", "tfg"), UPDATE
+N.CAP, N.CAP_TOTAL = dict(N.CAP, Ddiag=0.2, Ftarget=0.6, Ftarget2=0.5), N.CAP_TOTAL + 1.3
+STAGE = "Ftarget" if UPDATE == "recompute" else "Ftarget2"
+FO = E.D / ("target" if UPDATE == "recompute" else "target_tfg")
 MODES = os.environ.get("MODE", "smoke,select,test").split(",")
 T_BLUR = 3.0
 WINDOW = list(range(34, 45))                     # guided steps 34-44; steps 45-49 unguided
@@ -53,9 +60,29 @@ def target_of(y_u8, al):
     return O.q8(E.comp(al, y, O.disk_sub(y, T_BLUR)))          # (3,H,W) in [0,255]
 
 
+def a_prev(sd, k):
+    """abar at the DDIM step's previous timestep, exactly as diffusers' DDIMScheduler.step chooses it."""
+    t = int(sd.ts[k])
+    pt = t - sd.sched.config.num_train_timesteps // sd.sched.num_inference_steps
+    return float(sd.sched.alphas_cumprod[pt]) if pt >= 0 else float(sd.sched.final_alpha_cumprod)
+
+
+def step(sd, k, t, zf, e, x0, x0_new, update):
+    """One DDIM (eta 0) step from z_t with the model eps e, clean estimate x0 and edited estimate x0_new (fp32 out)."""
+    a = sd.alpha_at(k)
+    if update == "recompute":
+        e2 = (zf - a ** 0.5 * x0_new) / (1 - a) ** 0.5
+        return sd.sched.step(e2, t, zf).prev_sample
+    base = sd.sched.step(e, t, zf).prev_sample                  # DDIM(z_t, eps): uses the unedited x0
+    return base + a_prev(sd, k) ** 0.5 * (x0_new - x0)       # upstream TFG: x_prev += Delta_0 * sqrt(abar_prev)
+
+
 @torch.no_grad()
-def sample(sd, A, prompt, seed, tgt01, eta):
-    """night-50 / gen51 sampling arithmetic; guidance edits x0 inside WINDOW. Returns final u8 and x0 at WINDOW end."""
+def sample(sd, A, prompt, seed, tgt01, eta, update=None, stop_at=None, edit=None):
+    """night-50 / gen51 sampling arithmetic; guidance edits x0 inside WINDOW. Returns final u8 and x0 at WINDOW end.
+    stop_at=k: return (z_k, e_k, x0_k) before the step at k instead (propagation probe).
+    edit=(k, x0_new): replace x0 by x0_new at step k only, no guidance (survival probe)."""
+    update = update or UPDATE
     uncond, cond = sd.embed([""]), sd.embed([prompt])
     z = sd.init_latent(seed)
     xend = None
@@ -66,6 +93,11 @@ def sample(sd, A, prompt, seed, tgt01, eta):
         a = sd.alpha_at(k)
         zf = z.float()
         x0 = (zf - (1 - a) ** 0.5 * e) / a ** 0.5
+        if stop_at == k:
+            return zf, e, x0, t
+        x0_orig = x0
+        if edit is not None and k == edit[0]:
+            x0 = edit[1]
         if eta > 0 and k in WINDOW:
             step = eta * float(x0.norm())
             for _ in range(ITERS):
@@ -76,8 +108,7 @@ def sample(sd, A, prompt, seed, tgt01, eta):
                 x0 = x0 - step * g / (g.norm() + 1e-20)
         if k == WINDOW[-1]:
             xend = A.u8(A.dec01(x0))
-        e = (zf - a ** 0.5 * x0) / (1 - a) ** 0.5
-        z = sd.sched.step(e, t, zf).prev_sample.to(sd.dt)
+        z = step(sd, k, t, zf, e, x0_orig, x0, update).to(sd.dt)
     return sd.to_uint8(z), xend
 
 
@@ -113,7 +144,7 @@ def run_split(split, arms, L, A, sd, store):
         for arm in arms:
             if (cid, arm) in done:
                 continue
-            if L.left("Ftarget") <= 0:
+            if L.left(STAGE) <= 0:
                 log("budget reached; remaining cases recorded as incomplete")
                 res["incomplete"] = True
                 store.write_text(json.dumps(res, indent=1, default=float))
@@ -163,10 +194,62 @@ def summarise(res):
     return out
 
 
+PROBE_K = [34, 39, 44]
+
+
+def propagation_checks(sd, A, L):
+    """(1) algebra: DDIMScheduler.step == sqrt(abar_prev) x0 + sqrt(1 - abar_prev) eps, with a_prev() as used;
+    (2) one-step propagation: a known latent edit delta (seeded random, 1% of ||x0||) at step k, coefficient
+        <z_prev(edit) - z_prev(no edit), delta> / ||delta||^2, both update forms, vs the analytic value;
+    (3) survival (diagnostic, reported only): x0 replaced by the VAE encoding of the target at step k only, then
+        unguided to the end; final r and background MAE to the target, both forms.
+    Train-split scenes only (t01a-t03a, the first three eligible)."""
+    man = json.loads((E.D / "manifest.json").read_text())["scenes"]
+    cids = [c for c in sorted(man) if man[c]["subj_area"] >= 0.005 and man[c]["bg_area"] >= 0.02][:3]
+    out = dict(algebra=[], propagation=[], survival=[])
+    ok = True
+    for cid in cids:
+        m = man[cid]
+        d = E.D / "scenes" / cid
+        R = N.Mx.load_regions(d / "regions.npz")
+        al = torch.from_numpy(N.Mx.feather(R["subject"])[..., 0]).float().to(E.DEV)
+        y = np.asarray(Image.open(d / "final.png").convert("RGB"))
+        tgt = target_of(y, al)
+        tgt_lat = A.encode(tgt).float()
+        tl = tgt.permute(1, 2, 0).cpu().numpy().astype(np.float64)
+        bg = R["background"].astype(bool)
+        for k in PROBE_K:
+            zf, e, x0, t = sample(sd, A, m["prompt"], m["seed"], None, 0.0, stop_at=k)
+            ap, a = a_prev(sd, k), sd.alpha_at(k)
+            manual = ap ** 0.5 * x0 + (1 - ap) ** 0.5 * e
+            err = float((sd.sched.step(e, t, zf).prev_sample - manual).abs().max())
+            out["algebra"].append(dict(case=cid, k=k, max_abs=err, scale=float(manual.abs().max())))
+            ok &= err <= 1e-3 * float(manual.abs().max())
+            g = torch.Generator(device="cpu").manual_seed(k)
+            delta = torch.randn(x0.shape, generator=g).to(x0.device)
+            delta = delta / delta.norm() * 0.01 * x0.norm()
+            for upd in ("recompute", "tfg"):
+                dz = step(sd, k, t, zf, e, x0, x0 + delta, upd) - step(sd, k, t, zf, e, x0, x0, upd)
+                c = float((dz * delta).sum() / (delta * delta).sum())
+                ana = ap ** 0.5 - a ** 0.5 * ((1 - ap) / (1 - a)) ** 0.5 if upd == "recompute" else ap ** 0.5
+                out["propagation"].append(dict(case=cid, k=k, update=upd, coef=c, analytic=ana))
+                ok &= abs(c - ana) <= 0.01
+                fin, _ = sample(sd, A, m["prompt"], m["seed"], None, 0.0, update=upd, edit=(k, tgt_lat))
+                f = A.measure(y.astype(np.float64), fin.astype(np.float64), R, T_BLUR, float("nan"))
+                out["survival"].append(dict(case=cid, k=k, update=upd, final_r=f["r"], dino_subj=f["dino_subj"],
+                                            mae_to_target_bg=float(np.abs(fin.astype(np.float64) - tl)[bg].mean()),
+                                            mae_ref_to_target_bg=float(np.abs(y.astype(np.float64) - tl)[bg].mean())))
+        L.tick()
+        log(f"probe {cid}: {json.dumps([p for p in out['propagation'] if p['case'] == cid])}")
+    out["algebra_ok"] = bool(ok)
+    log(f"probe survival {json.dumps(out['survival'])}")
+    return out
+
+
 def main():
     FO.mkdir(parents=True, exist_ok=True)
     L = N.Ledger()
-    L.stage = "Ftarget"
+    L.stage = STAGE
     rn = N.RN.Ctx()
     sd = rn.sd
     A = E.Asc(sd, rn.M)
@@ -192,6 +275,13 @@ def main():
         log(f"smoke {json.dumps(sm)}")
         if sm["none_vs_stored_mean_abs"] > 0.5:
             raise SystemExit("smoke: the unguided arm does not reproduce the stored reference")
+        if UPDATE == "tfg":
+            pc = propagation_checks(sd, A, L)
+            sm.update(pc)
+            (FO / "smoke.json").write_text(json.dumps(sm, indent=1))
+            if not pc["algebra_ok"]:
+                (FO / "smoke.json").rename(FO / "smoke_failed.json")
+                raise SystemExit("smoke: propagation / algebra check failed")
     if "select" in MODES:
         sel_p = FO / "selection.json"
         if not sel_p.exists():

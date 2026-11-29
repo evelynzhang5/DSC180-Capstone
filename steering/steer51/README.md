@@ -884,3 +884,43 @@ Same reference, target, loss, window (34–44, steps 45–49 unguided), strength
 measurement; one change: the DDIM step uses the **original** ε with the edited x̂0
 (z_{t−1} = √ᾱ_{t−1} x̂0′ + √(1 − ᾱ_{t−1}) ε). Est. ≈ 0.25 GPU-h. The test split would then have been used for F twice;
 that reuse would be disclosed, and only the amended arm would be reported as F's answer.
+
+## F2. Corrected implementation (development rerun; amendment frozen before any output of `UPDATE=tfg`)
+
+Status of the two runs: **F (first run) is kept in the record as an implementation diagnostic**; F2 asks whether the
+repair helps **on these same scenes**. The select split is reused for the strength choice and the test split is
+**reused evaluation** (its scenes and F's outputs on them have been inspected). F2 is therefore not an independent
+success claim; that needs fresh scenes (F3 below).
+
+### F2.1 Update algebra (checked against upstream before writing code)
+- Intended formulation: upstream TFG's x̂0 (μ) guidance, `Training-Free-Guidance/methods/tfg.py` l. 118–129:
+  x_{t−1} = DDIM(z_t, ε) + √ᾱ_{t−1} · Δ0, Δ0 = x̂0′ − x̂0, where DDIM(z_t, ε) is the ordinary η = 0 step from the
+  model's own ε (so it uses the unedited x̂0). For η = 0 this equals √ᾱ_{t−1} x̂0′ + √(1 − ᾱ_{t−1}) ε.
+- F's update instead stepped from ε′ = (z_t − √ᾱ_t x̂0′)/√(1 − ᾱ_t), which carries
+  √ᾱ_{t−1} − √ᾱ_t √((1 − ᾱ_{t−1})/(1 − ᾱ_t)) of Δ0 (0.05–0.13 over steps 34–44).
+- Earlier experiments that edit x̂0 and recompute ε (round 48 RFM / NA-RFM, night 50 activation steering and NA) **match
+  their upstream method** (na-rfm `ddim_sampling.py` recomputes ε from the edited x0 in both the RFM-wrapper and
+  `ddim_step` paths), so they are not implementation errors. The same one-step attenuation does apply to them, which
+  limits what their weak or non-persistent effects say about persistence through sampling. The TFG runs (round 48,
+  gen51 guided states) used upstream TFG code and are unaffected.
+
+### F2.2 Checks before any scored case (smoke; train-split scenes t01a–t03a only)
+1. Reproduction: the unguided arm reproduces the stored reference (mean |Δ| ≤ 0.5).
+2. Algebra: diffusers' DDIM step equals √ᾱ_{t−1} x̂0 + √(1 − ᾱ_{t−1}) ε with the ᾱ_{t−1} the code uses (max error
+   ≤ 1e-3 of scale), at k = 34, 39, 44.
+3. **Direct propagation:** a known latent edit δ (seeded, 1% of ‖x̂0‖) applied to x̂0 at k = 34, 39, 44; measured
+   coefficient ⟨Δz_{t−1}, δ⟩/‖δ‖² for both update forms must match the analytic value within 0.01.
+4. Survival (reported, not gating): x̂0 replaced once by the VAE encoding of the target at k = 34, 39 or 44, then
+   unguided to the end; final r and background distance to the target, both forms. One-step coefficients describe
+   one step only; this measures what survives the remaining denoising.
+Any failure of 1–3 stops the run before select.
+
+### F2.3 Fixed from F
+Reference, target, loss, window 34–44 (45–49 unguided), ITERS 5, strengths g1–g3, splits, selection rule,
+measurement and outcome classes: unchanged. Only the DDIM step changes (`UPDATE=tfg`). Selection is repeated on
+select; the selected arm and `none` are run on test and reported as reused evaluation. Outputs `d/target_tfg/`;
+ledger stage Ftarget2, ≤ 0.5 GPU-h.
+
+### F3. Confirmation (only if F2 shows success with preservation)
+New scenes (new prompts and seeds, not used anywhere in study 3), the F2 configuration unchanged, specified and frozen
+before generation.
