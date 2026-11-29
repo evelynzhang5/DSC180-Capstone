@@ -1,0 +1,259 @@
+{
+ "_protocol": "Reviewed by Claude before any F3 metric was read (log printed progress only; f3.json not opened). Pass 1: contact sheet reference/target/guided at 300 px. Pass 2: full-resolution subject-box crops, reference vs guided. Not blind to arm. Labels: V1 subject change, V2 scene change, V3 artifact, V0 none. Borderline and mask notes are recorded but do not change labels.",
+ "f01": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f02": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f03": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f04": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f06": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f07": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "pelican feather pattern slightly altered",
+  "borderline": true,
+  "mask_note": ""
+ },
+ "f08": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f09": {
+  "labels": [
+   "V1_subject_change"
+  ],
+  "note": "toucan beak and feather detail softened",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f10": {
+  "labels": [
+   "V1_subject_change"
+  ],
+  "note": "beaver fur texture redrawn (coarser, different strand pattern)",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f11": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f12": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "goose plumage slightly altered",
+  "borderline": true,
+  "mask_note": ""
+ },
+ "f13": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f14": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f15": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "compass detail slightly softer",
+  "borderline": true,
+  "mask_note": ""
+ },
+ "f16": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": "mask is the red gas canister, not a kettle (no kettle visible)"
+ },
+ "f17": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": "mask is a narrow strip of the radio"
+ },
+ "f20": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f21": {
+  "labels": [
+   "V1_subject_change"
+  ],
+  "note": "pocket-watch face softened",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f22": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f24": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f25": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f26": {
+  "labels": [
+   "V1_subject_change"
+  ],
+  "note": "watering can visibly softened",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f27": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f28": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f29": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f30": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f31": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f32": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": "mask covers only the drummer head"
+ },
+ "f33": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f34": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": "mask covers only the pilot jacket (face excluded)"
+ },
+ "f35": {
+  "labels": [
+   "V0_none"
+  ],
+  "note": "",
+  "borderline": false,
+  "mask_note": ""
+ },
+ "f36": {
+  "labels": [
+   "V1_subject_change"
+  ],
+  "note": "beekeeper face and veil/suit visibly softened and altered",
+  "borderline": false,
+  "mask_note": ""
+ }
+}
