@@ -794,3 +794,51 @@ Ascent outcomes (55 cases per target; all cases in the denominator):
 ### Consequences for the remaining plan
 - Steps 5–6 (repaired-TFG screen; 50 vs 100 steps with this predictor): **not run**, per the stop rule.
 - Step 7 (bounded NA-RFM 100-step check) does not use the predictor; it still needs its own frozen plan before it runs.
+
+## F. Explicit-target guidance diagnostic (plan frozen Nov 29, 2026, before any output of `target51.py`)
+
+**Question.** When the objective explicitly specifies the desired image change, can diffusion follow it without
+redrawing the scene? This is a diagnostic, not a method: the target already exists by post-processing. It tests
+whether generation-time control works before any further learned objective is built. Motivated by the oracle latent
+ascent (62% on the test starts), which does **not** show that the change survives continued denoising.
+
+### F1. Reference and target (frozen)
+- Reference y: the stored unsteered SD 1.5 final image of each eligible scene (DDIM 50 steps, CFG 7.5, 512),
+  `d/{select,test}/scenes/<id>/final.png`, with its stored masks (`regions.npz`). Nothing is regenerated for the
+  reference; the unguided arm must reproduce it (smoke check: mean |Δ| ≤ 0.5 grey levels).
+- Target: q8(α·y + (1 − α)·disk_sub(y, 3)), α = feathered subject mask; the known 3 px background blur with the
+  subject retained (disk_sub measures 3.04 under the evaluator, section E).
+
+### F2. Guidance (one window, one objective, small strength grid)
+- Objective: image-matching loss mean((decode(x̂0) − target)²) over the whole image, sRGB in [0, 1].
+- Update, at each guided step k: x̂0 ← x̂0 − η‖x̂0‖ · g/‖g‖, 5 times (g = gradient with respect to the x̂0 latent,
+  through the fp32 VAE decoder); then the unchanged DDIM update from the edited x̂0. No gradient through the UNet.
+- Window: steps 34–44 (11 guided steps); steps 45–49 unguided, so the final image tests persistence.
+- Strengths η per iteration: g1 0.001, g2 0.003, g3 0.009 (total movement per guided step 0.5%, 1.5%, 4.5% of ‖x̂0‖),
+  plus `none` (η = 0).
+
+### F3. Splits and selection
+- Smoke: one train-split scene (regression of `none`; timing). Not scored.
+- Strength choice on the **select** split (10 eligible scenes; arms none, g1, g2, g3): highest success; ties → smallest
+  median |r − 3|. Applied mechanically; no strength is added after seeing results.
+- Report on the **test** split (11 eligible scenes; arms none + the selected strength). The test split was used once
+  before, for the predictor gate (a different question); no guidance choice is made on it.
+
+### F4. Measurement (the final generated image, against the reference y; eval51's code)
+- r: disk fit on the frozen background tiles of y (independent of the pixel loss).
+- Success = measurable ∧ |r − 3| ≤ 1.33 ∧ subject preserved (DINOv2 CLS on the subject box ≥ 0.85, DoG log-ratio
+  ≥ −0.35) ∧ background structure (grey-level std ratio ≥ 0.8). All cases in the denominator.
+- Outcome per case, in this order: success; unmeasurable; content change (on target but preservation or structure
+  fails); transient (decoded x̂0 at step 44 on target, final not); not reached.
+- Also reported: final r and step-44 r medians, subject DINO, mean |final − target| on the background (vs the
+  reference's own distance to the target) and on the subject.
+
+| outcome pattern | reading (mentor's table) |
+|---|---|
+| success with preservation | the tested predictor objective was a major bottleneck; a working diagnostic baseline |
+| mostly transient | persistence through sampling is a bottleneck |
+| mostly content change or not reached | explicit target guidance is limited in this setup |
+
+### F5. Budget
+≤ 0.6 GPU-h (ledger stage Ftarget, enforced per case; unfinished cases recorded as incomplete). One A30 session:
+smoke → select → test.
