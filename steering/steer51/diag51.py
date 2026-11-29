@@ -77,7 +77,7 @@ def main():
         return dict(n=len(rows), r_median=float(np.nanmedian(r)), r_q25=float(np.nanpercentile(r, 25)),
                     r_q75=float(np.nanpercentile(r, 75)), on_target=float(np.mean([x["on_target"] for x in rows])),
                     preserved=float(np.mean([x["preserved"] for x in rows])),
-                    success=float(np.mean([E.success(dict(reached=x.get("reached", True), **x)) for x in rows])))
+                    success=float(np.mean([E.success({**x, "reached": x.get("reached", True)}) for x in rows])))
     res["summary"] = dict(known={str(T): summ([x for x in res["known"] if x["T"] == T]) for T in (1.5, 3.0, 4.5)},
                           ascent=summ(res["ascent"]), oracle=summ(res["oracle"]),
                           ascent_P_median=float(np.median([x["P"] for x in res["ascent"]])),
