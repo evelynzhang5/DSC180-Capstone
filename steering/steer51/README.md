@@ -145,3 +145,73 @@ A near-zero reading is never taken to imply a zero gradient. Gradients are measu
 - **Last-k windows.**
 
 Even a positive B leaves open that the direction intrinsically couples defocus with content change.
+
+---
+
+## A. Results (CPU pod, Nov 28, 21:22–21:29; written after the run): `outputs/steer51/tfgaudit/audit.json`
+
+**Implementation mismatch: none.**
+- There is one predictor checkpoint, `pareto48/tfg/P.pt` (sha256 `37b58a71…`), which night 50 loaded.
+- Background masks are identical between `pareto48L` and `pareto48` for all 10 eligible dev prompts.
+- The round-48 and night-50 reading formulas agree exactly on all 30 saved images (max |difference| = 0.0).
+- Clipping is negligible: 0.17% of pixels before the clamp at d01 step 35.
+
+**E7's own state** (d01 step 35, recomputed on CPU in fp32):
+
+| | d01 (E7's prompt) | d05 |
+|---|---|---|
+| reading (px) | 2.2e-5 | 0.018 |
+| pre-softplus median [p05, p95] on the mask | −19.9 [−36.2, −9.7] | −13.1 [−27.9, −2.1] |
+| share of mask pixels with pre-activation < −5 | 100% | 79% |
+| mean softplus derivative | 2.2e-5 | 0.017 |
+| ‖d reading / d x̂0 latent‖ (μ-route signal) | 4.8e-4 | 0.17 |
+| ‖d reading / d z_t‖ through the UNet (ρ-route signal) | 1.8e-4 | 0.062 |
+| known blur on the same decoded image, r = 1 / 2 / 3 / 4 / 6 px | 0.02 / 1.60 / 3.26 / 4.98 / 7.78 | 0.02 / 1.02 / 2.87 / 4.48 / 7.43 |
+
+**The saved round-48 images (median over 10 prompts):**
+
+| image | baseline reading | known-blur Δ at r = 3 [min] | flat-region images (pre-activation median < −5) |
+|---|---|---|---|
+| clean reference | 0.20 | 2.67 [1.33] | d01, d05 |
+| trace `k34_pre` (the first step of a guided run, still nearly unguided) | 0.37 | 2.93 [1.22] | d01, d04, d05, d10 |
+| trace `k49_pre` (the end of the guided run) | 2.67 | 1.09 [0.82] | none |
+
+**Classification (frozen rule): output saturation at the sharp end.**
+- **Parity holds,** ruling out an implementation mismatch.
+- **The predictor reads correctly but is flat at E7's state.** On d01 step 35 the reading (2.2e-5) is the correct
+  value for a background with no measured blur. But every masked pixel sits deep in the softplus flat region, so the
+  derivative is about 1/360 of d05's.
+- **Known blur is still seen there.** Adding 3 px to the same image reads 3.26 px.
+- So the near-zero reading did produce a near-zero gradient: ‖d/dz_t‖ = 1.8e-4. ρ and μ had almost nothing to follow,
+  and E7's "ρ lowered the reading" is a sign decided at the noise floor.
+- **Distribution mismatch for unguided estimates is not supported.** Nearly unguided intermediate estimates (`k34_pre`)
+  respond to known blur at least as much as clean references do (median Δ 2.93 against 2.67).
+
+**Why round 48 and night 50 seemed to disagree.** Round 48's "in-trajectory" accuracy (slope 0.58) was measured on the
+**end of a guided run** (`k49_pre`), whose baselines already read about 2.7 px. There the predictor is in its linear
+region but compressed: 3 more pixels reads only about 1.1 more, and 3 of 10 prompts read less than 1. Night 50 probed
+an **unguided** state at pre-activation −20. Both are real, and they are different failure modes:
+1. **No gradient at the sharp end** (pre-activation ≪ 0), which blocks guidance from starting. This is a property of the
+   softplus head on sharp backgrounds.
+2. **Under-response after guidance has raised the reading**, which is consistent with the guidance raising the
+   predictor's reading faster than the measured blur (see round 48's predictor-exploitation check).
+
+**Two further observations** (descriptive):
+- **The predictor has a floor near 1 px.** Adding r = 1 px reads about 0.02 px on both d01 and d05 at step 35. It works
+  on 256-px inputs, so 1 px at 512 is 0.5 px there. Any guidance signal must therefore exist from 0 to 1 px.
+- **The decoded d01 step-35 estimate** (`outputs/steer51/tfgaudit/d01_k35_x0.png`) is visibly smooth and painterly in
+  the background, yet reads 0 px. The predictor does not treat an intermediate estimate's missing detail as defocus.
+  This is consistent with how it was trained, and it is why the target must be **added** blur relative to b_k (night
+  50), not absolute.
+
+**Consequence for step 3 (decided by the rule; details frozen before any GPU use):**
+- **Repair the output, not the training data.** The guidance quantity must keep a usable derivative from 0 to about
+  1 px and must not saturate, for example the pre-softplus value or a log-radius head.
+- It must be checked first on known-blur controls applied to unguided intermediate estimates:
+  - monotonic in r = 0, 1, 2, 3, 4 px;
+  - derivative non-vanishing at r = 0;
+  - responding in latent space through the decoder.
+- **The second failure mode** (under-response after guidance) is a reason to also report the disk-fit evaluator at
+  every guided step. It is not by itself evidence for retraining on intermediates.
+- Retraining on intermediate estimates with explicit added-blur labels stays the fallback if the repaired quantity
+  fails those controls.
