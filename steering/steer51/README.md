@@ -842,3 +842,45 @@ ascent (62% on the test starts), which does **not** show that the change survive
 ### F5. Budget
 ≤ 0.6 GPU-h (ledger stage Ftarget, enforced per case; unfinished cases recorded as incomplete). One A30 session:
 smoke → select → test.
+
+## F. Results (A30, Nov 29, 13:06–13:20; 0.23 GPU-h; written after the run): `outputs/steer51/d/target/`
+
+**Verdict: 0 / 11 test successes (0 / 10 on select at every strength). The run does not answer F's question, because
+the frozen update barely changes the sampling state (design flaw below).**
+
+- Smoke: the unguided arm reproduces the stored reference exactly (mean and max |Δ| = 0).
+- Selection: all strengths 0% success; g3 chosen by the tie-break (smallest median |r − 3|).
+
+| split, arm | success | outcomes (transient / not reached / content / unmeasurable) | r at step 44 (x̂0), median | final r, median | subject DINO | background MAE to target (reference's own) |
+|---|---|---|---|---|---|---|
+| select, none | 0/10 | 1 / 9 / 0 / 0 | ≈ 0 | 0.00 | 1.000 | 9.02 (9.02) |
+| select, g1 | 0/10 | 1 / 9 / 0 / 0 | ≈ 0 | 0.13 | 1.000 | 8.82 |
+| select, g2 | 0/10 | 1 / 9 / 0 / 0 | 0.88 | 0.13 | 1.000 | 8.51 |
+| select, g3 | 0/10 | 3 / 7 / 0 / 0 | 1.19 | 0.13 | 0.998 | 7.95 |
+| test, none | 0/11 | 1 / 10 / 0 / 0 | ≈ 0 | 0.00 | 1.000 | 9.71 (9.71) |
+| **test, g3** | **0/11** | 3 / 8 / 0 / 0 | 1.29 | 0.13 | 0.995 | 8.24 |
+
+(The few "transient" cases in the `none` arm are scenes whose unguided step-44 estimate is itself soft.)
+
+### Design flaw (found after the run, by checking the update arithmetic)
+The frozen update edits x̂0 and then **recomputes the noise estimate from the unchanged latent**,
+ε' = (z_t − √ᾱ_t x̂0′)/√(1 − ᾱ_t), before the DDIM step. With that arithmetic only a fraction
+√ᾱ_{t−1} − √ᾱ_t·√((1 − ᾱ_{t−1})/(1 − ᾱ_t)) of the x̂0 edit enters z_{t−1}: **0.05 at step 34, 0.10 at step 42,
+0.13 at step 44** (SD 1.5 schedule, 50-step DDIM). The rest is absorbed into ε' and re-predicted away at the next
+step. Keeping ε fixed (the usual x̂0-guidance form) would carry 0.79–0.96 of the edit. The script inherited the
+recompute from gen51's sampling arithmetic, where it is an identity because x̂0 is unedited.
+
+### Interpretation (scoped)
+- What the run shows: with x̂0 edits transmitted at 5–13% per step, guidance of up to 4.5% of ‖x̂0‖ per step moves the
+  step-44 estimate to ≈ 1.2–1.3 px and the final image to ≈ 0.1 px, with the subject untouched (DINO ≥ 0.97 in every
+  case) and the background only ≈ 15% closer to the target.
+- What it does **not** show: that diffusion cannot follow an explicit target, or that the blur is lost by denoising.
+  The drop from step 44 to the final image is what the attenuation predicts (the last 5 unguided steps re-predict x̂0
+  from a latent that holds little of the edit), so "transient" outcomes here are not evidence about persistence.
+- None of the mentor's three outcome patterns can be read from this run.
+
+### Proposed amendment (not run; needs approval)
+Same reference, target, loss, window (34–44, steps 45–49 unguided), strength grid, splits, selection rule and
+measurement; one change: the DDIM step uses the **original** ε with the edited x̂0
+(z_{t−1} = √ᾱ_{t−1} x̂0′ + √(1 − ᾱ_{t−1}) ε). Est. ≈ 0.25 GPU-h. The test split would then have been used for F twice;
+that reuse would be disclosed, and only the amended arm would be reported as F's answer.

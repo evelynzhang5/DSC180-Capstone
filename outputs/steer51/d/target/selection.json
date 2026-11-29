@@ -1,0 +1,74 @@
+{
+ "summary": {
+  "g1": {
+   "n": 10,
+   "success": 0.0,
+   "outcomes": {
+    "success": 0,
+    "transient": 1,
+    "content_change": 0,
+    "not_reached": 9,
+    "unmeasurable": 0
+   },
+   "final_r_median": 0.12500000004388306,
+   "xend_r_median": 0.0,
+   "abs_err_median": 2.874999999956117,
+   "dino_subj_median": 0.9999220371246338,
+   "mae_to_target_bg_median": 8.821098146325902,
+   "mae_ref_to_target_bg_median": 9.018031867482591
+  },
+  "g2": {
+   "n": 10,
+   "success": 0.0,
+   "outcomes": {
+    "success": 0,
+    "transient": 1,
+    "content_change": 0,
+    "not_reached": 9,
+    "unmeasurable": 0
+   },
+   "final_r_median": 0.12500000015630397,
+   "xend_r_median": 0.8811671142341554,
+   "abs_err_median": 2.874999999843696,
+   "dino_subj_median": 0.9996519982814789,
+   "mae_to_target_bg_median": 8.50693851023038,
+   "mae_ref_to_target_bg_median": 9.018031867482591
+  },
+  "g3": {
+   "n": 10,
+   "success": 0.0,
+   "outcomes": {
+    "success": 0,
+    "transient": 3,
+    "content_change": 0,
+    "not_reached": 7,
+    "unmeasurable": 0
+   },
+   "final_r_median": 0.12500000030909383,
+   "xend_r_median": 1.192274562432853,
+   "abs_err_median": 2.874999999690906,
+   "dino_subj_median": 0.9977093040943146,
+   "mae_to_target_bg_median": 7.9456138067141495,
+   "mae_ref_to_target_bg_median": 9.018031867482591
+  },
+  "none": {
+   "n": 10,
+   "success": 0.0,
+   "outcomes": {
+    "success": 0,
+    "transient": 1,
+    "content_change": 0,
+    "not_reached": 9,
+    "unmeasurable": 0
+   },
+   "final_r_median": 0.0,
+   "xend_r_median": 0.0,
+   "abs_err_median": 3.0,
+   "dino_subj_median": 1.0,
+   "mae_to_target_bg_median": 9.018031867482591,
+   "mae_ref_to_target_bg_median": 9.018031867482591
+  }
+ },
+ "selected": "g3",
+ "rule": "max select success; tie -> min median |r - 3| of the final image"
+}
