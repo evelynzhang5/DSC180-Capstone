@@ -6,7 +6,7 @@ Total 0.87 GPU-h; by part {"A": 0.03, "E5": 0.34, "E6": 0.32, "TFG": 0.18}; sess
 
 ## Stage status
 
-- **E1_audit**: {}
+- **E1_audit**: {"mid_ok": true, "attn_ok": true, "late_ok": true, "enc_ok": true}
 - **E3_encoder**: {"sigma": 0.3439318154890305, "dim": 81920, "upstream_val_auc": 0.9975010412328197, "test_auc_raw": 0.9988465974625144, "test_pacc": 1.0, "split_half_cos": 0.8348633050918579, "ok": true, "shuf1_frac_true_blur": 0.5158371040723982, "shuf2_frac_true_blur": 0.502262443438914}
 - **E4_smoke**: {"w0_exact": true, "s0_exact": true, "reproducible": true, "w_changes_output": true, "s_changes_output": true, "act_steps_ok": true, "na_steps_ok": true, "both_steps_ok": true, "shuf_matched": true, "finite": true, "shuf_native_ratio_med": 0.6148475408554077, "cont_w0_exact": true, "ok": true}
 - **E5_camedit**: {"status": "complete", "trimmed": [], "per_unit_s": 19.410767793655396}
