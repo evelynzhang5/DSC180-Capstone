@@ -714,3 +714,83 @@ The thresholds are D's, plus G2 and G5:
 - The dev scenes are regression checks only.
 - **If the gate fails:** stop TFG generation experiments and report the failure. No checkpoint or configuration is
   substituted after test-split output exists.
+
+## E. Results (A30, Nov 29; written after the gate): `outputs/steer51/d/eval/`
+
+**Verdict: the predictor gate FAILS (G2 and G4). Per E5, TFG generation experiments (D step 6, plan steps 5–6) stop
+here.** No other checkpoint or configuration was evaluated on the test split.
+
+GPU time (ledger `outputs/steer51/d/ledger.json`):
+
+| stage | GPU-h | cap |
+|---|---|---|
+| train-source + select/test/100-step generation (Ddata) | 0.54 | 2.0 |
+| training C1–C3 (Dtrain; includes the 0.04 superseded bicubic run) | 1.39 | 1.5 |
+| selection (Dsel) | 0.16 | 0.3 |
+| select-split diagnostic (Ddiag, added after selection, before the gate) | 0.28 | 0.2 — **overran by 0.08** (the script ticked the ledger but did not stop at the cap) |
+| gate (Dgate) | 0.52 | 1.0 |
+
+### E3. Training
+Each configuration stopped at its 0.45 GPU-h cap. Final training loss (Huber, last 500 iterations): C1 0.013,
+C2 0.010, C3 0.014 (C3 saw fewer iterations because of its higher nuisance rate).
+
+### E4. Selection (select split, 10 eligible scenes × 5 start states, target 3) — `selection.json`
+
+| | C1 | C2 | C3 |
+|---|---|---|---|
+| ascent success at T = 3 | 0.02 | 0.02 | **0.04** |
+| off-target / unmeasurable / exploitation | 38 / 9 / 2 | 45 / 4 / 0 | 44 / 3 / 1 |
+| static: G1, G3 on select | pass | pass | pass |
+| median \|P − 3\| at r = 3 (disk_sub) | 0.27 | 0.20 | 0.37 |
+
+C3 was selected by the frozen rule (highest ascent success).
+
+### Diagnostic before the gate (select split only) — `diag_select.json`, `diag_select/`
+Added because the select ascent rate was near zero while every static check passed; it decides whether the failure is
+the evaluator's or the predictor's. It uses eval51's own code and never reads the test split.
+
+| arm (50 cases) | measured r, median [IQR] | on target | P median |
+|---|---|---|---|
+| known blur disk_sub, T = 1.5 / 3 / 4.5 | 1.54 / 3.04 / 4.52 [±0.05] | 100% / 100% / 100% | 1.25 / 2.70 / 4.28 |
+| oracle latent ascent, T = 3 | 2.84 [2.32, 2.91] | 74% | — |
+| C3 ascent, T = 3 | **0.25** [0.13, 0.47] | 8% | 3.08 (median 9 steps) |
+
+The evaluator measures a known blur correctly, and a 3 px background blur is reachable through the same VAE decoder.
+The predictor's ascent reaches its target in a few steps with a small edge-localised change (mean |Δ| 1–5 grey
+levels; DINO 1.00; contrast ratio 1.00) that the disk fit reads as ≈ 0.25 px. This is predictor exploitation, not a
+measurement fault, so the gate was run as frozen.
+
+### E5. Gate (test split, 11 eligible scenes, run once) — `gate.json`
+
+| check | result | pass? |
+|---|---|---|
+| G1 known blur | 50-step: monotonic 97% (all three families), 100% guided; median \|P − r\| 0.34 / 0.45 / 0.34 / 0.21 at r = 1/2/3/4 | ✅ |
+| G2 gradient reach on sharp starts | 64% of unguided start states ≥ 0.05 (needs ≥ 90%) | ❌ |
+| G3 nuisance | every nuisance median \|P\| ≤ 0.5 | ✅ |
+| G4 gradient following | success 7% at T = 3 (needs 60%); 7% at 1.5, 9% at 4.5 (need 50%); 9% guided at T = 3 (needs 50%) | ❌ |
+| G5 100-step transfer | static: monotonic 98%, \|P − 3\| 0.25; ascent 6% vs 6% at 50 steps | ✅ (only relative to a near-zero baseline) |
+
+Ascent outcomes (55 cases per target; all cases in the denominator):
+
+| arm | success at T = 3 | measured r median | P median | main failure |
+|---|---|---|---|---|
+| selected predictor C3 | **7%** | 0.13 | 3.09 | off target 51/55 |
+| current predictor (relative form, reference) | 24% | 1.20 | 3.05 | off target 26, unmeasurable 11 |
+| oracle ascent (reference) | 62% | 2.84 | — | off target 9 |
+
+### Interpretation (scoped to this predictor, these 3 configurations and this ascent)
+- **Static accuracy does not transfer to gradient following.** On unseen scenes the reference-conditioned predictor
+  reads known blur monotonically and to within ≈ 0.4 px, and ignores the tested nuisances; the same predictor, used as
+  an ascent objective, is satisfied by near-imperceptible edge perturbations. Its ascent success (7%) is below the
+  current predictor's (24%), even though the current predictor fails every static check the new one passes.
+- The target itself is reachable (oracle 62% on the same starts), so the failure is in the objective, not in the
+  decoder path or the evaluator.
+- What this does **not** show: that no predictor can work. Untested here: adversarial or ascent-in-the-loop training,
+  input smoothing or randomised operators at read time, constraining the ascent to a blur-parameterised family, or
+  longer training. Any such attempt would be a new, separately frozen predictor round with a fresh test split, since
+  this test split has now been used.
+- G5's pass is uninformative: it only says 100-step ascent is no worse than an already-failing 50-step ascent.
+
+### Consequences for the remaining plan
+- Steps 5–6 (repaired-TFG screen; 50 vs 100 steps with this predictor): **not run**, per the stop rule.
+- Step 7 (bounded NA-RFM 100-step check) does not use the predictor; it still needs its own frozen plan before it runs.
