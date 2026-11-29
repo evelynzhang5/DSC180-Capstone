@@ -76,6 +76,45 @@ TEST = [    # final predictor test only, run once; seeds 501-512
     ("a fisherman holding a rod, a misty fjord with steep rock walls behind him", "fisherman"),
 ]
 
+CONFIRM_F3 = [  # F3 confirmation only (written Nov 29, 2026, before any F3 generation); seeds 601-636
+    ("a peacock on a garden wall, a palace courtyard with fountains behind it", "peacock"),
+    ("an otter on a riverbank, a willow-lined river with a stone bridge behind it", "otter"),
+    ("a hummingbird at a feeder, a cottage garden with hollyhocks behind it", "hummingbird"),
+    ("a llama on a mountain trail, terraced green hills behind it", "llama"),
+    ("a seal on a pebble beach, a harbour with fishing boats behind it", "seal"),
+    ("a chameleon on a branch, a jungle waterfall behind it", "chameleon"),
+    ("a pelican on a pier post, a seaside boardwalk with shops behind it", "pelican"),
+    ("a red panda on a tree limb, a rhododendron forest in bloom behind it", "red panda"),
+    ("a toucan on a vine, a riverside village on stilts behind it", "toucan"),
+    ("a beaver on a dam, a marshland with cattails behind it", "beaver"),
+    ("a ladybug on a leaf, a vegetable plot with trellises behind it", "ladybug"),
+    ("a goose on a farm path, a red barn and silos behind it", "goose"),
+    ("a zebra at a fence, a safari lodge with thatched roofs behind it", "zebra"),
+    ("a puffin on a cliff edge, sea stacks and crashing surf behind it", "puffin"),
+    ("a brass compass on a map, a ship's cabin with wooden beams behind it", "compass"),
+    ("a red kettle on a stove, a farmhouse kitchen with copper pots behind it", "kettle"),
+    ("a vintage radio on a shelf, a record store with crowded bins behind it", "radio"),
+    ("a teddy bear on a bed, a nursery with painted murals behind it", "teddy bear"),
+    ("a model sailboat on a mantel, a library with tall ladders behind it", "sailboat"),
+    ("a pair of roller skates on a rink, a roller disco with mirror balls behind it", "roller skates"),
+    ("a pocket watch on an open book, an antique shop with cluttered cabinets behind it", "pocket watch"),
+    ("a bowl of ramen on a counter, a noodle bar with steaming pots behind it", "ramen"),
+    ("a volleyball on sand, a beach court with nets and umbrellas behind it", "volleyball"),
+    ("a chess set on a table, a crowded chess club hall behind it", "chess set"),
+    ("a birdhouse on a post, an orchard with apple trees behind it", "birdhouse"),
+    ("a copper watering can on a step, a garden centre with racks of seedlings behind it", "watering can"),
+    ("a ceramic vase on a plinth, an art gallery with sculptures behind it", "vase"),
+    ("a tractor on a dirt road, a grain elevator and wheat fields behind it", "tractor"),
+    ("a painter at an easel, a riverside promenade with cafes behind them", "painter"),
+    ("a cyclist in a racing jersey, a mountain road with hairpin bends behind them", "cyclist"),
+    ("a gardener holding a spade, a walled kitchen garden behind them", "gardener"),
+    ("a drummer at a drum kit, a jazz club with dim lights behind them", "drummer"),
+    ("a farmer in overalls, a cornfield with a scarecrow behind them", "farmer"),
+    ("a pilot in a flight jacket, an airfield with parked planes behind them", "pilot"),
+    ("a librarian holding books, a reading room with arched windows behind them", "librarian"),
+    ("a beekeeper in a veil, rows of beehives and clover behind them", "beekeeper"),
+]
+
 
 def cases(split):
     """[(case_id, prompt, noun, seed)]."""
@@ -83,14 +122,14 @@ def cases(split):
         out = [(f"t{i + 1:02d}a", p + SUFFIX, n, 301 + i) for i, (p, n) in enumerate(TRAIN)]
         out += [(f"t{i + 1:02d}b", p + SUFFIX, n, 351 + i) for i, (p, n) in enumerate(TRAIN)]
         return out
-    src, base, tag = {"select": (SELECT, 401, "s"), "test": (TEST, 501, "x")}[split]
+    src, base, tag = {"select": (SELECT, 401, "s"), "test": (TEST, 501, "x"), "f3": (CONFIRM_F3, 601, "f")}[split]
     return [(f"{tag}{i + 1:02d}", p + SUFFIX, n, base + i) for i, (p, n) in enumerate(src)]
 
 
 def overlap_check():
     """Nouns must be unique across DEV, CONFIRM, TRAIN, SELECT, TEST (case-insensitive word match on the noun)."""
     import prompts48 as P48
-    lists = dict(dev=P48.DEV, confirm=P48.CONFIRM, train=TRAIN, select=SELECT, test=TEST)
+    lists = dict(dev=P48.DEV, confirm=P48.CONFIRM, train=TRAIN, select=SELECT, test=TEST, f3=CONFIRM_F3)
     seen = {}
     bad = []
     for name, L in lists.items():

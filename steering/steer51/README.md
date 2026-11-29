@@ -988,16 +988,45 @@ x03, x12, x01.
   select). Persistence is not the main bottleneck here: the median drop from step 44 to the final image is 0.15 px,
   and only 1/11 case is transient. The remaining failures are content change on the subject (2/11) and one each of
   not reached, transient and unmeasurable.
-- **Relation to the predictor result (E):** with the same starts, explicit-target guidance reaches the specified blur
-  where the learned blur score could not (gate: 7%). This supports "the tested predictor objective was a major
-  bottleneck"; it is a diagnostic baseline, not a method, because the target is post-processing.
+- **Relation to the predictor result (E)** (wording revised after mentor review): explicit-target guidance
+  establishes feasibility; the learned predictors tested so far have not supplied comparably useful guidance. This
+  does **not** isolate the predictor as the only bottleneck: the explicit target carries far more information than a
+  scalar blur score, and E's 7% (latent ascent from saved states) and F2's 6/11 (guided sampling from noise) are
+  different tests. F2 is a diagnostic baseline, not a method, because the target is post-processing.
 - **Limits:** reused scenes and selection on 10 scenes with a 3-point grid; n = 11; g3 is the largest strength tried
   (the optimum may lie above it); subject preservation by DINO on the subject box is weak for very small subjects;
-  subject pixels still change (median subject MAE to reference ≈ 9 grey levels) even when DINO passes.
+  subject pixels still change (median subject MAE to reference ≈ 9 grey levels) even when DINO passes. Passing the
+  DINO criterion therefore means "subject preserved by that criterion", not "subject unchanged".
 - **Earlier experiments:** round 48 and night 50 NA-RFM / activation edits use the recompute arithmetic of their
   upstream method. The probe shows that arithmetic transmits 5–13% of an x̂0 edit per late step, and that even a full
   one-time replacement under it leaves r ≈ 0–0.8 in the final image. Their weak or non-persistent late effects should
-  therefore not be read as evidence that diffusion erases late edits.
+  therefore not be read as evidence that diffusion erases late edits. Those results **remain valid for the update rule
+  they tested**: the recompute rule is upstream NA-RFM's own, so it is not an implementation bug there. Running
+  NA-RFM with TFG's propagation rule would be a **new NA-RFM variant**, to be named and reported separately from the
+  original method.
 
 ### Next (not run)
 F3 confirmation on fresh scenes with the F2 configuration unchanged (g3, window 34–44), frozen before generation.
+
+## F3. Confirmation on fresh scenes (plan frozen Nov 29, 2026, before any F3 generation)
+
+**Question.** Can an explicit photographic edit be introduced during sampling and retained with acceptable
+preservation? No strength or configuration tuning: F2's configuration is run once on new scenes.
+
+| item | frozen |
+|---|---|
+| configuration | F2 unchanged: TFG-form update (base step bitwise the unsteered sampler, + √ᾱ_{t−1}·Δ0); g3 (η = 0.009·‖x̂0‖, 5 iterations per guided step); window 34–44, steps 45–49 unguided; SD 1.5, DDIM 50, CFG 7.5, 512; target q8(α·y + (1 − α)·disk_sub(y, 3)); loss mean((decode(x̂0) − target)²) |
+| inputs | 36 new prompts (`prompts51.CONFIRM_F3`, ids f01–f36, seeds 601–636); no subject noun appears in any earlier prompt (dev, confirm, train, select, test); one seed each |
+| eligibility | from the unsteered image only: round-48 masks, subject area ≥ 0.005 and background area ≥ 2% (the study 3 rule); decided before guidance runs on that scene |
+| primary outcome | success = target blur (measurable, \|r − 3\| ≤ 1.33) **and** subject preservation (DINOv2 CLS ≥ 0.85, DoG log-ratio ≥ −0.35) **and** background structure (grey std ratio ≥ 0.8), on the final image |
+| denominator | every eligible scene; unmeasurable, unfinished or budget-truncated scenes count as failures and are listed |
+| statistics | success rate with a scene-level 95% Wilson interval; medians with scene-bootstrap 95% CIs (10,000 resamples, seed 0) |
+| pre-stated reading | Wilson lower bound ≥ 0.30 → F2's feasibility replicates on fresh scenes; upper bound < 0.30 → it does not replicate; otherwise inconclusive |
+| preservation, reported separately | subject DINO; subject pixel change vs the reference (mean \|Δ\| on the subject mask, on its 8 px-eroded interior, fraction of subject pixels changed > 10 grey levels); background MAE to the target; visual failures (below). Passing DINO is reported as "preserved by the criterion", never as "unchanged" |
+| visual review | before any metric is read (the run log prints progress only): a contact sheet of reference / target / guided final for every eligible scene, labelled by id; each scene gets one or more of V1 subject change (identity, shape, texture or pose visibly altered), V2 scene change (background object added, removed or moved beyond blurring), V3 artifact (noise, colour shift, banding, halo at the subject edge), V0 none. Recorded in `d/f3/visual.json` and committed before `f3_report.py` is first run. Reviewer: Claude; not blind to arm (the guided image is identifiable) |
+| baseline | the post-processing operation itself (the target image), measured with the same evaluator and preservation metrics. Guidance cannot be "better" by approaching it; the baseline shows what the operation alone gives, and the comparison is whether sampling-time guidance can introduce and retain it with acceptable preservation |
+| cost | ledger stage F3 (cap 0.8 GPU-h) covers unsteered reference generation, masks, target construction, guided sampling and measurement; per-phase seconds reported |
+| code | `f3_51.py` (generation and measurement), `f3_report.py` (analysis), both committed with this plan |
+
+Contingencies: if the budget cap truncates the run, unfinished eligible scenes are failures and the report says so;
+no scene is regenerated or replaced.
