@@ -73,7 +73,8 @@ def step(sd, k, t, zf, e, x0, x0_new, update):
     if update == "recompute":
         e2 = (zf - a ** 0.5 * x0_new) / (1 - a) ** 0.5
         return sd.sched.step(e2, t, zf).prev_sample
-    base = sd.sched.step(e, t, zf).prev_sample                  # DDIM(z_t, eps): uses the unedited x0
+    e0 = (zf - a ** 0.5 * x0) / (1 - a) ** 0.5               # = eps up to round-off; the stored references' arithmetic
+    base = sd.sched.step(e0, t, zf).prev_sample                # DDIM(z_t, eps) from the unedited x0 (bitwise reference)
     return base + a_prev(sd, k) ** 0.5 * (x0_new - x0)       # upstream TFG: x_prev += Delta_0 * sqrt(abar_prev)
 
 

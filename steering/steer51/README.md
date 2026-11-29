@@ -924,3 +924,12 @@ ledger stage Ftarget2, ≤ 0.5 GPU-h.
 ### F3. Confirmation (only if F2 shows success with preservation)
 New scenes (new prompts and seeds, not used anywhere in study 3), the F2 configuration unchanged, specified and frozen
 before generation.
+
+**F2 amendment (after a failed smoke, before any scored output).** The first F2 smoke failed check 1: the unguided
+arm differed from the stored reference by mean 0.55, max 45 grey levels (limit 0.5). Cause: the base DDIM step used
+the model's ε directly, while the references were made with ε recomputed from x̂0 — equal algebraically, different in
+float round-off, amplified over 50 fp16 steps; the size matches the sampler's documented numerical floor (round 48:
+mean 0.4–0.7, max 40–42 from batch splitting alone). Fix without loosening the threshold: the base step uses ε
+recomputed from the **unedited** x̂0 (the references' arithmetic), then + √ᾱ_{t−1}·Δ0 — the same TFG update
+algebraically, and bitwise the reference when Δ0 = 0. The run stopped before select, as F2.2 requires; the smoke
+output was overwritten by the rerun.
