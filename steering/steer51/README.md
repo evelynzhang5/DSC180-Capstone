@@ -1121,3 +1121,46 @@ visible subject changes. G1 replaces it and validates the replacement before it 
 - **Budget amendment (after the first session stopped at the 0.2 GPU-h cap at 43/63 scenes, before any threshold or
   summary was computed):** each scene costs ≈ 17 s, so the full validation needs ≈ 0.3 GPU-h; cap raised to 0.4.
   Nothing else changes; the run resumes from the saved cases.
+
+## G1. Results (A30, Nov 29; 0.32 GPU-h in two sessions; written after the run): `outputs/steer51/d/pres/pres.json`
+
+Thresholds (1st / 99th percentile of the 31 calibration scenes' should-pass cases): interior DINO ≥ 0.890; interior
+high-frequency log-ratio in [−0.065, +0.170]; interior SSIM ≥ 0.686; background structure ≥ 0.843.
+
+### Validation on the 32 check scenes
+| case | should | subject OK | background OK | interior \|Δ\| | band \|Δ\| |
+|---|---|---|---|---|---|
+| N1 identity | pass | 1.00 | 1.00 | 0.0 | 0.0 |
+| N2 post-processing blur 1.5 / 3 / 4.5 | pass | 1.00 / 1.00 / 1.00 | 1.00 / 1.00 / 0.97 | 0.0 | 2.1 / 4.2 / 5.4 |
+| N3 JPEG q85 | pass | 0.97 | 1.00 | 3.8 | 6.2 |
+| N4 VAE round trip (reference / blurred) | pass | 0.97 / 0.88 | 0.97 / 1.00 | 5.4 / 5.8 | 5.3 / 8.0 |
+| P1 subject interior softened r = 1 / 2 | fail subject | **0.00 / 0.00** | 1.00 | 5.4 / 9.3 | 0 |
+| P2 subject replaced (other seed) | fail subject | **0.00** | 1.00 | 84 | 40 |
+| P3 four background tiles replaced | fail background | 1.00 | **0.71** | 0 | 4.2 |
+
+The repaired evaluation separates every tested subject alteration from legitimate blur, JPEG and the VAE round trip.
+Its weaker points: 12% false failures on the VAE round trip of a blurred image (the floor every generated image
+passes through), and 71% sensitivity to a modest background change (4 tiles ≈ 6% of the image).
+
+### F3 re-scored (secondary analysis; F3's primary result stands)
+| | old criterion | repaired criterion | of which: subject fails / background fails |
+|---|---|---|---|
+| post-processing baseline | 25/32 | **32/32** (Wilson 89–100%) | 0 / 0 |
+| guided g3 | 20/32 | **15/32 (47%; Wilson 31–64%)** | 13 / 4 (26/32 on target) |
+
+Why guided outputs fail the subject check: interior high-frequency energy **increases** beyond the calibrated range in
+11/32 (median log-ratio +0.13 vs +0.03–0.04 for the VAE round trip), DINO in 5, SSIM in 2; none fails for softening.
+Guidance re-synthesises subject texture with more fine detail rather than blurring it. The F3 visual notes described
+f09, f21, f26 and f36 as "softened"; the measurement contradicts that direction, so those labels are better read as
+"texture altered". The interior pixel change (median 9.4) is above the VAE round-trip floor (5.4–5.8).
+
+Agreement with the pre-recorded visual labels: of 5 visual V1 cases, 3 fail the repaired subject check (f09, f10,
+f26; f21 and f36 pass); of 24 visual V0 cases, 10 fail it. The disagreement is not resolved: the review used 300 px
+sheets and subject crops, and the measured texture changes may be real but hard to see. Neither source is ground
+truth for the other.
+
+### Consequences
+- The repaired criterion is used for G2 onward (thresholds frozen above).
+- F3's primary claim stands under its pre-registered criterion. Under the repaired criterion the guided success rate is
+  15/32 (31–64%): feasibility still holds on the lower bound's 0.30 threshold only marginally, and subject texture
+  change is the main failure mode, which is what G2 (source anchoring) targets.
