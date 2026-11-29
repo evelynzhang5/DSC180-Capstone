@@ -10,6 +10,7 @@ Per scene (prompts51.cases("train")):
 usage (repo root, GPU pod):  P48_OUT=outputs/pareto48L python steering/steer51/gen51.py
 """
 import json
+import os
 import sys
 import time
 import traceback
@@ -29,7 +30,10 @@ OUT = N.P48L.parent / "steer51" / "d"
 N.OUT = OUT
 N.CAP, N.CAP_TOTAL, N.RESERVE = dict(Ddata=2.0), 2.0, 0.0
 UNS_K = [10, 20, 30, 37, 40, 43, 49]
-GUIDED_K = [37, 43, 49]
+SPLIT = os.environ.get("GEN_SPLIT", "train")            # train | select | test   (README E2)
+NSTEP = int(os.environ.get("GEN_STEPS", "50"))          # 50, or 100 for the test transfer set (unsteered only)
+GUIDED_K = [37, 43, 49] if SPLIT == "train" else [37, 40, 43, 49]
+SUB = "" if (SPLIT == "train" and NSTEP == 50) else f"{SPLIT}{'' if NSTEP == 50 else '_100'}/"
 LATE = C.SCHEDULES["late"]
 
 
@@ -42,10 +46,16 @@ def save(a, p):
     Image.fromarray(np.asarray(a).astype(np.uint8)).save(p)
 
 
+def snap_index(k):
+    """100-step index with exactly the 50-step timestep of index k (leading spacing, offset 1): 2k + 1."""
+    return k if NSTEP == 50 else 2 * k + 1
+
+
 @torch.no_grad()
-def unsteered(sd, prompt, seed, d):
+def unsteered(sd, prompt, seed, d, levels):
     uncond, cond = sd.embed([""]), sd.embed([prompt])
     z = sd.init_latent(seed)
+    want = {snap_index(k): k for k in UNS_K}
     for k, t in enumerate(sd.ts):
         out = sd.eps(torch.cat([z, z]), t, torch.cat([uncond, cond]))
         eu, ec = out[:1].float(), out[1:2].float()
@@ -53,8 +63,9 @@ def unsteered(sd, prompt, seed, d):
         a = sd.alpha_at(k)
         zf = z.float()
         x0 = (zf - (1 - a) ** 0.5 * e) / a ** 0.5
-        if k in UNS_K:
-            save(sd.to_uint8(x0.to(sd.dt)), d / f"u{k:02d}.png")
+        if k in want:
+            save(sd.to_uint8(x0.to(sd.dt)), d / f"u{want[k]:02d}.png")
+            levels[want[k]] = dict(index=k, t=int(t), sigma=sd.sigma_at(k))
         e = (zf - a ** 0.5 * x0) / (1 - a) ** 0.5
         z = sd.sched.step(e, t, zf).prev_sample.to(sd.dt)
     fin = sd.to_uint8(z)
@@ -97,12 +108,17 @@ def main():
     L.stage = "Ddata"
     rn = N.RN.Ctx()
     sd, M = rn.sd, rn.M
+    if NSTEP != 50:
+        sd.sched.set_timesteps(NSTEP)
+        sd.ts = list(sd.sched.timesteps)
     P = tfg48.load_P(N.P48)
     m0 = C.jload(N.P48 / "smoke.json")["tfg_m0"]
-    man_p = OUT / "manifest.json"
-    man = json.loads(man_p.read_text()) if man_p.exists() else dict(m0=m0, guided_k=GUIDED_K, uns_k=UNS_K, scenes={})
-    cases = prompts51.cases("train")
-    log(f"{len(cases)} train scenes; tfg_m0 {m0}")
+    man_p = OUT / SUB / "manifest.json"
+    man_p.parent.mkdir(parents=True, exist_ok=True)
+    man = json.loads(man_p.read_text()) if man_p.exists() else dict(m0=m0, guided_k=GUIDED_K if NSTEP == 50 else [],
+                                                                     uns_k=UNS_K, steps=NSTEP, split=SPLIT, scenes={})
+    cases = prompts51.cases(SPLIT)
+    log(f"{len(cases)} {SPLIT} scenes at {NSTEP} steps; tfg_m0 {m0}")
     for cid, prompt, noun, seed in cases:
         if cid in man["scenes"]:
             continue
@@ -110,20 +126,21 @@ def main():
             log("budget reached; data generation incomplete")
             break
         t0 = time.time()
-        d = OUT / "scenes" / cid
-        fin = unsteered(sd, prompt, seed, d)
+        d = OUT / SUB / "scenes" / cid
+        levels = {}
+        fin = unsteered(sd, prompt, seed, d, levels)
         R = Mx.regions(M, Mx.arr(fin), noun)
         Mx.save_regions(d / "regions.npz", R)
-        rd = guided(sd, P, m0, prompt, seed, R["background"], d)
+        rd = guided(sd, P, m0, prompt, seed, R["background"], d) if NSTEP == 50 else {}
         mis = {}
         for k in GUIDED_K:
-            if (d / f"g{k:02d}.png").exists():
+            if NSTEP == 50 and (d / f"g{k:02d}.png").exists():
                 a = np.asarray(Image.open(d / f"u{k:02d}.png").convert("RGB")).astype(np.float64)
                 b = np.asarray(Image.open(d / f"g{k:02d}.png").convert("RGB")).astype(np.float64)
                 pa, pb = M.dino_tokens(a)[1], M.dino_tokens(b)[1]
                 mis[k] = float(1 - (pa * pb).sum(-1).mean())
         man["scenes"][cid] = dict(prompt=prompt, noun=noun, seed=seed, subj_area=R["subj_area"], bg_area=R["bg_area"],
-                                  thr=R["thr"], n_tiles=len(R["tiles"]), guided_P_pre=rd, misalignment=mis,
+                                  thr=R["thr"], n_tiles=len(R["tiles"]), guided_P_pre=rd, misalignment=mis, levels=levels,
                                   seconds=time.time() - t0)
         man_p.write_text(json.dumps(man, indent=1, default=float))
         L.tick()
@@ -132,7 +149,7 @@ def main():
     L.tick()
     n = len(man["scenes"])
     if n == len(cases):
-        (OUT / "DONE").write_text(f"{n} scenes; {L.total():.2f} GPU-h\n")
+        (OUT / SUB / "DONE").write_text(f"{n} scenes; {L.total():.2f} GPU-h\n")
     log(f"finished: {n}/{len(cases)} scenes; {L.total():.2f} GPU-h")
 
 
