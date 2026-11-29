@@ -1118,3 +1118,6 @@ visible subject changes. G1 replaces it and validates the replacement before it 
   detection rates on the check scenes, and agreement with F3's pre-recorded visual labels. F3 is re-scored as a
   secondary analysis; its primary result stands.
 - Budget ≤ 0.2 GPU-h (ledger stage G1).
+- **Budget amendment (after the first session stopped at the 0.2 GPU-h cap at 43/63 scenes, before any threshold or
+  summary was computed):** each scene costs ≈ 17 s, so the full validation needs ≈ 0.3 GPU-h; cap raised to 0.4.
+  Nothing else changes; the run resumes from the saved cases.

@@ -51,7 +51,7 @@ from scipy.ndimage import binary_dilation, binary_erosion, gaussian_filter  # no
 
 E, N = T.E, T.N
 Mx = N.Mx
-N.CAP, N.CAP_TOTAL = dict(N.CAP, F3=0.8, G1=0.2), N.CAP_TOTAL + 1.0
+N.CAP, N.CAP_TOTAL = dict(N.CAP, F3=0.8, G1=0.4), N.CAP_TOTAL + 1.2
 PO = E.D / "pres"
 METRICS = ("int_dino", "int_hf", "int_ssim", "bg_struct")
 
