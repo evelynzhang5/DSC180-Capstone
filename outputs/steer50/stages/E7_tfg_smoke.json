@@ -1,0 +1,15 @@
+{
+ "rho_mu_0_scene": 0.0004215836524963379,
+ "rho_mu_0_ok": true,
+ "ref_readings_first_last": [
+  0.00042453224887140095,
+  0.04012748971581459
+ ],
+ "reading_unguided": 2.5960142011172138e-05,
+ "reading_rho": 2.4471262804581784e-05,
+ "reading_mu": 2.7943899112869985e-05,
+ "target": 3.0000208200508496,
+ "rho_ok": false,
+ "mu_ok": true,
+ "ok": true
+}
