@@ -501,6 +501,15 @@ never a total or absolute blur.
 - **Known kernel, not known total.** A kernel applied to an already-blurred or guided image is a known *additional*
   operation. Its label is that operation's r, not a total radius.
 
+**Amendment (Nov 29, before any data generation): guided training steps.**
+- The round-48 TFG late window is steps 34–49, so a "guided" estimate at k = 30 would be unguided.
+- Guided training sources are therefore the pre-guidance estimates at **k = 37, 43 and 49**, after 3, 9 and 15 guided
+  steps.
+- Unsteered estimates are also saved at k = 37 and 43, so misalignment (1 − DINOv2 patch similarity, guided vs
+  unsteered at the same step) can be recorded.
+- Generator: `gen51.sh` / `gen51.py`. Paired examples are composed at training time from these sources and are not
+  stored.
+
 ### Step 3. Reference-conditioned predictor
 
 - **Input:** the reference and candidate images concatenated (6 channels, 256 × 256).
