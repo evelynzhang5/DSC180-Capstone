@@ -99,13 +99,13 @@ def sample(sd, A, prompt, seed, tgt01, eta, update=None, stop_at=None, edit=None
         if edit is not None and k == edit[0]:
             x0 = edit[1]
         if eta > 0 and k in WINDOW:
-            step = eta * float(x0.norm())
+            lr = eta * float(x0.norm())
             for _ in range(ITERS):
                 with torch.enable_grad():
                     xx = x0.detach().requires_grad_(True)
                     loss = ((A.dec01(xx) - tgt01) ** 2).mean()
                     g, = torch.autograd.grad(loss, xx)
-                x0 = x0 - step * g / (g.norm() + 1e-20)
+                x0 = x0 - lr * g / (g.norm() + 1e-20)
         if k == WINDOW[-1]:
             xend = A.u8(A.dec01(x0))
         z = step(sd, k, t, zf, e, x0_orig, x0, update).to(sd.dt)
