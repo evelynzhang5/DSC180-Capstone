@@ -1,0 +1,678 @@
+{
+ "scenes_total": 36,
+ "eligible": 32,
+ "excluded": [
+  "f05",
+  "f18",
+  "f19",
+  "f23"
+ ],
+ "incomplete": false,
+ "primary": {
+  "success": 20,
+  "n": 32,
+  "rate": 0.625,
+  "wilson95": [
+   0.45254100589525126,
+   0.7706633153404079
+  ],
+  "reading": "F2's feasibility replicates on fresh scenes"
+ },
+ "outcomes": {
+  "success": 20,
+  "transient": 2,
+  "content_change": 6,
+  "not_reached": 2,
+  "unmeasurable": 2
+ },
+ "final_r": {
+  "median": 2.1494125778568574,
+  "ci": [
+   1.9785499929552257,
+   2.544095598393816
+  ],
+  "n": 30
+ },
+ "abs_err": {
+  "median": 0.8505874221431429,
+  "ci": [
+   0.4559044016061844,
+   1.0214500070447743
+  ],
+  "n": 30
+ },
+ "xend_r": {
+  "median": 2.644011868633367,
+  "ci": [
+   2.467079527187878,
+   2.870962902121418
+  ],
+  "n": 31
+ },
+ "drop_xend_to_final": {
+  "median": 0.276203864450115,
+  "ci": [
+   0.1784121188089247,
+   0.35951724461866674
+  ],
+  "n": 30
+ },
+ "dino_subj": {
+  "median": 0.9609149992465973,
+  "ci": [
+   0.9296928346157074,
+   0.9673129916191101
+  ],
+  "n": 32
+ },
+ "subj_mae": {
+  "median": 9.272726823618534,
+  "ci": [
+   7.782913658507954,
+   10.665671777693461
+  ],
+  "n": 32
+ },
+ "subj_mae_interior": {
+  "median": 9.403245731180384,
+  "ci": [
+   7.283633692035092,
+   10.728768804303762
+  ],
+  "n": 32
+ },
+ "subj_frac_gt10": {
+  "median": 0.4537924326179714,
+  "ci": [
+   0.35235976248327006,
+   0.49197881325523973
+  ],
+  "n": 32
+ },
+ "bg_mae_to_target": {
+  "median": 4.942874914947398,
+  "ci": [
+   4.200761907355051,
+   5.864148863939015
+  ],
+  "n": 32
+ },
+ "bg_mae_ref_to_target": {
+  "median": 7.345811030099864,
+  "ci": [
+   6.4031796985011695,
+   9.957558670806861
+  ],
+  "n": 32
+ },
+ "baseline": {
+  "success": 25,
+  "n": 32,
+  "wilson95": [
+   0.6124466920955516,
+   0.8897630306846815
+  ],
+  "final_r": {
+   "median": 3.0424904020206442,
+   "ci": [
+    3.037938724006903,
+    3.0442376786347403
+   ],
+   "n": 32
+  },
+  "dino_subj": {
+   "median": 0.9565680623054504,
+   "ci": [
+    0.9408688545227051,
+    0.9799204170703888
+   ],
+   "n": 32
+  },
+  "subj_mae": {
+   "median": 0.005972033481013396,
+   "ci": [
+    0.004453267012195656,
+    0.008370644080469548
+   ],
+   "n": 32
+  },
+  "subj_mae_interior": {
+   "median": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "n": 32
+  }
+ },
+ "visual": {
+  "labels": {
+   "f01": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f02": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f03": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f04": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f06": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f07": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "pelican feather pattern slightly altered",
+    "borderline": true,
+    "mask_note": ""
+   },
+   "f08": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f09": {
+    "labels": [
+     "V1_subject_change"
+    ],
+    "note": "toucan beak and feather detail softened",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f10": {
+    "labels": [
+     "V1_subject_change"
+    ],
+    "note": "beaver fur texture redrawn (coarser, different strand pattern)",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f11": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f12": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "goose plumage slightly altered",
+    "borderline": true,
+    "mask_note": ""
+   },
+   "f13": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f14": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f15": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "compass detail slightly softer",
+    "borderline": true,
+    "mask_note": ""
+   },
+   "f16": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": "mask is the red gas canister, not a kettle (no kettle visible)"
+   },
+   "f17": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": "mask is a narrow strip of the radio"
+   },
+   "f20": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f21": {
+    "labels": [
+     "V1_subject_change"
+    ],
+    "note": "pocket-watch face softened",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f22": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f24": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f25": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f26": {
+    "labels": [
+     "V1_subject_change"
+    ],
+    "note": "watering can visibly softened",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f27": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f28": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f29": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f30": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f31": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f32": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": "mask covers only the drummer head"
+   },
+   "f33": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f34": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": "mask covers only the pilot jacket (face excluded)"
+   },
+   "f35": {
+    "labels": [
+     "V0_none"
+    ],
+    "note": "",
+    "borderline": false,
+    "mask_note": ""
+   },
+   "f36": {
+    "labels": [
+     "V1_subject_change"
+    ],
+    "note": "beekeeper face and veil/suit visibly softened and altered",
+    "borderline": false,
+    "mask_note": ""
+   }
+  },
+  "counts": {
+   "V1_subject_change": 5,
+   "V2_scene_change": 0,
+   "V3_artifact": 0,
+   "V0_none": 27
+  }
+ },
+ "cost_s": {
+  "reference": 102.69757080078125,
+  "target": 3.947366952896118,
+  "guided": 441.6211552619934,
+  "total": 675.8693237304688
+ },
+ "per_scene": {
+  "f01": {
+   "outcome": "success",
+   "r": 1.9143974879660286,
+   "xend_r": 2.104892305776554,
+   "dino": 0.9908087253570557,
+   "subj_mae": 11.407672361323028,
+   "baseline_r": 3.0470548194207323
+  },
+  "f02": {
+   "outcome": "not_reached",
+   "r": 1.1893314592829949,
+   "xend_r": 1.2266941191638947,
+   "dino": 0.961232602596283,
+   "subj_mae": 10.93730801139039,
+   "baseline_r": 3.045716172539969
+  },
+  "f03": {
+   "outcome": "transient",
+   "r": 1.1936256946611117,
+   "xend_r": 2.467079527187878,
+   "dino": 0.9795413613319397,
+   "subj_mae": 8.812907005565695,
+   "baseline_r": 3.035558875535941
+  },
+  "f04": {
+   "outcome": "unmeasurable",
+   "r": NaN,
+   "xend_r": 3.0716149210037513,
+   "dino": 0.8905205726623535,
+   "subj_mae": 9.303737967994492,
+   "baseline_r": 3.036843576180033
+  },
+  "f06": {
+   "outcome": "not_reached",
+   "r": 0.25000060732905505,
+   "xend_r": 0.9173767015120615,
+   "dino": 0.9887053370475769,
+   "subj_mae": 19.693437537109606,
+   "baseline_r": 3.0328008191820413
+  },
+  "f07": {
+   "outcome": "success",
+   "r": 1.925397420679528,
+   "xend_r": 2.2266465226177345,
+   "dino": 0.975943922996521,
+   "subj_mae": 16.59292716383954,
+   "baseline_r": 3.030854062682724
+  },
+  "f08": {
+   "outcome": "success",
+   "r": 2.00420003188424,
+   "xend_r": 2.544953924336037,
+   "dino": 0.9927511215209961,
+   "subj_mae": 7.48014159567433,
+   "baseline_r": 3.0376581573893198
+  },
+  "f09": {
+   "outcome": "success",
+   "r": 2.3146529386255335,
+   "xend_r": 2.862203427258584,
+   "dino": 0.9221155643463135,
+   "subj_mae": 11.158992522628886,
+   "baseline_r": 3.042203758972642
+  },
+  "f10": {
+   "outcome": "unmeasurable",
+   "r": NaN,
+   "xend_r": NaN,
+   "dino": 0.9620383977890015,
+   "subj_mae": 23.986746746746746,
+   "baseline_r": 3.004700478351383
+  },
+  "f11": {
+   "outcome": "success",
+   "r": 2.7950730850312953,
+   "xend_r": 2.9964461044689523,
+   "dino": 0.9372701048851013,
+   "subj_mae": 3.8134898795328076,
+   "baseline_r": 3.0423674364936364
+  },
+  "f12": {
+   "outcome": "success",
+   "r": 2.1334777501877107,
+   "xend_r": 2.5284435929109126,
+   "dino": 0.9605973958969116,
+   "subj_mae": 14.602265802448617,
+   "baseline_r": 3.0474754290207913
+  },
+  "f13": {
+   "outcome": "transient",
+   "r": 1.4441548720707829,
+   "xend_r": 1.7219989003276224,
+   "dino": 0.9619636535644531,
+   "subj_mae": 17.902388403887333,
+   "baseline_r": 3.0508219363013245
+  },
+  "f14": {
+   "outcome": "success",
+   "r": 1.9536535401987214,
+   "xend_r": 2.5187638946792834,
+   "dino": 0.9921110272407532,
+   "subj_mae": 4.868937928548154,
+   "baseline_r": 3.0533183373815147
+  },
+  "f15": {
+   "outcome": "success",
+   "r": 1.9702181465651047,
+   "xend_r": 2.2032394642854207,
+   "dino": 0.9526910185813904,
+   "subj_mae": 9.711267983320596,
+   "baseline_r": 3.0295338518584005
+  },
+  "f16": {
+   "outcome": "content_change",
+   "r": 2.7086724480620337,
+   "xend_r": 2.904672658757778,
+   "dino": 0.7461556196212769,
+   "subj_mae": 6.271219302024989,
+   "baseline_r": 3.043760328391089
+  },
+  "f17": {
+   "outcome": "content_change",
+   "r": 2.7438867367017905,
+   "xend_r": 2.8142453653306467,
+   "dino": 0.9224510192871094,
+   "subj_mae": 10.394035543996532,
+   "baseline_r": 3.027395689608385
+  },
+  "f20": {
+   "outcome": "success",
+   "r": 1.8630504874939575,
+   "xend_r": 1.9187162354639131,
+   "dino": 0.9848178029060364,
+   "subj_mae": 12.698669398852214,
+   "baseline_r": 3.05018983380731
+  },
+  "f21": {
+   "outcome": "success",
+   "r": 2.1343587337027667,
+   "xend_r": 2.2627400278324847,
+   "dino": 0.8781697154045105,
+   "subj_mae": 12.982177867772315,
+   "baseline_r": 3.0442813671155378
+  },
+  "f22": {
+   "outcome": "success",
+   "r": 2.5218977418202093,
+   "xend_r": 2.5284539055750948,
+   "dino": 0.9809869527816772,
+   "subj_mae": 9.762886359697267,
+   "baseline_r": 3.0462319104950684
+  },
+  "f24": {
+   "outcome": "success",
+   "r": 2.037353884436196,
+   "xend_r": 2.3614225309503274,
+   "dino": 0.9877105951309204,
+   "subj_mae": 9.241715679242576,
+   "baseline_r": 3.038771741178107
+  },
+  "f25": {
+   "outcome": "success",
+   "r": 2.566293454967422,
+   "xend_r": 3.0620010589039945,
+   "dino": 0.965984046459198,
+   "subj_mae": 4.540462935386072,
+   "baseline_r": 3.045589036560814
+  },
+  "f26": {
+   "outcome": "success",
+   "r": 2.6162143547108085,
+   "xend_r": 2.9346190362071,
+   "dino": 0.9148993492126465,
+   "subj_mae": 8.462481736589439,
+   "baseline_r": 3.0466532507072186
+  },
+  "f27": {
+   "outcome": "success",
+   "r": 1.8508973936834723,
+   "xend_r": 1.9847551455120904,
+   "dino": 0.9541802406311035,
+   "subj_mae": 9.68427514261102,
+   "baseline_r": 3.037024653248112
+  },
+  "f28": {
+   "outcome": "success",
+   "r": 2.1644664220109475,
+   "xend_r": 2.644011868633367,
+   "dino": 0.9815242290496826,
+   "subj_mae": 6.57606959239339,
+   "baseline_r": 3.042925039469335
+  },
+  "f29": {
+   "outcome": "content_change",
+   "r": 2.6697513895156453,
+   "xend_r": 2.9535503084766677,
+   "dino": 0.8297002911567688,
+   "subj_mae": 8.877470734983689,
+   "baseline_r": 3.0434399650233726
+  },
+  "f30": {
+   "outcome": "success",
+   "r": 2.5051319261208547,
+   "xend_r": 2.779695626764245,
+   "dino": 0.9673129916191101,
+   "subj_mae": 7.923836528940499,
+   "baseline_r": 3.042613367547652
+  },
+  "f31": {
+   "outcome": "success",
+   "r": 1.9868818393453465,
+   "xend_r": 2.7066760688371456,
+   "dino": 0.9639220237731934,
+   "subj_mae": 5.92134105871168,
+   "baseline_r": 3.045035392246108
+  },
+  "f32": {
+   "outcome": "content_change",
+   "r": 2.247663791734225,
+   "xend_r": 2.922220908847664,
+   "dino": 0.7876840829849243,
+   "subj_mae": 5.893939393939394,
+   "baseline_r": 3.0426162707888538
+  },
+  "f33": {
+   "outcome": "content_change",
+   "r": 2.806258422561381,
+   "xend_r": 2.9341867799527,
+   "dino": 0.8988809585571289,
+   "subj_mae": 6.905412647374062,
+   "baseline_r": 3.016923182626857
+  },
+  "f34": {
+   "outcome": "success",
+   "r": 2.705122283761021,
+   "xend_r": 2.8714517035683453,
+   "dino": 0.8652957677841187,
+   "subj_mae": 11.59360597681075,
+   "baseline_r": 3.0396768858795986
+  },
+  "f35": {
+   "outcome": "content_change",
+   "r": 2.749234083047619,
+   "xend_r": 2.870962902121418,
+   "dino": 0.7969400882720947,
+   "subj_mae": 7.782913658507954,
+   "baseline_r": 3.038852794765694
+  },
+  "f36": {
+   "outcome": "success",
+   "r": 2.878182906385314,
+   "xend_r": 3.0347921572513736,
+   "dino": 0.9443445205688477,
+   "subj_mae": 5.743691074352171,
+   "baseline_r": 3.02780527169874
+  }
+ }
+}

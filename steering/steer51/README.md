@@ -1030,3 +1030,66 @@ preservation? No strength or configuration tuning: F2's configuration is run onc
 
 Contingencies: if the budget cap truncates the run, unfinished eligible scenes are failures and the report says so;
 no scene is regenerated or replaced.
+
+## F3. Results (A30, Nov 29, 14:14–14:26; 0.19 GPU-h; written after the run): `outputs/steer51/d/f3/`
+
+Visual review (`visual.json`, commit 8f70368) was recorded before any metric was read; the analysis is the frozen
+`f3_report.py` (`f3_report.json`).
+
+**Scenes.** 36 generated; 32 eligible; excluded by the mask rule from the unsteered image: f05 seal, f18 teddy bear,
+f19 sailboat, f23 volleyball. No scene failed to finish.
+
+### Primary outcome
+**20 / 32 successes (62.5%; 95% Wilson 45–77%). Pre-stated reading: F2's feasibility replicates on fresh scenes**
+(lower bound 0.45 ≥ 0.30).
+
+| outcome | n |
+|---|---|
+| success | 20 |
+| content change (on target; preservation or structure criterion fails) | 6 (f16, f17, f29, f32, f33, f35) |
+| transient (on target at step 44, not in the final image) | 2 (f03, f13) |
+| not reached | 2 (f02, f06) |
+| unmeasurable | 2 (f04, f10) |
+
+### Secondary (medians, scene-bootstrap 95% CI)
+| quantity | guided (g3) | post-processing baseline (target itself) |
+|---|---|---|
+| success under the same criterion | 20/32 (45–77%) | 25/32 (61–89%) |
+| final r | 2.15 [1.98, 2.54] (n 30 measurable) | 3.04 [3.04, 3.04] |
+| r at step 44 → final drop | 2.64 → 2.15; drop 0.28 [0.18, 0.36] | — |
+| subject DINO | 0.961 [0.930, 0.967] | 0.957 [0.941, 0.980] |
+| subject pixel change, mean \|Δ\| (mask / 8 px interior) | 9.3 / 9.4 grey levels | 0.006 / 0.0 |
+| fraction of subject pixels changed > 10 grey levels | 0.45 [0.35, 0.49] | ≈ 0 |
+| background MAE to the target (reference's own) | 4.9 (7.3) | 0 |
+
+Visual review (32 scenes): V1 subject change 5 (f09 toucan beak/feathers softened, f10 beaver fur redrawn, f21
+watch face softened, f26 watering can softened, f36 beekeeper face/suit softened); borderline 3 (f07, f12, f15);
+V2 scene change 0; V3 artifacts 0. Layout and background content were preserved in every scene. Mask problems
+noted in 4 scenes (f16 canister masked as "kettle", f17 narrow strip, f32 drummer head only, f34 pilot jacket only).
+
+Sensitivity (not pre-registered): success **and** visual V0: 16/32 (50%; Wilson 34–66%). Among the 25 scenes where
+the baseline itself passes the criterion: 19/25 (76%; 57–89%).
+
+Cost (F3 ledger 0.19 GPU-h, A30): unsteered reference generation 103 s, target construction 4 s, guided sampling 442 s,
+masks + measurement ≈ 127 s, for 36 scenes (32 guided). Guidance costs ≈ 14 s per scene against ≈ 3 s for the
+unsteered sample.
+
+Figure: `outputs/steer51/figs/f3_grid.jpg` (reference / target / guided; f14, f28 success; f36 success with V1; f10
+unmeasurable with V1; f06 not reached; f03 transient).
+
+### Interpretation (scoped: SD 1.5, DDIM 50, x̂0 image-matching guidance, window 34–44, g3, these 32 scenes)
+- **Answer to F3's question: yes, with qualifications.** An explicit 3 px background blur can be introduced during
+  sampling and retained to the final image in most fresh scenes (26/32 reach |r − 3| ≤ 1.33; 20/32 also pass the
+  preservation criterion), with no scene redrawn.
+- **Persistence through the unguided steps is a small loss, not a barrier:** median 0.28 px between step 44 and the
+  final image. The delivered blur undershoots the target (median 2.15 vs 3; F2 2.66).
+- **Preservation is the weak point, and the criterion is imperfect in both directions.** The subject is not pixel-
+  stable (median 9 grey levels; 45% of subject pixels change > 10), and 5 scenes show visible subject change, 4 of
+  which the DINO criterion scores as preserved. Conversely the criterion fails the post-processing operation itself in
+  7/32 scenes, because the background-contrast check penalises legitimate blur and the DINO box includes background
+  and depends on the mask. "Preserved" therefore means "passes this criterion", not "unchanged".
+- **Against the baseline:** the operation applied after generation delivers exactly 3 px with an untouched subject;
+  sampling-time guidance delivers ≈ 2.2 px and alters subject pixels. The diagnostic value is that generation-time
+  control of this edit is feasible; nothing here shows an advantage over post-processing.
+- **For learned guidance:** this is the feasibility baseline against which a learned objective can now be compared
+  under the same sampler, update, window and measurement.
