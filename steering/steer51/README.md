@@ -1093,3 +1093,28 @@ unmeasurable with V1; f06 not reached; f03 transient).
   control of this edit is feasible; nothing here shows an advantage over post-processing.
 - **For learned guidance:** this is the feasibility baseline against which a learned objective can now be compared
   under the same sampler, update, window and measurement.
+
+## G. Next round (mentor review after F3): preservation first, then source anchoring
+
+Bokeh Diffusion (Fortes et al.) availability, checked Nov 29: released weights are a FLUX.1-dev adapter only (no SD 1.5
+checkpoint); the condition is a global scalar 0–30 (units not stated), no spatial map; requires CUDA 12.6, flash-attn
+and FLUX.1-dev. It is related work and a capability comparison, not a drop-in baseline on this SD 1.5 setup or the
+1080 Ti.
+
+### G1. Repaired preservation evaluation (frozen before any output of `pres52.py`)
+F3 showed the old criterion fails both ways: it failed the post-processing operation itself in 7/32 scenes
+(background-contrast check penalises legitimate blur; DINO box includes background; mask errors) and passed 4/5
+visible subject changes. G1 replaces it and validates the replacement before it is used.
+- Regions: subject interior (subject eroded 8 px), boundary band (±8 px), background beyond the band — reported
+  separately.
+- Metrics: interior DINO (CLS on the subject box with everything outside the interior set to a constant), interior
+  high-frequency log-ratio (both directions), interior SSIM, interior and band mean |Δ|, and blur-matched background
+  structure (DINO patch similarity to the target re-rendered at the candidate's own measured blur, so legitimate blur
+  of any amount does not count against it).
+- Validation on train-split scenes only (63 eligible; first 31 calibrate, last 32 check): should-pass cases (identity,
+  post-processing blur 1.5/3/4.5, JPEG q85, VAE round trip), should-fail cases (subject interior softened r = 1, 2;
+  subject replaced by the other seed's image; four background tiles replaced).
+- Thresholds: 1st percentile of calibration should-pass cases per metric (and 99th for sharpening); then pass and
+  detection rates on the check scenes, and agreement with F3's pre-recorded visual labels. F3 is re-scored as a
+  secondary analysis; its primary result stands.
+- Budget ≤ 0.2 GPU-h (ledger stage G1).
