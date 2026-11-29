@@ -1,0 +1,147 @@
+# Steering study 3: blur specificity at matched output change, and TFG signal audit (plan frozen Nov 29, 2026, before any output)
+
+**Context (night 50).**
+- **Encoder steering changes the image but has not delivered controlled blur.**
+  - At equal feature-edit size, the learned direction moved x̂0 3–4× more than random directions.
+  - So night 50 could not separate a blur-specific effect from a bigger edit.
+- **TFG lacks a usable guidance signal.** The predictor read about 0 px at d01 step 35, and the ρ step lowered the
+  reading.
+
+**Sequence (mentor review, Nov 29):**
+
+| order | action | decides |
+|---|---|---|
+| 1 | freeze the output-matching protocol (B) and run the CPU TFG parity audit (A) | control design; possible implementation mismatch |
+| 2 | learned vs random at matched immediate output change (B) | blur specificity |
+| 3 | repair or retrain the TFG predictor, as the audit indicates | a usable guidance signal |
+| 4 | only if specificity is supported: masked steering and last-k windows | preservation, accumulation |
+| 5 | confirm a qualifying configuration on untouched prompts | generalisation |
+
+**Rules:**
+- Development data only. The 12 held-out prompts and the CamEdit **test** split stay untouched (B uses val pairs only).
+- Configuration is committed before each GPU stage.
+- Exact sign tests; the adjustment is stated wherever more than one primary test is made.
+
+## A. TFG predictor audit (CPU, before any retraining): `tfgaudit51.py`
+
+**Question.** Night 50 E7 read 2.6e-5 px on d01's unguided step-35 estimate, but the round-48 audit had found the
+predictor responding to known blur on intermediate estimates. Is this:
+- an implementation mismatch;
+- a correct reading of a sharp background, where the softplus output sits in its flat region;
+- or a distribution mismatch?
+
+**Facts already in hand (round-48 `audit.json`, read before writing this plan):**
+- **Clean references vary widely.** d01's reference reads 0.042 px, against d03 4.40 and d05 0.023. Night 50's last
+  unsteered d01 step read 0.040, which agrees.
+- **The round-48 "trajectory" images were not unguided.** They were the last pre-guidance estimates of a **guided** run
+  (`tfg_m1_late_it2`). Their baseline readings, 1.9–3.0 px, were therefore already pushed toward 3. So the two audits
+  measured different states.
+- **d01 had among the smallest guidance gradients** in round 48: 0.016, against 0.12–1.12 for most prompts. Night 50's
+  E7 tested d01 only.
+
+**Checks**, run on the same files night 50 loaded (`P48_OUT=outputs/pareto48L`, predictor `outputs/pareto48/tfg/P.pt`):
+
+1. **Checkpoint.** sha256 of every `P*.pt` copy.
+2. **Masks.** Background masks of `pareto48L` (night 50) against `pareto48` (round 48).
+3. **Parity on the same saved images.** The round-48 reading formula (`audit48.reading` / `run48.p_reading`) against
+   the night-50 `BlurGuider.reading` formula (after decoding), on:
+   - every eligible dev reference;
+   - the round-48 trace images `k34_pre` and `k49_pre`.
+4. **Pre-activation and derivative on each image:**
+   - the median and the 5th/95th percentiles of the pre-softplus output on the mask;
+   - the fraction below −5;
+   - the mean softplus derivative;
+   - ‖d reading / d image‖;
+   - the fraction of clipped pixels.
+5. **Known blur on the same image.** The background is disk-blurred by r = 1, 2, 3, 4, 6 px and the subject composited
+   back (the round-48 control), then the reading is taken.
+6. **E7's own state.** For d01 and d05 the unguided trajectory is recomputed to step 35 (CPU, fp32: identical
+   formulas, not bit-identical to the fp16 GPU run), then:
+   - decoded, with clipping measured before the clamp, and the image saved;
+   - reading and pre-activation;
+   - ‖d reading / d x̂0 latent‖ (the μ-route signal);
+   - ‖d reading / d z_t‖ through the UNet (the ρ-route signal);
+   - known blur on the decoded image.
+
+**Frozen decision rule:**
+
+| outcome | conclusion | action (step 3) |
+|---|---|---|
+| parity: \|old − new\| > 1e-3 px on any image, or masks or checkpoints differ | **implementation mismatch** | fix it; rerun E7 before anything else |
+| parity holds; sharp unguided estimates sit in the flat region (pre-activation median < −5, mean derivative < 0.01); known blur still raises the reading (Δ at r = 3 ≥ 1 px) | **output saturation at the sharp end**: the reading is right, its derivative is not usable | repair the output, not the training data. Example: guide on a non-saturating quantity (the pre-activation or a log-radius head), checked on known-blur controls. Retraining on intermediates is not justified by this outcome. |
+| parity holds; known blur on intermediate estimates gives Δ at r = 3 < 1 px, while references respond | **distribution mismatch** | retrain on intermediate estimates. The labels are the explicit added blur applied to each estimate; no estimate inherits its source image's blur label. |
+| none of the above | report as found | no repair until understood |
+
+A near-zero reading is never taken to imply a zero gradient. Gradients are measured directly in every case.
+
+## B. Learned vs random encoder direction at matched immediate output change (GPU, step 2; frozen now)
+
+**Question.** At equal immediate change in the predicted clean image, does the learned encoder direction
+(`down_blocks.3.resnets.1`, night 50 E3) raise background blur more than random directions?
+- A **positive** result establishes **blur-specific influence**, not useful control.
+- A **negative** result closes **this direction and the tested intervention range**, not activation steering in
+  general.
+
+**Pairs (CamEdit val split only):**
+- Start from the val pairs in sha1 order and remove the 12 used in night 49 and night 50 E5.
+- The **first 8** remaining form the **calibration subset**; all others form the **evaluation set**, about 29 pairs.
+- **Eligibility is decided before any steered output:** the unedited reconstruction must be measurable (night-49
+  `PairMeter`, at least 2 blur-region tiles). Coverage is reported.
+- The CamEdit test split stays untouched.
+
+**Continuation, as in night 50 E5:**
+- the sharp latent noised to k0 = 25 with the pair's seeded ε, continued to step 49 with an empty prompt;
+- activation window steps 31–49;
+- no noise alignment (night 50 found it no better than its shuffled-label controls);
+- edit on the conditional branch, x0c taken from the unhooked call, as frozen in night 50.
+
+**Matching quantity:**
+- *immediate output change* m = ‖Δx̂0‖ / ‖x̂0‖ at the first edited step (k = 31), against the unedited x̂0 at that step;
+- the median over the calibration subset.
+
+**Directions:**
+- learned d (night 50 `enc_direction.pt`);
+- 8 random unit directions, seeds 777–784.
+
+**Arms**, for each learned strength w_L ∈ {0.35, 0.7, 1.4} at s = 4:
+1. `learned`: (w_L, s = 4).
+2. `rand_eqfeat_j`, j = 1..8: (w = w_L, s = 4). Equal feature-edit magnitude, night 50's control.
+3. `rand_eqout_j`, j = 1..8: (w_j, s = 4), with w_j chosen **on the calibration subset only** so that its median m
+   equals the learned arm's median m (bisection, w_j ≤ 8, relative tolerance 5%).
+   - Once chosen, the strengths are frozen and written to `matched_strengths.json` **before** any evaluation pair is
+     run.
+   - A direction that cannot be matched within w ≤ 8 is reported as unmatched; it is never re-tuned.
+   - Matching never looks at final blur, preservation or scene change.
+4. `none`: the reconstruction.
+
+**Outcomes on the evaluation set, at both levels (immediate at k = 31; final at the end of the continuation):**
+- added blur r on the blur-region tiles;
+- DINOv2 patch change, ΔE, and m itself (to confirm matching held out of sample).
+
+**Primary test**, one per learned strength, so 3 tests, Holm-adjusted:
+- On final r, over pairs measurable in the learned arm and in at least 5 of 8 `rand_eqout` arms, compare learned r
+  with the median r of the matched random arms.
+- Exact sign test.
+- **Blur-specific influence is supported at a strength** if learned > matched-random median in ≥ 75% of those pairs
+  ∧ Holm-adjusted p < 0.05 ∧ ≥ 15 such pairs.
+
+**Secondary (descriptive):**
+- the learned direction's rank among the 8 matched random directions, per pair;
+- the same comparison against `rand_eqfeat`;
+- DINOv2 change at matched m, which asks whether the learned edit changes content more per unit of output change;
+- measurability of every arm.
+
+**Budget:**
+- 2.0 GPU-h on one ledger. Calibration is immediate-only and is about 0.1 h.
+- Evaluation is estimated from night 50's 3.8 s per continuation: about 29 pairs × 52 arms × 3.8 s ≈ 1.6 h.
+- **Benchmark-and-trim:** if the estimate exceeds the cap, the `rand_eqfeat` arms are trimmed from j = 8 downward to a
+  minimum of 4. Then learned strengths are dropped in the order 1.4, then 0.35; 0.7 is always kept.
+- `rand_eqout` arms are never dropped.
+- Budget-limited work is marked incomplete.
+
+**What B does not test** (step 4, only if B is positive):
+- **Masked steering**, compared with unmasked, measuring subject change **and background layout change**. A
+  background-only edit could keep the face while replacing the garden.
+- **Last-k windows.**
+
+Even a positive B leaves open that the direction intrinsically couples defocus with content change.
