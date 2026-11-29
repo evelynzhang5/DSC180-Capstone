@@ -28,7 +28,7 @@ through a summary of the page, not verbatim, and are marked †.
 | 2 | **Feature strength vs output amplification** | `w` was fixed at 0.7 in every run. The strength knob m scaled only s = 4m (output amplification) and γ = γ0·m (noise alignment). Feature strength and amplification were never varied separately. The paper tunes w per class or attribute (0.1–1.0†) and s per task (2–12†). | GAP |
 | 3 | **Schedules** | Noise alignment and the activation edit share one step list (`common48.SD.sample`: noise alignment is applied only `if on`). The paper's Algorithm 1 uses **separate windows**: noise alignment while σ ≥ σ_end (early), and the activation edit inside [σ_lo, σ_hi] (later)†. | DIFF |
 | 4 | **Layer** | Pilot layers: `mid_block`, `up_blocks.1.attentions.1`, `up_blocks.2.resnets.2`. The paper: "We use the last encoder block before the bottleneck in U-Net, which appears most effective because modifications propagate to decoder blocks via skip connections". Its appendix reports the **middle block "performs poorly (47.4%)"** against 97.9% for the encoder block†. Night 49 Stage 2 used `mid` by rule (Stage 1 never reached the other layers). | DIFF |
-| 5 | **Encoder hook and skip connections** | In diffusers SD 1.5, `down_blocks[3]` (8×8, no attention) returns `(hidden, res_samples)`. `SteerHook` edits only `out[0]`, so a hook on the block output would **not** edit the skip tensors the paper relies on. Hooking `down_blocks[3].resnets[-1]` instead would put the edited tensor on both the main path and the last skip: diffusers appends that resnet's output to `output_states`. This must be confirmed with a forward-hook test that the skip tensor carries the edit, not assumed. | OPEN (test needed) |
+| 5 | **Encoder hook and skip connections** | In diffusers SD 1.5, `down_blocks[3]` (8×8, no attention) returns `(hidden, res_samples)`. `SteerHook` edits only `out[0]`, so a hook on the block output would **not** edit the skip tensors the paper relies on. Hooking `down_blocks[3].resnets[-1]` instead would put the edited tensor on both the main path and the last skip: diffusers appends that resnet's output to `output_states`. This must be confirmed with a forward-hook test that the skip tensor carries the edit, not assumed. | **OK: tested** (below) |
 | 6 | **Normalised vs raw features** | DualRFM fits with `normalize=True`: per-feature z-scoring, `std = X.std(dim=0)` (`dual_rfm_gpu.py:210`). The direction is therefore defined in z-scored space. The hook adds it to **raw** activations without converting it, exactly as upstream's CelebA reproduction scripts do, and the paper's Eq. 9 writes h + w‖h‖v on raw h. The raw-space projection still separates blur (AUC 0.996–0.999 at σ ≤ 1.5, night 49 Stage 3). Whether the raw-space displacement (σ ⊙ d, renormalised) steers differently is untested. Proposed audit variant: the cosine between d and σ ⊙ d, then a one-config check. | OK vs upstream; variant OPEN |
 | 7 | **Sign** | `get_direction` applies `result.sign`. Raw projections score blurred > sharp (AUC 0.999), so + means toward blur. | OK |
 | 8 | **CFG branch** | The edit goes into a separate batch-1 **conditional** call. The amplified term s(x0h − x0c) uses the unhooked conditional x0 and is added to the CFG-combined x0 (`common48.SD.sample`). The paper has no CFG, so this placement is our port's choice. Alternatives to freeze among: conditional only (current), both branches, or the combined output. | GAP (document choice) |
@@ -53,9 +53,7 @@ through a summary of the page, not verbatim, and are marked †.
 
 ## What Stage A still needs before any GPU sweep (proposed)
 
-1. **Encoder hook test (item 5).** Hook `down_blocks[3].resnets[-1]`. On one prompt, check that the tensor reaching
-   `mid_block` and the skip tensor consumed by `up_blocks[0]` both carry the edit, and that a zero edit is bit-identical.
-   About 2 GPU-minutes.
+1. ~~Encoder hook test (item 5).~~ Done; see below.
 2. **Raw-vs-z-scored direction (item 6).** Compute cosine(d, σ ⊙ d) per layer on CPU from stored activations. Run a
    GPU check only if it is far from 1.
 3. **Freeze the task and evaluator.**
@@ -79,3 +77,31 @@ through a summary of the page, not verbatim, and are marked †.
 
 Stage B (CamEdit paired-image diagnostics) and Stage C (encoder NA-RFM and repaired TFG generation pilot) come after
 these are frozen. The 12 held-out prompts stay ungenerated.
+
+## Result: encoder hook wiring test (`enchook50.py`, Nov 28; `results/enchook.json`)
+
+**Setup.**
+- GTX 1080 Ti, about 30 s of compute.
+- An A30 attempt on n56 failed with the same course-workspace mount error as n57 (`mount.nfs: No route to host`).
+- One prompt, seed 1234, conditional batch-1 call.
+- Pilot `SteerHook`, w = 0.7, a seeded random unit direction (81,920 dims = 1280 × 8 × 8).
+- Two noise levels: σ 1.52 (k = 25) and 0.346 (k = 44).
+
+| placement | change entering `mid_block` (‖Δ‖/‖h‖, cos with d) | change in the 3 skips entering `up_blocks[0]` | ε change ‖Δε‖/‖ε‖ (σ 1.52 / 0.346) |
+|---|---|---|---|
+| block output `down_blocks.3` | 0.700, 1.000 | 0, 0, 0 | 0.16% / 0.36% |
+| last resnet `down_blocks.3.resnets.1` | 0.700, 1.000 | 0, 0, **0.700** | 0.17% / 0.40% |
+
+- **Bit-identity:** a zero edit through the edit path and a disarmed hook are both bit-identical to no hook, at every
+  placement and level.
+- **Placement:** the block-output hook does **not** reach the skip connections. The last-resnet hook reaches the main
+  path and the last skip, leaving the other two skips untouched. **Use `down_blocks.3.resnets.1` as the encoder
+  location** (the paper's skip-propagation rationale).
+- **Observation for Stage C** (one prompt, random direction; not a learned-direction result):
+  - an edit of 70% of the feature norm at this layer moves ε by only 0.16–0.40%;
+  - reaching the skip adds about 5–10% to that.
+  
+  The UNet strongly attenuates feature edits here. This is consistent with the pilot's need for output amplification
+  (s) and with the small x0-level edits measured in night 49.
+  
+  It supports varying w and s separately (item 2), and reporting ‖Δε‖ or ‖Δx0‖ alongside the nominal w.

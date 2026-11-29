@@ -1,0 +1,165 @@
+{
+ "gpu": "NVIDIA GeForce GTX 1080 Ti",
+ "w": 0.7,
+ "places": {
+  "block": {
+   "path": "down_blocks.3",
+   "by_k": {
+    "25": {
+     "sigma": 1.5192175757334878,
+     "feature_dim": 81920,
+     "mid_rel_change": 0.6999980807304382,
+     "mid_cos_with_d": 0.9999999403953552,
+     "skip_shapes": [
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ]
+     ],
+     "skip_rel_change": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "last_skip_equals_mid_in": false,
+     "eps_rel_change": 0.0015817666426301003,
+     "zero_edit_bit_identical": true,
+     "disarmed_bit_identical": true
+    },
+    "44": {
+     "sigma": 0.34618728443170954,
+     "feature_dim": 81920,
+     "mid_rel_change": 0.7000018954277039,
+     "mid_cos_with_d": 1.0,
+     "skip_shapes": [
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ]
+     ],
+     "skip_rel_change": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "last_skip_equals_mid_in": false,
+     "eps_rel_change": 0.0036231931298971176,
+     "zero_edit_bit_identical": true,
+     "disarmed_bit_identical": true
+    }
+   }
+  },
+  "resnet": {
+   "path": "down_blocks.3.resnets.1",
+   "by_k": {
+    "25": {
+     "sigma": 1.5192175757334878,
+     "feature_dim": 81920,
+     "mid_rel_change": 0.6999980807304382,
+     "mid_cos_with_d": 0.9999999403953552,
+     "skip_shapes": [
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ]
+     ],
+     "skip_rel_change": [
+      0.0,
+      0.0,
+      0.6999980807304382
+     ],
+     "last_skip_equals_mid_in": true,
+     "eps_rel_change": 0.001661711372435093,
+     "zero_edit_bit_identical": true,
+     "disarmed_bit_identical": true
+    },
+    "44": {
+     "sigma": 0.34618728443170954,
+     "feature_dim": 81920,
+     "mid_rel_change": 0.7000018954277039,
+     "mid_cos_with_d": 1.0,
+     "skip_shapes": [
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ],
+      [
+       1,
+       1280,
+       8,
+       8
+      ]
+     ],
+     "skip_rel_change": [
+      0.0,
+      0.0,
+      0.7000018954277039
+     ],
+     "last_skip_equals_mid_in": true,
+     "eps_rel_change": 0.003963354043662548,
+     "zero_edit_bit_identical": true,
+     "disarmed_bit_identical": true
+    }
+   }
+  }
+ },
+ "verdict": {
+  "resnet_reaches_mid": true,
+  "resnet_reaches_last_skip": true,
+  "resnet_other_skips_untouched": true,
+  "block_reaches_mid": true,
+  "block_skips_untouched": true,
+  "zero_and_disarmed_exact": true
+ },
+ "seconds": 23.607940196990967
+}
