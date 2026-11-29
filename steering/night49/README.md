@@ -477,3 +477,26 @@ been run, so it is not repeated. The new question:
 - **Data:** development data only; the held-out prompts stay ungenerated.
 
 This bears on the mentors' question because noise alignment is part of the implemented NA-RFM pipeline.
+
+## Figures (`results/figs/`)
+
+| file | content |
+|---|---|
+| `fig_ablation.png` | Stage 2, 12 pairs: median added blur and scene change per component (m = 1, sign +), immediate vs final image; measurement floor and preservation limit marked |
+| `fig_noise_levels.png` | Stage 3: AUC, x0 edit size and the immediate learned − random blur vs σ (the last is confounded with edit size; descriptive) |
+| `fig_stage1_grid.jpg` | Stage 1: unsteered vs learned and random attention edits on the 4 frozen screening prompts (d01, d03, d04, d05), labelled with measured blur and scene change |
+| `grid_imm_m1.jpg`, `grid_final_all_m1.jpg` | Stage 2 images: the first 6 planned pairs (fixed order, no selection), sharp, real CamEdit blur, then `na`, `act`, `rand_act`, `full`, `rand_full` at m = 1 |
+
+**Stage 2 grid provenance.**
+- Regenerated after the run, because the capped stage saved metrics only. Same GPU type, same code path.
+- All 30 regenerated outputs reproduce the stored Stage 2 radii exactly (`grid_repro.json`).
+- A first regeneration's check was vacuous (a lookup bug compared 0 images). It was fixed and rerun.
+- Cost: 0.22 GPU-h. **Ledger total 6.04 h.**
+
+**Visual observation (interpretation, not a measurement).**
+- In the real CamEdit column the background is visibly defocused.
+- The noise-alignment columns (`na`, `full`, `rand_full`) instead show a mostly **global tone and contrast change**:
+  darker sky, more saturated colour, crisper edges. The disk fit nonetheless reads about 1 px of added radius in the
+  blur region.
+- A next noise-alignment test should therefore check whether its "blur" is background defocus or a global appearance
+  change, for example by scoring the focus region and colour statistics, not only the blur region.
