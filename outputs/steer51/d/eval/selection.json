@@ -1,0 +1,158 @@
+{
+ "split": "select",
+ "scenes": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07",
+  "s08",
+  "s09",
+  "s10"
+ ],
+ "excluded": [
+  "s11",
+  "s12"
+ ],
+ "candidates": {
+  "C1": {
+   "ascent_success_T3": 0.02,
+   "n": 50,
+   "acc_sub_r3": 0.26763951778411865,
+   "static": {
+    "mono_sub": 1.0,
+    "mono_sub_guided": 1.0,
+    "mono_eval": 1.0,
+    "mono_eval_guided": 1.0,
+    "mono_gauss": 1.0,
+    "mono_gauss_guided": 1.0,
+    "acc_sub": {
+     "1": 0.18644651770591736,
+     "2": 0.2465035319328308,
+     "3": 0.26763951778411865,
+     "4": 0.29218506813049316
+    },
+    "acc_eval_r3": 0.30396294593811035,
+    "acc_sub_r3_guided": 0.2459191083908081,
+    "nuisance_med_abs": {
+     "bilateral": 0.009559380821883678,
+     "contrast0.5": 0.007465590722858906,
+     "contrast0.7": 0.008738778531551361,
+     "contrast0.7+median5": 0.10563043132424355,
+     "contrast1.3": 0.024032470770180225,
+     "median3": 0.0111370705999434,
+     "median5": 0.047606613487005234,
+     "median5+unsharp": 0.006205968325957656,
+     "subject_blur3": 0.1419222131371498,
+     "tile_swap": 0.023506082594394684,
+     "unsharp": 0.005967279896140099
+    },
+    "G1": true,
+    "G3": true
+   },
+   "causes": {
+    "success": 1,
+    "unreached": 0,
+    "unmeasurable": 9,
+    "off_target": 38,
+    "subject": 0,
+    "structure": 0,
+    "exploitation": 2
+   }
+  },
+  "C2": {
+   "ascent_success_T3": 0.02,
+   "n": 50,
+   "acc_sub_r3": 0.198891282081604,
+   "static": {
+    "mono_sub": 1.0,
+    "mono_sub_guided": 1.0,
+    "mono_eval": 1.0,
+    "mono_eval_guided": 1.0,
+    "mono_gauss": 1.0,
+    "mono_gauss_guided": 1.0,
+    "acc_sub": {
+     "1": 0.16801708936691284,
+     "2": 0.2227357029914856,
+     "3": 0.198891282081604,
+     "4": 0.18409323692321777
+    },
+    "acc_eval_r3": 0.2372971773147583,
+    "acc_sub_r3_guided": 0.18219304084777832,
+    "nuisance_med_abs": {
+     "bilateral": 0.0058808785397559404,
+     "contrast0.5": 0.11079387366771698,
+     "contrast0.7": 0.008680125698447227,
+     "contrast0.7+median5": 0.2900079935789108,
+     "contrast1.3": 0.014222451485693455,
+     "median3": 0.011955529917031527,
+     "median5": 0.10664583370089531,
+     "median5+unsharp": 0.014858915470540524,
+     "subject_blur3": 0.09699652716517448,
+     "tile_swap": 0.025776066817343235,
+     "unsharp": 0.010399347636848688
+    },
+    "G1": true,
+    "G3": true
+   },
+   "causes": {
+    "success": 1,
+    "unreached": 0,
+    "unmeasurable": 4,
+    "off_target": 45,
+    "subject": 0,
+    "structure": 0,
+    "exploitation": 0
+   }
+  },
+  "C3": {
+   "ascent_success_T3": 0.04,
+   "n": 50,
+   "acc_sub_r3": 0.37265121936798096,
+   "static": {
+    "mono_sub": 1.0,
+    "mono_sub_guided": 1.0,
+    "mono_eval": 1.0,
+    "mono_eval_guided": 1.0,
+    "mono_gauss": 1.0,
+    "mono_gauss_guided": 1.0,
+    "acc_sub": {
+     "1": 0.2299802005290985,
+     "2": 0.34487879276275635,
+     "3": 0.37265121936798096,
+     "4": 0.33983802795410156
+    },
+    "acc_eval_r3": 0.4071381092071533,
+    "acc_sub_r3_guided": 0.38227832317352295,
+    "nuisance_med_abs": {
+     "bilateral": 0.013921172823756933,
+     "contrast0.5": 0.055792415514588356,
+     "contrast0.7": 0.02840789593756199,
+     "contrast0.7+median5": 0.13413279503583908,
+     "contrast1.3": 0.03259900026023388,
+     "median3": 0.01838673558086157,
+     "median5": 0.0523502379655838,
+     "median5+unsharp": 0.018762669526040554,
+     "subject_blur3": 0.11007539182901382,
+     "tile_swap": 0.023198319599032402,
+     "unsharp": 0.011845946777611971
+    },
+    "G1": true,
+    "G3": true
+   },
+   "causes": {
+    "success": 2,
+    "unreached": 0,
+    "unmeasurable": 3,
+    "off_target": 44,
+    "subject": 0,
+    "structure": 0,
+    "exploitation": 1
+   }
+  }
+ },
+ "selected": "C3",
+ "rule": "max select-split ascent success at T=3; tie -> min median |P-3| at r=3 (disk_sub)"
+}
