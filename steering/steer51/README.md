@@ -139,6 +139,28 @@ A near-zero reading is never taken to imply a zero gradient. Gradients are measu
 - `rand_eqout` arms are never dropped.
 - Budget-limited work is marked incomplete.
 
+**Amendment (Nov 29, mentor review; before any part-B output):**
+- **Matching transfer is reported, never repaired.** On evaluation pairs, report the achieved immediate output change
+  m for every arm. Also report the ratio m(random arm) / m(learned arm) per pair, as a median and IQR per direction and
+  pooled. Strengths are never retuned on evaluation pairs.
+- **Two claims are kept separate:**
+  - **Blur specificity:** the primary test above.
+  - **Useful control:** the learned arm reaches the pair's target blur, |r − r_target| ≤ 1.33 px against the CamEdit
+    counterpart through the same reconstruction, **and** is preserved (DINOv2 patch change ≤ 0.05, ΔE ≤ 4). This is
+    reported per strength, as a count out of eligible pairs.
+  
+  A positive specificity test with a small blur gain (median learned − matched-random r < 0.5 px) or with substantial
+  redraw (median DINOv2 change > 0.05) establishes specificity only.
+- **Benchmark mechanics:**
+  - The first core group (learned + 8 output-matched + 4 equal-feature arms at w_L = 0.7) is timed on the first
+    eligible pair, with pair preparation excluded.
+  - The estimate is the time per arm × arms × eligible pairs.
+  - Trimming removes the `rand_eqfeat` j = 8, 7, 6, 5 groups first, then the w_L = 1.4 core group, then 0.35.
+  - Every arm's matched pair and seed is fixed in `matched_strengths.json` before evaluation starts.
+- **Eligibility:** the reconstruction has at least `MIN_TILES` blur-region tiles (night-49 `PairMeter`). Ineligible
+  pairs are recorded and get no steered arms.
+- **Driver:** `spec51.py` (reuses night 50's `Steer`, pair helpers and meters unchanged). Pod launcher: `spec51.sh`.
+
 **What B does not test** (step 4, only if B is positive):
 - **Masked steering**, compared with unmasked, measuring subject change **and background layout change**. A
   background-only edit could keep the face while replacing the garden.
