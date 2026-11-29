@@ -273,36 +273,49 @@ def summ_info(info):
 
 
 # ================================================================ E1: direction audit
+def load_acts():
+    """Stored CamEdit activations: the full acts.pt if present, else the slim file from slim50.py (home quota)."""
+    f = P48 / "narfm" / "acts.pt"
+    if f.exists():
+        return torch.load(f), False
+    return torch.load(P48 / "narfm" / "acts_slim.pt"), True
+
+
 def e1(ctx, layers):
-    acts = torch.load(P48 / "narfm" / "acts.pt")
+    acts, slim = load_acts()
     y = acts["y"].numpy()
     sp = np.array(acts["splits"])
     sids = np.array(acts["sids"])
     res = {}
     for l in layers:
-        if l == "enc":
-            ea = torch.load(OUT / "acts_enc.pt")
-            H = ea["H"]
-        else:
-            H = acts[f"H_{l}"]
         d = ctx.dirs[l].float().flatten()
-        tr = np.flatnonzero(sp == "train")
-        std = H[tr].float().std(0) + 1e-8
-        d_raw = unit(std * d)
-        r = dict(dim=int(d.numel()), hook_dim=int(H.shape[1]), finite=bool(torch.isfinite(d).all()),
-                 cos_d_draw=float(torch.dot(unit(d), d_raw)))
+        if l != "enc" and slim:
+            S = acts["layers"][l]
+            assert torch.equal(S["d"].float().flatten(), d), f"slim file direction differs for {l}"
+            std, hook_dim = S["std"], S["hook_dim"]
+            d_raw = unit(std * d)
+            proj = {"d": S["proj_d"], "d_raw": S["proj_draw"]}
+        else:
+            H = torch.load(OUT / "acts_enc.pt")["H"] if l == "enc" else acts[f"H_{l}"]
+            tr = np.flatnonzero(sp == "train")
+            std = H[tr].float().std(0) + 1e-8
+            d_raw = unit(std * d)
+            hook_dim = int(H.shape[1])
+            X = H.float()
+            proj = {"d": X @ unit(d), "d_raw": X @ d_raw}
+            del H, X
+        r = dict(dim=int(d.numel()), hook_dim=hook_dim, finite=bool(torch.isfinite(d).all()),
+                 cos_d_draw=float(torch.dot(unit(d), d_raw)), from_slim=bool(l != "enc" and slim))
         for s in ("val", "test"):
             ix = np.flatnonzero(sp == s)
-            X = H[ix].float()
-            for name, v in (("d", unit(d)), ("d_raw", d_raw)):
-                pr = (X @ v).numpy()
+            for name in ("d", "d_raw"):
+                pr = proj[name][ix].numpy()
                 r[f"{s}_auc_{name}"] = narfm48.auc(pr, y[ix])
                 r[f"{s}_pacc_{name}"] = narfm48.paired_acc(pr, y[ix], sids[ix])
         r["sign_ok"] = bool(r["test_pacc_d"] > 0.5)
         r["ok"] = bool(r["finite"] and r["dim"] == r["hook_dim"] and r["sign_ok"])
         res[l] = r
         log(f"E1 {l}: {json.dumps(r)}")
-        del H
     return res
 
 
@@ -365,7 +378,7 @@ def e3(ctx):
              cos_half_orig=[float(torch.dot(unit(h_), unit(d))) for h_ in hd])
     r["ok"] = bool(np.isfinite(r["test_auc_raw"]) and r["test_auc_raw"] >= 0.75 and r["test_pacc"] >= 0.70)
     # shuffled-label noise-alignment controls (within-pair label swap; class filter refitted; full unchanged)
-    la = torch.load(P48 / "narfm" / "acts.pt")
+    la, _ = load_acts()
     L = la["lat"].float()
     ly, lsp, lsid = la["y"].numpy(), np.array(la["splits"]), np.array(la["sids"])
     ltr = np.flatnonzero(lsp == "train")

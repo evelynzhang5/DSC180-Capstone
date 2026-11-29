@@ -10,6 +10,15 @@ subject and the scene layout? Which intervention components produce that trade-o
   cannot mount the course workspace. Every session's GPU is logged.
 - **Pods:** one at a time. The cron job `relaunch50.sh` resumes after the 6-hour pod limit.
 - **Checkpoints:** every case appends a record, and every stage writes `outputs/steer50/stages/<s>.json`.
+- **Storage amendment (Nov 28, before any output).** Home has a quota of about 10 GB, too small for the full staged
+  inputs. Two changes:
+  - The 1.4 GB `pareto48/narfm/acts.pt` is replaced on home by `acts_slim.pt`, built by `slim50.py` on a CPU pod from
+    the course-workspace copy. It holds labels, splits, scene ids, latents, and for each existing layer: the training
+    standard deviation, the direction, and every row's projection on d and d_raw.
+  - E1 computes the same quantities from it with the same functions, and asserts that the stored direction equals the
+    one loaded. E3's shuffled-label filters use its latents.
+  - CLIP-L and BiRefNet are not staged; night 50 does not use them.
+  - No metric, rule or configuration changes.
 
 **Budget.** 8.0 GPU-hours of pod time in total, excluding queue time, on one ledger.
 
