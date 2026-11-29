@@ -296,3 +296,131 @@ an **unguided** state at pre-activation −20. Both are real, and they are diffe
 
 That test is specified after part C reports. If no candidate passes, predictor training on intermediate estimates
 with explicit added-blur labels becomes the next TFG step.
+
+---
+
+## B. Results (A30, Nov 28, 22:14–23:26; 1.19 GPU-h; written after the run): `outputs/steer51/summary/`
+
+**Execution.**
+- Calibration took 107 s on the 8 calibration pairs. All 24 random directions matched within 5% (none unmatched).
+- 29 evaluation pairs, 27 eligible by the pre-outcome rule.
+- The benchmark was 2.9 s per arm, against an estimate of 1.13 h. Nothing was trimmed.
+- 1,406 records.
+- Only CamEdit val pairs were used. The test split and the held-out prompts are untouched.
+
+**Matching.**
+- Random directions need about 2.5–4× the learned feature strength to give the same immediate output change. The
+  matched random w was:
+
+  | learned w | matched random w |
+  |---|---|
+  | 0.35 | 1.0–1.2 |
+  | 0.7 | 1.7–1.9 |
+  | 1.4 | 4–6 |
+
+- **Transfer to evaluation pairs** (achieved m, random / learned, median [IQR]; never retuned):
+
+  | learned w | output-matched random | equal-feature random |
+  |---|---|---|
+  | 0.7 | 1.08 [0.91, 1.31] | 0.33 |
+  | 0.35 | 1.27 [0.96, 1.67] | 0.33 |
+  | 1.4 | 1.06 [0.99, 1.15] | 0.45 |
+
+  At w_L = 0.35 the matched random arms received about 27% **more** output change than the learned arm on evaluation
+  pairs. That is a bias toward random at that strength, so its loss count below is not evidence that the learned
+  direction is worse.
+
+**Primary test: blur specificity is not supported at any strength.**
+
+| w_L | n (pairs usable for the test) | learned > matched-random median | losses | ties | median gain | p (Holm) |
+|---|---|---|---|---|---|---|
+| 0.7 | 10 | 4 | 4 | 2 | 0.00 px | 1.0 |
+| 0.35 | 20 | 5 | 10 | 5 | 0.00 px | 0.91 |
+| 1.4 | 3 | 1 | 2 | 0 | −0.12 px | 1.0 |
+
+- **Only w_L = 0.35 has n ≥ 15.** There, the learned direction is not better than output-matched random directions:
+  - it beats a median of 0% of the 8 random arms per pair;
+  - the caveat on the larger random output change above applies.
+- **At 0.7 and 1.4 the test is underpowered** (n = 10 and 3), because most pairs become unmeasurable. That loss is
+  **the same for learned and matched random arms:**
+
+  | learned w | learned measurable | output-matched random, median measurable |
+  |---|---|---|
+  | 0.7 | 11/27 | 11 |
+  | 1.4 | 3/27 | 4 |
+
+  So the destruction of measurable structure tracks the size of the output change, not the direction.
+
+**Night 50's "beats random" was an edit-size effect.** Against **equal-feature** random arms (night 50's control,
+about 3× smaller output change), the learned direction wins 8/1 at w_L = 0.7 (gain 0.06 px, p 0.039 unadjusted). The
+advantage disappears at matched output change.
+
+**Content change is also a matter of size, not direction.** At matched output change the learned arm's DINOv2 change
+is within ±0.07 of the random median (+0.013 at 0.7).
+
+**Useful control: 0 of 27 pairs at every strength.**
+- No learned arm was on its pair's target and preserved.
+- Median DINOv2 change was 0.058, 0.163 and 0.359 at w_L = 0.35, 0.7 and 1.4.
+
+**Conclusion, scoped as frozen.** For this encoder direction (`down_blocks.3.resnets.1`, night 50 E3) and the tested
+range:
+- s = 4;
+- w_L 0.35–1.4;
+- activation window steps 31–49 in a continuation from k0 = 25;
+
+there is no evidence of blur-specific influence beyond what any edit of the same output size produces. At the one
+adequately powered strength the learned direction is indistinguishable from random. The other strengths are
+underpowered for a positive claim, and their descriptive results also show no advantage.
+
+This closes **this direction and range**, not activation steering generally. By the plan, step 4 (masked steering,
+last-k windows) is **not** triggered.
+
+## C. Results (CPU pod, Nov 28, 22:17–23:47; written after the run): `outputs/steer51/guide/`
+
+**No candidate passed. The one with a usable gradient, S2, fails on independent measurement.**
+
+| check | S1 (softplus) | S2 (pre-softplus) | S3 (calibrated S2) |
+|---|---|---|---|
+| P1 monotonic / 0–1 px | 100% / **80%** ✗ | 95% / 98% ✓ | undefined (see defect) |
+| P2 usable gradient (reach ≥ 0.05) | **80%** of cases ✗ (median 0.39) | 100% ✓ (median 1.0) | as S2 |
+| P3 nuisance / ΔS(2 px): contrast 0.7, 0.5; median 3, 5 | 0.03, 0.08, 0.27, **0.82** ✗ | 0.11, 0.25, **0.51, 0.94** ✗ | – |
+| P4 guided `k49_pre`: monotonic; ΔS(3) vs reference | 100%; **0.44** ✗ | 100%; **0.20** ✗ | – |
+| P5 ascent: target reached; measured r ≥ 1.5 px among reached | 73%; **1/11** ✗ (median r 0.99) | 67%; **1/10** ✗ (median r 1.04) | as S2 ✗ |
+
+- **The central result is P5.**
+  - Normalised gradient ascent drives the score to the operation-based target, which is the score of the same image
+    with 3 px of background blur. The decoded result then measures only about **1 px** of added blur by disk fit, while
+    the B₃ images themselves measure 3.0 px.
+  - Contrast barely changes (ratios 0.97–1.00).
+  - Visually (for example `stages/d09/asc_u40_S2.png`), the ascent softens edges and fine texture across the frame,
+    **including the subject**, rather than defocusing the background.
+- **P3 explains how:** a 5 × 5 median filter, which removes texture without blurring edges, moves S2 by 0.82–0.98 of a
+  2 px blur at every stage. The score cannot tell texture removal from defocus, and the gradient takes the cheaper
+  route.
+- **P4 confirms the unresolved second issue:**
+  - on images that guidance already pushed (`k49_pre`), 3 px of real blur moves S2 by only 0.20 of its effect on the
+    same scene's reference;
+  - S1 moves by only 0.44.
+- **S1 also fails P2:** 20% of unguided cases have reach < 0.05. These are the sharp-start scenes from part A.
+
+**Defect in the test construction** (found when reading the results; disclosed, not repaired after the fact):
+- The frozen blur operation (`metrics48.posthoc`, the anti-aliased disk kernel of `measure18.disk`) is the
+  **identity** for r ≤ 0.5 px: a disk of radius ≤ 0.5 lies inside the centre pixel. The r = 0.25 and 0.5 variants were
+  bit-identical to r = 0 in all 60 image series.
+- So the low-blur check effectively began at 0.75 px, and S3's calibration curve had two zero steps, which made S3
+  undefined by its frozen rule.
+- **This does not change the outcome:**
+  - S3's normalised ascent is S2's (a monotone reparametrisation), so S3 fails P5 with S2;
+  - P5 fails for every candidate.
+- Sub-pixel blur needs a different operator, for example a Gaussian or a supersampled disk, in any future check.
+
+**Consequence (frozen rule): output repair is inadequate.** No candidate passes, so the next TFG step is **predictor
+training**. Parts A and C fix what that training must include:
+1. Intermediate estimates (unguided **and** guided states), labelled by the explicit added-blur operation applied.
+2. **Nuisance negatives**, such as texture removal (median and bilateral filters) and contrast changes, labelled as
+   zero added blur, so that the gradient cannot satisfy the score by smoothing texture.
+3. A non-saturating output, such as a log-radius or linear head, so that sharp starts keep a gradient.
+4. Validation by the same P1–P5 checks with a sub-pixel-capable blur operator, with P5's independent disk-fit
+   measurement as the deciding test.
+
+The small TFG generation test stays blocked until a predictor passes P5.

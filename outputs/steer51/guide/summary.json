@@ -1,0 +1,101 @@
+{
+ "S3_curve": {
+  "r": [
+   0,
+   0.25,
+   0.5,
+   0.75,
+   1,
+   2,
+   3
+  ],
+  "median_dS2": [
+   0.0,
+   0.0,
+   0.0,
+   1.9653387367725372,
+   3.8328033089637756,
+   8.598849534988403,
+   10.243689179420471
+  ],
+  "strictly_increasing": false
+ },
+ "S1": {
+  "P1": {
+   "mono_frac": 1.0,
+   "low_frac": 0.8,
+   "passed": false
+  },
+  "P2": {
+   "reach_median": 0.39278347817579884,
+   "frac_ge_0p05": 0.8,
+   "passed": false
+  },
+  "P3": {
+   "contrast0.7": 0.026616502148689797,
+   "contrast0.5": 0.08200656534564324,
+   "median3": 0.27477410586132767,
+   "median5": 0.815056041718796,
+   "passed": false
+  },
+  "P4": {
+   "mono_frac": 1.0,
+   "ratio_median": 0.4414439931613152,
+   "passed": false
+  },
+  "P5": {
+   "n": 15,
+   "reached_frac": 0.7333333333333333,
+   "good_frac_of_reached": 0.09090909090909091,
+   "r_measured_median": 0.990941937830345,
+   "passed": false
+  },
+  "heldout_abs_err_by_r": {
+   "0": 0.0,
+   "0.25": 0.25,
+   "0.5": 0.5,
+   "0.75": 0.4790993258357048,
+   "1": 0.4044761657714844,
+   "2": 0.4950733184814453,
+   "3": 0.5099456161260605
+  },
+  "passed": false
+ },
+ "S2": {
+  "P1": {
+   "mono_frac": 0.95,
+   "low_frac": 0.975,
+   "passed": true
+  },
+  "P2": {
+   "reach_median": 0.9992942935840764,
+   "frac_ge_0p05": 1.0,
+   "passed": true
+  },
+  "P3": {
+   "contrast0.7": 0.11456188136337955,
+   "contrast0.5": 0.2529304399312491,
+   "median3": 0.5139216367743571,
+   "median5": 0.938748674504194,
+   "passed": false
+  },
+  "P4": {
+   "mono_frac": 1.0,
+   "ratio_median": 0.19573085281522945,
+   "passed": false
+  },
+  "P5": {
+   "n": 15,
+   "reached_frac": 0.6666666666666666,
+   "good_frac_of_reached": 0.1,
+   "r_measured_median": 1.0415161408396043,
+   "passed": false
+  },
+  "heldout_abs_err_by_r": null,
+  "passed": false
+ },
+ "S3": {
+  "passed": false,
+  "why": "calibration curve not strictly increasing"
+ }
+}
