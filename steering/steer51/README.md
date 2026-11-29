@@ -567,3 +567,134 @@ Test the ρ and μ routes separately and together on the test-split prompts, wit
 - the disk-fit evaluator at every guided step;
 - guided-to-reference misalignment measured;
 - the reference's cost counted for every compared method.
+
+---
+
+## E. Execution plan for D (frozen Nov 29, 2026, after train-source generation and before any training, selection-split or test-split data)
+
+Mentor sequence (Nov 29):
+1. Freeze eligibility and the plan.
+2. Generate the 100-step transfer set.
+3. Train at most 3 configurations.
+4. Run the predictor gate.
+5. Run a repaired-TFG screen (only if step 4 passes).
+6. Compare 50 and 100 steps.
+7. Run one bounded NA-RFM 100-step check, independently of the predictor.
+8. Score, then decide about confirmation.
+
+This section freezes steps 1–4. Steps 5–8 are specified only after step 4 reports; step 7 gets its own plan.
+
+**Hardware:**
+- The A30 (fastest available; the data are on home storage), one resumable job at a time.
+- Checkpoint every case; record unfinished comparisons as **incomplete**.
+
+### E1. Training eligibility (train-source generation: 72 scenes, 0.38 GPU-h, `outputs/steer51/d/manifest.json`)
+
+**The existing round-48 mask-area rule** (subject ≥ 0.5%, background ≥ 2% of the image) gives **63 training scenes**.
+
+**The 9 exclusions:**
+| scene | subject | area | reason |
+|---|---|---|---|
+| t21a | boot | 0 | no subject segmented |
+| t23a | lantern | 0 | no subject segmented |
+| t24a | violin | 0 | no subject segmented |
+| t26a | skateboard | 0.005 | background area 0 |
+| t33a | violinist | 0 | no subject segmented |
+| t09b | duck | 0 | no subject segmented |
+| t26b | skateboard | 0 | no subject segmented |
+| t27b | backpack | 0 | no subject segmented |
+| t33b | violinist | 0 | no subject segmented |
+
+**Flagged, not excluded:** t05a (goat), whose subject mask covers only part of the animal (0.6%). No new exclusion is
+invented; its uncertain pixels are handled by the global rule below.
+
+**Uncertain boundary pixels** are omitted from supervision in **every** scene: weight 0 where 0.05 < feathered subject
+mask < 0.95 (`metrics48.feather`).
+
+**Grouping by source scene:**
+- every snapshot and guided variant of a scene stays in that scene's split;
+- both seeds of a training prompt are training;
+- model selection uses the `select` prompts and final validation the `test` prompts (`prompts51`).
+
+Select and test scenes get the same mask-area rule. Their ineligible scenes are listed and cannot be scored.
+
+### E2. Select, test and 100-step transfer sources (GPU, ≤ 0.3 GPU-h)
+
+- **`select` and `test` at 50 steps:** the same generator as training. Guided states are saved at k = 37, 40, 43
+  and 49, so D's guided start states 40 and 49 exist.
+- **`test` at 100 steps** (the transfer set: 12 scenes, same prompts and the same initial noise, `init_latent(seed)`):
+  - unsteered trajectories only;
+  - the snapshot matched to 50-step index k is 100-step index 2k + 1. Every 50-step timestep occurs in the 100-step
+    DDIM schedule (leading spacing, offset 1), so noise levels match **exactly**, and t and σ are recorded;
+  - final images and their own masks are saved. Each sampler has its own unsteered baseline.
+- **The transfer set is never trained on.**
+
+### E3. Training (≤ 1.5 GPU-h in total, at most 3 configurations, ≤ 0.45 GPU-h each)
+
+**Pairs.**
+- **Reference:** y, drawn uniformly from a scene's 11 sources. These are the final image, unsteered x̂0 at
+  k = 10, 20, 30, 37, 40 and 43 (plus 49), and guided x̂0 at 37, 43 and 49. That is clean, unguided and previously
+  guided states.
+- **Candidate:** T(y).
+- **Label:** a per-pixel map of the **additional** operation's disk-equivalent radius (px at 512):
+  - (1 − α) · r on the background and α · r_s on the subject, with α the feathered subject mask;
+  - downsampled to the 64 × 64 output;
+  - weight 0 on uncertain pixels.
+
+**Operations, each drawn independently:**
+| operation | probability and parameters |
+|---|---|
+| background disk defocus | r = 0 with p = 0.2; otherwise r ~ U(0.25, 2) or U(2, 6) with equal probability |
+| subject disk defocus (negative for background guidance) | p = 0.2, r_s ~ U(0.5, 4) |
+| contrast | p = 0.3, c ~ U(0.5, 1.3), applied to the background or to the whole image (equal probability) |
+| median filter (texture removal) | p = 0.3, size 3 or 5 |
+| unsharp masking | p = 0.3, σ = 1, amount ~ U(0.3, 1.0) |
+| brightness | p = 0.3, offset ~ U(−20, 20) |
+
+- **Order:** the order of defocus relative to the nuisances is random. Nuisances contribute 0 to the label.
+- **Defocus operator, valid below 1 px:** bicubic 4× upsample, then an FFT disk of radius 4r with reflect padding,
+  then a 4 × 4 area downsample. The subject is composited back with α.
+- **Gaussian blur is never used in training.** It is a validation-only operator, reported by σ, so Gaussian width and
+  disk radius stay distinct.
+
+**Model:**
+- the BlurNet body (round-48 predictor) on 256 × 256 inputs, with a **linear head** (non-saturating) and a 64 × 64
+  output map;
+- Huber loss (δ = 0.5) with the weights above;
+- Adam, lr 1e-3 with cosine decay, batch 16;
+- checkpoints every 500 iterations; training stops at the configuration's time cap.
+
+**Configurations** (the only three):
+| | input | nuisance probability |
+|---|---|---|
+| C1 | (y, T(y)), 6 channels | 0.3 |
+| C2 | (y, T(y), T(y) − y), 9 channels | 0.3 |
+| C3 | as C2 | 0.5 |
+
+**Guidance quantity:** the background-mask mean of the output map, in px of additional disk radius.
+
+### E4. Model selection (`select` split only; ≤ 0.3 GPU-h)
+
+- **Candidates:** the final checkpoint of each configuration (3 candidates).
+- **Selection score:** ascent success at target 3 px (D step 5's definition and success rule) on the select scenes'
+  unguided k = 20, 30, 40 and guided k = 40, 49 states.
+- **Tie-break:** median |P − 3| at r = 3 (4× disk).
+- **The choice is frozen** before any test-split predictor output.
+
+### E5. Predictor gate (`test` split, run **once** with the selected checkpoint; ≤ 1.0 GPU-h)
+
+The thresholds are D's, plus G2 and G5:
+
+| | check | pass |
+|---|---|---|
+| G1 | known blur (D V1) | monotonic in ≥ 90% of series per operator family (4× disk; the evaluator's disk for r ≥ 0.75; Gaussian σ 0.5, 1, 2), overall and on guided sources; median \|P − r\| ≤ max(0.5, 0.2r) at r = 1, 2, 3, 4 (4× disk) |
+| G2 | sharp starts | gradient reach ‖∇_{x̂0} P‖ · 0.01‖x̂0‖ / 3 ≥ 0.05 in ≥ 90% of unguided start states |
+| G3 | nuisance shortcuts (D V2–V4) | median \|P_bg\| ≤ 0.5 px for each nuisance, combination, subject-only blur and content change |
+| G4 | gradient following (D step 5) | success (D's definition, all cases in the denominator) ≥ 60% at target 3; ≥ 50% at 1.5 and at 4.5; ≥ 50% on guided starts at target 3 |
+| G5 | 100-step transfer | on the 100-step states matched to k = 20, 30, 40 and the final image: G1's monotonic and r = 3 accuracy conditions; and ascent success at target 3 on the 100-step unguided starts ≥ (50-step unguided success at target 3 on the same scenes) − 15 points |
+
+**Pass = G1 ∧ G2 ∧ G3 ∧ G4 ∧ G5.**
+- The current predictor (relative form) and an oracle ascent run through G4 as references.
+- The dev scenes are regression checks only.
+- **If the gate fails:** stop TFG generation experiments and report the failure. No checkpoint or configuration is
+  substituted after test-split output exists.

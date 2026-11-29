@@ -1,0 +1,1459 @@
+{
+ "m0": 1.0,
+ "guided_k": [
+  37,
+  43,
+  49
+ ],
+ "uns_k": [
+  10,
+  20,
+  30,
+  37,
+  40,
+  43,
+  49
+ ],
+ "scenes": {
+  "t01a": {
+   "prompt": "a red fox sitting on a rock, a canyon with layered red cliffs behind it, highly detailed background",
+   "noun": "fox",
+   "seed": 301,
+   "subj_area": 0.29327392578125,
+   "bg_area": 0.2934913635253906,
+   "thr": 0.4,
+   "n_tiles": 5,
+   "guided_P_pre": {
+    "37": 2.7983620166778564,
+    "43": 2.945765972137451,
+    "49": 2.9538934230804443
+   },
+   "misalignment": {
+    "37": 0.004635334014892578,
+    "43": 0.003000617027282715,
+    "49": 0.0031555891036987305
+   },
+   "seconds": 19.064560413360596
+  },
+  "t02a": {
+   "prompt": "a white rabbit on a stone step, a temple courtyard with lanterns behind it, highly detailed background",
+   "noun": "rabbit",
+   "seed": 302,
+   "subj_area": 0.039398193359375,
+   "bg_area": 0.6272048950195312,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 5.473459054883278e-07,
+    "43": 4.88524221964326e-07,
+    "49": 1.753429472728385e-07
+   },
+   "misalignment": {
+    "37": 0.004689037799835205,
+    "43": 0.0036447644233703613,
+    "49": 0.0022476911544799805
+   },
+   "seconds": 18.767093896865845
+  },
+  "t03a": {
+   "prompt": "a green parrot on a perch, a tropical aquarium with fish tanks behind it, highly detailed background",
+   "noun": "parrot",
+   "seed": 303,
+   "subj_area": 0.06002044677734375,
+   "bg_area": 0.7002677917480469,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 0.6288406848907471,
+    "43": 2.6275601387023926,
+    "49": 2.9306442737579346
+   },
+   "misalignment": {
+    "37": 0.028050780296325684,
+    "43": 0.08906698226928711,
+    "49": 0.10606002807617188
+   },
+   "seconds": 18.44999885559082
+  },
+  "t04a": {
+   "prompt": "a tortoise on sand, desert dunes and dry shrubs behind it, highly detailed background",
+   "noun": "tortoise",
+   "seed": 304,
+   "subj_area": 0.17160797119140625,
+   "bg_area": 0.45795440673828125,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 3.2815375328063965,
+    "43": 3.0678653717041016,
+    "49": 2.968437671661377
+   },
+   "misalignment": {
+    "37": 0.07455480098724365,
+    "43": 0.07865619659423828,
+    "49": 0.08246111869812012
+   },
+   "seconds": 18.706276893615723
+  },
+  "t05a": {
+   "prompt": "a mountain goat on a ledge, snowy peaks and glaciers behind it, highly detailed background",
+   "noun": "goat",
+   "seed": 305,
+   "subj_area": 0.00606536865234375,
+   "bg_area": 0.7380447387695312,
+   "thr": 0.4,
+   "n_tiles": 5,
+   "guided_P_pre": {
+    "37": 3.2341561317443848,
+    "43": 3.106513500213623,
+    "49": 2.979619264602661
+   },
+   "misalignment": {
+    "37": 0.004560530185699463,
+    "43": 0.005505800247192383,
+    "49": 0.005124866962432861
+   },
+   "seconds": 19.23133897781372
+  },
+  "t06a": {
+   "prompt": "a deer standing in a clearing, autumn foliage in orange and red behind it, highly detailed background",
+   "noun": "deer",
+   "seed": 306,
+   "subj_area": 0.16580963134765625,
+   "bg_area": 0.570770263671875,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 4.835513323087071e-07,
+    "43": 1.1727020137186628e-06,
+    "49": 2.6239458748023026e-05
+   },
+   "misalignment": {
+    "37": 0.0010025501251220703,
+    "43": 0.0009753704071044922,
+    "49": 0.0008102655410766602
+   },
+   "seconds": 18.374645233154297
+  },
+  "t07a": {
+   "prompt": "a penguin on an ice floe, an icy bay with icebergs behind it, highly detailed background",
+   "noun": "penguin",
+   "seed": 307,
+   "subj_area": 0.018802642822265625,
+   "bg_area": 0.7951736450195312,
+   "thr": 0.3,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 5.568597771343775e-06,
+    "43": 6.406950433301972e-06,
+    "49": 1.152520599134732e-05
+   },
+   "misalignment": {
+    "37": 0.00682985782623291,
+    "43": 0.009465157985687256,
+    "49": 0.008008062839508057
+   },
+   "seconds": 19.315721035003662
+  },
+  "t08a": {
+   "prompt": "a tree frog on a leaf, a misty rainforest canopy behind it, highly detailed background",
+   "noun": "frog",
+   "seed": 308,
+   "subj_area": 0.09170150756835938,
+   "bg_area": 0.5841293334960938,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.741283655166626,
+    "43": 2.8186025619506836,
+    "49": 2.9645509719848633
+   },
+   "misalignment": {
+    "37": 0.0071146488189697266,
+    "43": 0.006598114967346191,
+    "49": 0.0076010823249816895
+   },
+   "seconds": 19.022838830947876
+  },
+  "t09a": {
+   "prompt": "a duck on a wooden dock, a marina with cranes and containers behind it, highly detailed background",
+   "noun": "duck",
+   "seed": 309,
+   "subj_area": 0.046539306640625,
+   "bg_area": 0.7982978820800781,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.5908721685409546,
+    "43": 2.3906378746032715,
+    "49": 2.815885543823242
+   },
+   "misalignment": {
+    "37": 0.030752599239349365,
+    "43": 0.056648850440979004,
+    "49": 0.0710669755935669
+   },
+   "seconds": 19.008453845977783
+  },
+  "t10a": {
+   "prompt": "a squirrel on a railing, a botanical greenhouse full of ferns behind it, highly detailed background",
+   "noun": "squirrel",
+   "seed": 310,
+   "subj_area": 0.1278076171875,
+   "bg_area": 0.4690437316894531,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 4.726170175217703e-07,
+    "43": 3.293467898402014e-07,
+    "49": 4.5339947973843664e-07
+   },
+   "misalignment": {
+    "37": 0.002124488353729248,
+    "43": 0.0012040138244628906,
+    "49": 0.0008521080017089844
+   },
+   "seconds": 18.547152996063232
+  },
+  "t11a": {
+   "prompt": "a hedgehog on moss, a cave entrance with hanging vines behind it, highly detailed background",
+   "noun": "hedgehog",
+   "seed": 311,
+   "subj_area": 0.24420547485351562,
+   "bg_area": 0.4065399169921875,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 5.560327917919494e-05,
+    "43": 0.0023244800977408886,
+    "49": 2.2066431045532227
+   },
+   "misalignment": {
+    "37": 0.0002875328063964844,
+    "43": 0.00016891956329345703,
+    "49": 0.02898991107940674
+   },
+   "seconds": 18.57070541381836
+  },
+  "t12a": {
+   "prompt": "a camel kneeling on gravel, a caravan of tents behind it, highly detailed background",
+   "noun": "camel",
+   "seed": 312,
+   "subj_area": 0.2682762145996094,
+   "bg_area": 0.4903755187988281,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.845222234725952,
+    "43": 2.894644021987915,
+    "49": 2.9625840187072754
+   },
+   "misalignment": {
+    "37": 0.046577394008636475,
+    "43": 0.05378139019012451,
+    "49": 0.05284011363983154
+   },
+   "seconds": 18.732694149017334
+  },
+  "t13a": {
+   "prompt": "a raccoon on a trash can, an alley with graffiti murals behind it, highly detailed background",
+   "noun": "raccoon",
+   "seed": 313,
+   "subj_area": 0.240325927734375,
+   "bg_area": 0.4780693054199219,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.9762859344482422,
+    "43": 2.580355644226074,
+    "49": 2.872258424758911
+   },
+   "misalignment": {
+    "37": 0.0651431679725647,
+    "43": 0.08309447765350342,
+    "49": 0.09410929679870605
+   },
+   "seconds": 18.80232572555542
+  },
+  "t14a": {
+   "prompt": "a bald eagle on a post, a waterfall over mossy cliffs behind it, highly detailed background",
+   "noun": "eagle",
+   "seed": 314,
+   "subj_area": 0.0570220947265625,
+   "bg_area": 0.8124580383300781,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 8.470972261420684e-07,
+    "43": 4.292461142085813e-07,
+    "49": 2.184709046559874e-06
+   },
+   "misalignment": {
+    "37": 0.0011219978332519531,
+    "43": 0.0009342432022094727,
+    "49": 0.0006142854690551758
+   },
+   "seconds": 18.664812326431274
+  },
+  "t15a": {
+   "prompt": "a lizard on a log, a rocky riverbed with rapids behind it, highly detailed background",
+   "noun": "lizard",
+   "seed": 315,
+   "subj_area": 0.080047607421875,
+   "bg_area": 0.5645103454589844,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 3.170790910720825,
+    "43": 2.955700635910034,
+    "49": 2.939008951187134
+   },
+   "misalignment": {
+    "37": 0.004203200340270996,
+    "43": 0.006604433059692383,
+    "49": 0.007531285285949707
+   },
+   "seconds": 19.02005434036255
+  },
+  "t16a": {
+   "prompt": "a swan on calm water, a palace with ornate columns behind it, highly detailed background",
+   "noun": "swan",
+   "seed": 316,
+   "subj_area": 0.07324981689453125,
+   "bg_area": 0.7271919250488281,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.479607343673706,
+    "43": 2.8551025390625,
+    "49": 2.931978225708008
+   },
+   "misalignment": {
+    "37": 0.04286801815032959,
+    "43": 0.06405949592590332,
+    "49": 0.07045191526412964
+   },
+   "seconds": 18.99881148338318
+  },
+  "t17a": {
+   "prompt": "a red umbrella on a bench, a rainy train platform with commuters behind it, highly detailed background",
+   "noun": "umbrella",
+   "seed": 317,
+   "subj_area": 0.09475326538085938,
+   "bg_area": 0.4967079162597656,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.742208242416382,
+    "43": 2.9636378288269043,
+    "49": 2.9684829711914062
+   },
+   "misalignment": {
+    "37": 0.010459601879119873,
+    "43": 0.013476908206939697,
+    "49": 0.01475536823272705
+   },
+   "seconds": 19.045156002044678
+  },
+  "t18a": {
+   "prompt": "a wooden chair on a porch rug, a vineyard with long rows of vines behind it, highly detailed background",
+   "noun": "chair",
+   "seed": 318,
+   "subj_area": 0.2230072021484375,
+   "bg_area": 0.5814247131347656,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.9324702024459839,
+    "43": 2.736405372619629,
+    "49": 2.9608049392700195
+   },
+   "misalignment": {
+    "37": 0.04654949903488159,
+    "43": 0.0768008828163147,
+    "49": 0.08473020792007446
+   },
+   "seconds": 18.88217544555664
+  },
+  "t19a": {
+   "prompt": "an acoustic guitar on a stand, a concert stage with colourful lights behind it, highly detailed background",
+   "noun": "guitar",
+   "seed": 319,
+   "subj_area": 0.15304183959960938,
+   "bg_area": 0.6180648803710938,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.9670979976654053,
+    "43": 2.699769973754883,
+    "49": 2.9211552143096924
+   },
+   "misalignment": {
+    "37": 0.0692821741104126,
+    "43": 0.07680690288543701,
+    "49": 0.08514320850372314
+   },
+   "seconds": 19.34370446205139
+  },
+  "t20a": {
+   "prompt": "a vintage camera on a table, a museum hall with framed paintings behind it, highly detailed background",
+   "noun": "camera",
+   "seed": 320,
+   "subj_area": 0.20357131958007812,
+   "bg_area": 0.5934524536132812,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.7372169494628906,
+    "43": 2.940847873687744,
+    "49": 2.9596805572509766
+   },
+   "misalignment": {
+    "37": 0.008367776870727539,
+    "43": 0.012097060680389404,
+    "49": 0.011761069297790527
+   },
+   "seconds": 19.383371591567993
+  },
+  "t21a": {
+   "prompt": "a leather boot on a doorstep, a ski slope with skiers and lifts behind it, highly detailed background",
+   "noun": "boot",
+   "seed": 321,
+   "subj_area": 0.0,
+   "bg_area": 0.5578422546386719,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.8831778764724731,
+    "43": 2.6352379322052,
+    "49": 2.9128518104553223
+   },
+   "misalignment": {
+    "37": 0.04048001766204834,
+    "43": 0.071860671043396,
+    "49": 0.07974112033843994
+   },
+   "seconds": 18.813820123672485
+  },
+  "t22a": {
+   "prompt": "a desk globe on a desk, an office floor with cubicles behind it, highly detailed background",
+   "noun": "globe",
+   "seed": 322,
+   "subj_area": 0.2502708435058594,
+   "bg_area": 0.4759254455566406,
+   "thr": 0.4,
+   "n_tiles": 2,
+   "guided_P_pre": {
+    "37": 3.8150553703308105,
+    "43": 3.173861265182495,
+    "49": 3.033518075942993
+   },
+   "misalignment": {
+    "37": 0.0725705623626709,
+    "43": 0.09468889236450195,
+    "49": 0.0964881181716919
+   },
+   "seconds": 19.26497983932495
+  },
+  "t23a": {
+   "prompt": "a brass lantern on a ledge, castle ruins with crumbling arches behind it, highly detailed background",
+   "noun": "lantern",
+   "seed": 323,
+   "subj_area": 0.0,
+   "bg_area": 0.3489227294921875,
+   "thr": 0.2,
+   "n_tiles": 4,
+   "guided_P_pre": {
+    "37": 2.3756918907165527,
+    "43": 2.901535987854004,
+    "49": 2.9703867435455322
+   },
+   "misalignment": {
+    "37": 0.09926283359527588,
+    "43": 0.11603271961212158,
+    "49": 0.12743818759918213
+   },
+   "seconds": 18.702476263046265
+  },
+  "t24a": {
+   "prompt": "a violin on a velvet cloth, an opera house balcony behind it, highly detailed background",
+   "noun": "violin",
+   "seed": 324,
+   "subj_area": 0.0,
+   "bg_area": 0.5026588439941406,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.5694208145141602,
+    "43": 2.0025417804718018,
+    "49": 2.4094748497009277
+   },
+   "misalignment": {
+    "37": 0.07607340812683105,
+    "43": 0.09173977375030518,
+    "49": 0.11146008968353271
+   },
+   "seconds": 18.89455270767212
+  },
+  "t25a": {
+   "prompt": "a typewriter on a desk, a newsroom with cluttered desks behind it, highly detailed background",
+   "noun": "typewriter",
+   "seed": 325,
+   "subj_area": 0.23505783081054688,
+   "bg_area": 0.5120429992675781,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.919315814971924,
+    "43": 2.9724678993225098,
+    "49": 2.993319511413574
+   },
+   "misalignment": {
+    "37": 0.009212851524353027,
+    "43": 0.010354042053222656,
+    "49": 0.010220646858215332
+   },
+   "seconds": 19.305675506591797
+  },
+  "t26a": {
+   "prompt": "a skateboard on a ramp, a skate park with concrete bowls behind it, highly detailed background",
+   "noun": "skateboard",
+   "seed": 326,
+   "subj_area": 0.005016326904296875,
+   "bg_area": 0.0,
+   "thr": 0.4,
+   "n_tiles": 0,
+   "guided_P_pre": {
+    "37": 2.539398193359375,
+    "43": 2.821531295776367,
+    "49": 2.9156548976898193
+   },
+   "misalignment": {
+    "37": 0.04932248592376709,
+    "43": 0.057112038135528564,
+    "49": 0.05923670530319214
+   },
+   "seconds": 19.42092204093933
+  },
+  "t27a": {
+   "prompt": "a hiking backpack on a boulder, a rice terrace hillside behind it, highly detailed background",
+   "noun": "backpack",
+   "seed": 327,
+   "subj_area": 0.05641937255859375,
+   "bg_area": 0.8422470092773438,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.6253180503845215,
+    "43": 2.1069929599761963,
+    "49": 2.5568857192993164
+   },
+   "misalignment": {
+    "37": 0.018879354000091553,
+    "43": 0.05256175994873047,
+    "49": 0.07838046550750732
+   },
+   "seconds": 18.49061393737793
+  },
+  "t28a": {
+   "prompt": "an hourglass on a shelf, a workshop wall with hanging tools behind it, highly detailed background",
+   "noun": "hourglass",
+   "seed": 328,
+   "subj_area": 0.02285003662109375,
+   "bg_area": 0.043910980224609375,
+   "thr": 0.3,
+   "n_tiles": 0,
+   "guided_P_pre": {
+    "37": 0.47310301661491394,
+    "43": 2.579941749572754,
+    "49": 2.915220022201538
+   },
+   "misalignment": {
+    "37": 0.021544218063354492,
+    "43": 0.11686134338378906,
+    "49": 0.12745702266693115
+   },
+   "seconds": 19.271348476409912
+  },
+  "t29a": {
+   "prompt": "a golden trophy on a pedestal, a gymnasium with bleachers behind it, highly detailed background",
+   "noun": "trophy",
+   "seed": 329,
+   "subj_area": 0.223236083984375,
+   "bg_area": 0.6629676818847656,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.858583688735962,
+    "43": 3.0708186626434326,
+    "49": 3.004227638244629
+   },
+   "misalignment": {
+    "37": 0.003381788730621338,
+    "43": 0.00966036319732666,
+    "49": 0.008116841316223145
+   },
+   "seconds": 19.296289682388306
+  },
+  "t30a": {
+   "prompt": "a watermelon on a crate, a busy food court with tables behind it, highly detailed background",
+   "noun": "watermelon",
+   "seed": 330,
+   "subj_area": 0.39380645751953125,
+   "bg_area": 0.43891143798828125,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.06376314163208,
+    "43": 2.8272812366485596,
+    "49": 2.954890251159668
+   },
+   "misalignment": {
+    "37": 0.022399544715881348,
+    "43": 0.04092395305633545,
+    "49": 0.04672926664352417
+   },
+   "seconds": 18.979066848754883
+  },
+  "t31a": {
+   "prompt": "a chef in a white uniform, a restaurant kitchen line with steel counters behind them, highly detailed background",
+   "noun": "chef",
+   "seed": 331,
+   "subj_area": 0.2661705017089844,
+   "bg_area": 0.5532264709472656,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.850531578063965,
+    "43": 2.9432694911956787,
+    "49": 2.9959330558776855
+   },
+   "misalignment": {
+    "37": 0.010911822319030762,
+    "43": 0.01219862699508667,
+    "49": 0.012700915336608887
+   },
+   "seconds": 19.371750116348267
+  },
+  "t32a": {
+   "prompt": "a firefighter in gear, a fire station with red engines behind them, highly detailed background",
+   "noun": "firefighter",
+   "seed": 332,
+   "subj_area": 0.2047271728515625,
+   "bg_area": 0.6219329833984375,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.7326998710632324,
+    "43": 2.8974318504333496,
+    "49": 3.0008609294891357
+   },
+   "misalignment": {
+    "37": 0.02342057228088379,
+    "43": 0.03952521085739136,
+    "49": 0.04005789756774902
+   },
+   "seconds": 19.189080953598022
+  },
+  "t33a": {
+   "prompt": "a violinist on a stage, an orchestra pit with music stands behind them, highly detailed background",
+   "noun": "violinist",
+   "seed": 333,
+   "subj_area": 0.0,
+   "bg_area": 0.6147384643554688,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.3093342781066895,
+    "43": 2.8328051567077637,
+    "49": 2.954256534576416
+   },
+   "misalignment": {
+    "37": 0.08116781711578369,
+    "43": 0.13232910633087158,
+    "49": 0.15214550495147705
+   },
+   "seconds": 19.219975471496582
+  },
+  "t34a": {
+   "prompt": "a hiker with trekking poles, a mountain pass with prayer flags behind them, highly detailed background",
+   "noun": "hiker",
+   "seed": 334,
+   "subj_area": 0.09447860717773438,
+   "bg_area": 0.7149620056152344,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.2938275337219238,
+    "43": 2.54010009765625,
+    "49": 2.857786178588867
+   },
+   "misalignment": {
+    "37": 0.040168821811676025,
+    "43": 0.07242238521575928,
+    "49": 0.0795518159866333
+   },
+   "seconds": 18.727850675582886
+  },
+  "t35a": {
+   "prompt": "a surfer holding a surfboard, crashing ocean waves and a pier behind them, highly detailed background",
+   "noun": "surfer",
+   "seed": 335,
+   "subj_area": 0.19814682006835938,
+   "bg_area": 0.6253280639648438,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.8744685649871826,
+    "43": 2.9559645652770996,
+    "49": 2.948638916015625
+   },
+   "misalignment": {
+    "37": 0.08628422021865845,
+    "43": 0.08271801471710205,
+    "49": 0.0766068696975708
+   },
+   "seconds": 19.253548622131348
+  },
+  "t36a": {
+   "prompt": "a baker holding a tray of bread, a bakery display case behind them, highly detailed background",
+   "noun": "baker",
+   "seed": 336,
+   "subj_area": 0.057861328125,
+   "bg_area": 0.41698455810546875,
+   "thr": 0.2,
+   "n_tiles": 6,
+   "guided_P_pre": {
+    "37": 2.855250358581543,
+    "43": 2.883760929107666,
+    "49": 2.911813497543335
+   },
+   "misalignment": {
+    "37": 0.05971646308898926,
+    "43": 0.06887388229370117,
+    "49": 0.06781959533691406
+   },
+   "seconds": 19.270961046218872
+  },
+  "t01b": {
+   "prompt": "a red fox sitting on a rock, a canyon with layered red cliffs behind it, highly detailed background",
+   "noun": "fox",
+   "seed": 351,
+   "subj_area": 0.16131973266601562,
+   "bg_area": 0.5022659301757812,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.9562244233384263e-06,
+    "43": 1.961478346856893e-06,
+    "49": 3.0918733955331845e-06
+   },
+   "misalignment": {
+    "37": 0.0035431981086730957,
+    "43": 0.0022063255310058594,
+    "49": 0.0019301772117614746
+   },
+   "seconds": 18.538434743881226
+  },
+  "t02b": {
+   "prompt": "a white rabbit on a stone step, a temple courtyard with lanterns behind it, highly detailed background",
+   "noun": "rabbit",
+   "seed": 352,
+   "subj_area": 0.00946807861328125,
+   "bg_area": 0.9298820495605469,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.9210223456411768e-07,
+    "43": 3.757914726065792e-07,
+    "49": 3.113221396233712e-07
+   },
+   "misalignment": {
+    "37": 0.011652588844299316,
+    "43": 0.022813916206359863,
+    "49": 0.016378581523895264
+   },
+   "seconds": 18.78181004524231
+  },
+  "t03b": {
+   "prompt": "a green parrot on a perch, a tropical aquarium with fish tanks behind it, highly detailed background",
+   "noun": "parrot",
+   "seed": 353,
+   "subj_area": 0.24679946899414062,
+   "bg_area": 0.6881904602050781,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.7839150428771973,
+    "43": 2.906564235687256,
+    "49": 2.961688280105591
+   },
+   "misalignment": {
+    "37": 0.008243918418884277,
+    "43": 0.013916730880737305,
+    "49": 0.015246093273162842
+   },
+   "seconds": 19.00504779815674
+  },
+  "t04b": {
+   "prompt": "a tortoise on sand, desert dunes and dry shrubs behind it, highly detailed background",
+   "noun": "tortoise",
+   "seed": 354,
+   "subj_area": 0.1498260498046875,
+   "bg_area": 0.6631584167480469,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.0596607353363652e-05,
+    "43": 1.1153429113619495e-05,
+    "49": 4.733507921628188e-06
+   },
+   "misalignment": {
+    "37": 0.001924753189086914,
+    "43": 0.0010925531387329102,
+    "49": 0.0005909204483032227
+   },
+   "seconds": 18.70565629005432
+  },
+  "t05b": {
+   "prompt": "a mountain goat on a ledge, snowy peaks and glaciers behind it, highly detailed background",
+   "noun": "goat",
+   "seed": 355,
+   "subj_area": 0.09749221801757812,
+   "bg_area": 0.31833648681640625,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.7858965396881104,
+    "43": 2.6857032775878906,
+    "49": 2.931027889251709
+   },
+   "misalignment": {
+    "37": 0.03783971071243286,
+    "43": 0.06500154733657837,
+    "49": 0.06533515453338623
+   },
+   "seconds": 18.76056456565857
+  },
+  "t06b": {
+   "prompt": "a deer standing in a clearing, autumn foliage in orange and red behind it, highly detailed background",
+   "noun": "deer",
+   "seed": 356,
+   "subj_area": 0.08382797241210938,
+   "bg_area": 0.3349571228027344,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.516451597213745,
+    "43": 2.891871452331543,
+    "49": 2.9384028911590576
+   },
+   "misalignment": {
+    "37": 0.048516035079956055,
+    "43": 0.06136512756347656,
+    "49": 0.06778663396835327
+   },
+   "seconds": 18.528568029403687
+  },
+  "t07b": {
+   "prompt": "a penguin on an ice floe, an icy bay with icebergs behind it, highly detailed background",
+   "noun": "penguin",
+   "seed": 357,
+   "subj_area": 0.014461517333984375,
+   "bg_area": 0.8763427734375,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.879581928253174,
+    "43": 2.8601486682891846,
+    "49": 2.912726640701294
+   },
+   "misalignment": {
+    "37": 0.05105060338973999,
+    "43": 0.05367898941040039,
+    "49": 0.05975914001464844
+   },
+   "seconds": 19.481463193893433
+  },
+  "t08b": {
+   "prompt": "a tree frog on a leaf, a misty rainforest canopy behind it, highly detailed background",
+   "noun": "frog",
+   "seed": 358,
+   "subj_area": 0.12408828735351562,
+   "bg_area": 0.286376953125,
+   "thr": 0.4,
+   "n_tiles": 0,
+   "guided_P_pre": {
+    "37": 3.4280192852020264,
+    "43": 3.0549240112304688,
+    "49": 2.9953768253326416
+   },
+   "misalignment": {
+    "37": 0.02427595853805542,
+    "43": 0.01914215087890625,
+    "49": 0.020302295684814453
+   },
+   "seconds": 18.899891138076782
+  },
+  "t09b": {
+   "prompt": "a duck on a wooden dock, a marina with cranes and containers behind it, highly detailed background",
+   "noun": "duck",
+   "seed": 359,
+   "subj_area": 0.0,
+   "bg_area": 0.5702934265136719,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.7844873666763306,
+    "43": 2.797273635864258,
+    "49": 2.975184679031372
+   },
+   "misalignment": {
+    "37": 0.07696700096130371,
+    "43": 0.11929619312286377,
+    "49": 0.13469964265823364
+   },
+   "seconds": 19.082371473312378
+  },
+  "t10b": {
+   "prompt": "a squirrel on a railing, a botanical greenhouse full of ferns behind it, highly detailed background",
+   "noun": "squirrel",
+   "seed": 360,
+   "subj_area": 0.19194793701171875,
+   "bg_area": 0.5889205932617188,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.4218394756317139,
+    "43": 2.117258071899414,
+    "49": 2.4920506477355957
+   },
+   "misalignment": {
+    "37": 0.02679532766342163,
+    "43": 0.0491100549697876,
+    "49": 0.06415808200836182
+   },
+   "seconds": 18.53329038619995
+  },
+  "t11b": {
+   "prompt": "a hedgehog on moss, a cave entrance with hanging vines behind it, highly detailed background",
+   "noun": "hedgehog",
+   "seed": 361,
+   "subj_area": 0.3143348693847656,
+   "bg_area": 0.203765869140625,
+   "thr": 0.4,
+   "n_tiles": 5,
+   "guided_P_pre": {
+    "37": 1.5141279697418213,
+    "43": 2.46970534324646,
+    "49": 2.8348586559295654
+   },
+   "misalignment": {
+    "37": 0.03254842758178711,
+    "43": 0.05407583713531494,
+    "49": 0.05714535713195801
+   },
+   "seconds": 18.510797023773193
+  },
+  "t12b": {
+   "prompt": "a camel kneeling on gravel, a caravan of tents behind it, highly detailed background",
+   "noun": "camel",
+   "seed": 362,
+   "subj_area": 0.1743316650390625,
+   "bg_area": 0.6054840087890625,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.5187095403671265,
+    "43": 2.9168262481689453,
+    "49": 2.9927539825439453
+   },
+   "misalignment": {
+    "37": 0.055545687675476074,
+    "43": 0.07722938060760498,
+    "49": 0.08051294088363647
+   },
+   "seconds": 18.86986756324768
+  },
+  "t13b": {
+   "prompt": "a raccoon on a trash can, an alley with graffiti murals behind it, highly detailed background",
+   "noun": "raccoon",
+   "seed": 363,
+   "subj_area": 0.11545562744140625,
+   "bg_area": 0.3073234558105469,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.1089296340942383,
+    "43": 2.919416904449463,
+    "49": 2.9713664054870605
+   },
+   "misalignment": {
+    "37": 0.08793377876281738,
+    "43": 0.09003621339797974,
+    "49": 0.08558100461959839
+   },
+   "seconds": 19.03805708885193
+  },
+  "t14b": {
+   "prompt": "a bald eagle on a post, a waterfall over mossy cliffs behind it, highly detailed background",
+   "noun": "eagle",
+   "seed": 364,
+   "subj_area": 0.136566162109375,
+   "bg_area": 0.6743431091308594,
+   "thr": 0.4,
+   "n_tiles": 1,
+   "guided_P_pre": {
+    "37": 2.595463514328003,
+    "43": 3.029207468032837,
+    "49": 2.9852757453918457
+   },
+   "misalignment": {
+    "37": 0.07639670372009277,
+    "43": 0.10789430141448975,
+    "49": 0.10768008232116699
+   },
+   "seconds": 19.474681854248047
+  },
+  "t15b": {
+   "prompt": "a lizard on a log, a rocky riverbed with rapids behind it, highly detailed background",
+   "noun": "lizard",
+   "seed": 365,
+   "subj_area": 0.0158233642578125,
+   "bg_area": 0.523040771484375,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.875529170036316,
+    "43": 2.458029270172119,
+    "49": 2.710799217224121
+   },
+   "misalignment": {
+    "37": 0.0655968189239502,
+    "43": 0.09541243314743042,
+    "49": 0.10164505243301392
+   },
+   "seconds": 18.61255669593811
+  },
+  "t16b": {
+   "prompt": "a swan on calm water, a palace with ornate columns behind it, highly detailed background",
+   "noun": "swan",
+   "seed": 366,
+   "subj_area": 0.00506591796875,
+   "bg_area": 0.9872665405273438,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 3.091082811355591,
+    "43": 2.8725998401641846,
+    "49": 2.9611852169036865
+   },
+   "misalignment": {
+    "37": 0.05162656307220459,
+    "43": 0.06979620456695557,
+    "49": 0.07321107387542725
+   },
+   "seconds": 18.906644344329834
+  },
+  "t17b": {
+   "prompt": "a red umbrella on a bench, a rainy train platform with commuters behind it, highly detailed background",
+   "noun": "umbrella",
+   "seed": 367,
+   "subj_area": 0.17560195922851562,
+   "bg_area": 0.7828636169433594,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.6886801719665527,
+    "43": 2.8964123725891113,
+    "49": 2.944326162338257
+   },
+   "misalignment": {
+    "37": 0.019147038459777832,
+    "43": 0.034888386726379395,
+    "49": 0.041728675365448
+   },
+   "seconds": 19.141871452331543
+  },
+  "t18b": {
+   "prompt": "a wooden chair on a porch rug, a vineyard with long rows of vines behind it, highly detailed background",
+   "noun": "chair",
+   "seed": 368,
+   "subj_area": 0.12804031372070312,
+   "bg_area": 0.6122932434082031,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 0.9870567917823792,
+    "43": 1.878170132637024,
+    "49": 2.489367961883545
+   },
+   "misalignment": {
+    "37": 0.03974020481109619,
+    "43": 0.08309346437454224,
+    "49": 0.10508817434310913
+   },
+   "seconds": 18.497771739959717
+  },
+  "t19b": {
+   "prompt": "an acoustic guitar on a stand, a concert stage with colourful lights behind it, highly detailed background",
+   "noun": "guitar",
+   "seed": 369,
+   "subj_area": 0.19820404052734375,
+   "bg_area": 0.6085357666015625,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.630049705505371,
+    "43": 2.733447313308716,
+    "49": 2.818258047103882
+   },
+   "misalignment": {
+    "37": 0.02945232391357422,
+    "43": 0.041829824447631836,
+    "49": 0.05373424291610718
+   },
+   "seconds": 19.251826286315918
+  },
+  "t20b": {
+   "prompt": "a vintage camera on a table, a museum hall with framed paintings behind it, highly detailed background",
+   "noun": "camera",
+   "seed": 370,
+   "subj_area": 0.3223838806152344,
+   "bg_area": 0.4678764343261719,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 3.090277671813965,
+    "43": 3.033092498779297,
+    "49": 2.985034227371216
+   },
+   "misalignment": {
+    "37": 0.005473494529724121,
+    "43": 0.007723391056060791,
+    "49": 0.007426202297210693
+   },
+   "seconds": 19.258098125457764
+  },
+  "t21b": {
+   "prompt": "a leather boot on a doorstep, a ski slope with skiers and lifts behind it, highly detailed background",
+   "noun": "boot",
+   "seed": 371,
+   "subj_area": 0.058368682861328125,
+   "bg_area": 0.5599517822265625,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.6432766914367676,
+    "43": 2.058634042739868,
+    "49": 2.601851224899292
+   },
+   "misalignment": {
+    "37": 0.23648488521575928,
+    "43": 0.2579677104949951,
+    "49": 0.26924145221710205
+   },
+   "seconds": 18.940092086791992
+  },
+  "t22b": {
+   "prompt": "a desk globe on a desk, an office floor with cubicles behind it, highly detailed background",
+   "noun": "globe",
+   "seed": 372,
+   "subj_area": 0.21984100341796875,
+   "bg_area": 0.5882949829101562,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 6.055946869309992e-06,
+    "43": 6.542636583617423e-06,
+    "49": 7.153856131481007e-06
+   },
+   "misalignment": {
+    "37": 0.004973411560058594,
+    "43": 0.0036394596099853516,
+    "49": 0.0021991729736328125
+   },
+   "seconds": 18.93268918991089
+  },
+  "t23b": {
+   "prompt": "a brass lantern on a ledge, castle ruins with crumbling arches behind it, highly detailed background",
+   "noun": "lantern",
+   "seed": 373,
+   "subj_area": 0.11972427368164062,
+   "bg_area": 0.6382255554199219,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.8241758346557617,
+    "43": 2.8412272930145264,
+    "49": 2.9903461933135986
+   },
+   "misalignment": {
+    "37": 0.023488402366638184,
+    "43": 0.025513529777526855,
+    "49": 0.020521879196166992
+   },
+   "seconds": 19.36393904685974
+  },
+  "t24b": {
+   "prompt": "a violin on a velvet cloth, an opera house balcony behind it, highly detailed background",
+   "noun": "violin",
+   "seed": 374,
+   "subj_area": 0.012340545654296875,
+   "bg_area": 0.8391456604003906,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.451175332069397,
+    "43": 2.251483917236328,
+    "49": 2.7422244548797607
+   },
+   "misalignment": {
+    "37": 0.06630945205688477,
+    "43": 0.0911860466003418,
+    "49": 0.10614997148513794
+   },
+   "seconds": 18.804926872253418
+  },
+  "t25b": {
+   "prompt": "a typewriter on a desk, a newsroom with cluttered desks behind it, highly detailed background",
+   "noun": "typewriter",
+   "seed": 375,
+   "subj_area": 0.3132743835449219,
+   "bg_area": 0.39353179931640625,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.3732471466064453,
+    "43": 2.7883737087249756,
+    "49": 2.9731690883636475
+   },
+   "misalignment": {
+    "37": 0.029557645320892334,
+    "43": 0.0432586669921875,
+    "49": 0.046306312084198
+   },
+   "seconds": 19.269352197647095
+  },
+  "t26b": {
+   "prompt": "a skateboard on a ramp, a skate park with concrete bowls behind it, highly detailed background",
+   "noun": "skateboard",
+   "seed": 376,
+   "subj_area": 0.0,
+   "bg_area": 0.6304092407226562,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 0.46002888679504395,
+    "43": 1.3959609270095825,
+    "49": 2.3738250732421875
+   },
+   "misalignment": {
+    "37": 0.019605815410614014,
+    "43": 0.043991923332214355,
+    "49": 0.07420289516448975
+   },
+   "seconds": 19.291691780090332
+  },
+  "t27b": {
+   "prompt": "a hiking backpack on a boulder, a rice terrace hillside behind it, highly detailed background",
+   "noun": "backpack",
+   "seed": 377,
+   "subj_area": 0.0,
+   "bg_area": 0.5173492431640625,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.2159252166748047,
+    "43": 2.8202600479125977,
+    "49": 2.935490608215332
+   },
+   "misalignment": {
+    "37": 0.04529088735580444,
+    "43": 0.06802451610565186,
+    "49": 0.06524538993835449
+   },
+   "seconds": 18.93955636024475
+  },
+  "t28b": {
+   "prompt": "an hourglass on a shelf, a workshop wall with hanging tools behind it, highly detailed background",
+   "noun": "hourglass",
+   "seed": 378,
+   "subj_area": 0.051242828369140625,
+   "bg_area": 0.7607803344726562,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.7905490398406982,
+    "43": 2.841094493865967,
+    "49": 2.905763626098633
+   },
+   "misalignment": {
+    "37": 0.09551674127578735,
+    "43": 0.12059628963470459,
+    "49": 0.12486481666564941
+   },
+   "seconds": 19.32155990600586
+  },
+  "t29b": {
+   "prompt": "a golden trophy on a pedestal, a gymnasium with bleachers behind it, highly detailed background",
+   "noun": "trophy",
+   "seed": 379,
+   "subj_area": 0.15567398071289062,
+   "bg_area": 0.5325393676757812,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 3.176276368321851e-05,
+    "43": 2.1404670405900106e-05,
+    "49": 1.7903214029502124e-05
+   },
+   "misalignment": {
+    "37": 0.0030471086502075195,
+    "43": 0.0041315555572509766,
+    "49": 0.0008147358894348145
+   },
+   "seconds": 18.65889573097229
+  },
+  "t30b": {
+   "prompt": "a watermelon on a crate, a busy food court with tables behind it, highly detailed background",
+   "noun": "watermelon",
+   "seed": 380,
+   "subj_area": 0.3038177490234375,
+   "bg_area": 0.5834770202636719,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.6974830627441406,
+    "43": 2.181854724884033,
+    "49": 2.601557493209839
+   },
+   "misalignment": {
+    "37": 0.013788819313049316,
+    "43": 0.03583073616027832,
+    "49": 0.04618430137634277
+   },
+   "seconds": 19.082853317260742
+  },
+  "t31b": {
+   "prompt": "a chef in a white uniform, a restaurant kitchen line with steel counters behind them, highly detailed background",
+   "noun": "chef",
+   "seed": 381,
+   "subj_area": 0.22608566284179688,
+   "bg_area": 0.640228271484375,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 2.5293753147125244,
+    "43": 2.8826422691345215,
+    "49": 2.976184606552124
+   },
+   "misalignment": {
+    "37": 0.04358094930648804,
+    "43": 0.04746013879776001,
+    "49": 0.049666404724121094
+   },
+   "seconds": 19.439222812652588
+  },
+  "t32b": {
+   "prompt": "a firefighter in gear, a fire station with red engines behind them, highly detailed background",
+   "noun": "firefighter",
+   "seed": 382,
+   "subj_area": 0.11348342895507812,
+   "bg_area": 0.5843696594238281,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.867384433746338,
+    "43": 2.4005544185638428,
+    "49": 2.815600633621216
+   },
+   "misalignment": {
+    "37": 0.029862701892852783,
+    "43": 0.051995038986206055,
+    "49": 0.05626046657562256
+   },
+   "seconds": 19.176852464675903
+  },
+  "t33b": {
+   "prompt": "a violinist on a stage, an orchestra pit with music stands behind them, highly detailed background",
+   "noun": "violinist",
+   "seed": 383,
+   "subj_area": 0.0,
+   "bg_area": 0.5432624816894531,
+   "thr": 0.2,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.6072651147842407,
+    "43": 2.8916566371917725,
+    "49": 2.921543836593628
+   },
+   "misalignment": {
+    "37": 0.07910031080245972,
+    "43": 0.09873086214065552,
+    "49": 0.0939868688583374
+   },
+   "seconds": 19.23540759086609
+  },
+  "t34b": {
+   "prompt": "a hiker with trekking poles, a mountain pass with prayer flags behind them, highly detailed background",
+   "noun": "hiker",
+   "seed": 384,
+   "subj_area": 0.08739089965820312,
+   "bg_area": 0.8170585632324219,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.5787880420684814,
+    "43": 2.8810806274414062,
+    "49": 2.9385509490966797
+   },
+   "misalignment": {
+    "37": 0.13981908559799194,
+    "43": 0.17491310834884644,
+    "49": 0.17992693185806274
+   },
+   "seconds": 18.849382638931274
+  },
+  "t35b": {
+   "prompt": "a surfer holding a surfboard, crashing ocean waves and a pier behind them, highly detailed background",
+   "noun": "surfer",
+   "seed": 385,
+   "subj_area": 0.14245223999023438,
+   "bg_area": 0.6631698608398438,
+   "thr": 0.3,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 3.2421624660491943,
+    "43": 2.7896857261657715,
+    "49": 2.3107588291168213
+   },
+   "misalignment": {
+    "37": 0.009078562259674072,
+    "43": 0.025709986686706543,
+    "49": 0.03089272975921631
+   },
+   "seconds": 18.93610143661499
+  },
+  "t36b": {
+   "prompt": "a baker holding a tray of bread, a bakery display case behind them, highly detailed background",
+   "noun": "baker",
+   "seed": 386,
+   "subj_area": 0.1533355712890625,
+   "bg_area": 0.5351028442382812,
+   "thr": 0.4,
+   "n_tiles": 8,
+   "guided_P_pre": {
+    "37": 1.7346123456954956,
+    "43": 2.6799509525299072,
+    "49": 2.9021730422973633
+   },
+   "misalignment": {
+    "37": 0.04005533456802368,
+    "43": 0.05735427141189575,
+    "49": 0.06295746564865112
+   },
+   "seconds": 19.07185411453247
+  }
+ }
+}
