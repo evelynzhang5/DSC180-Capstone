@@ -18,7 +18,6 @@ sys.path.insert(0, str(HERE.parent / "pareto48"))
 sys.path.insert(0, str(HERE.parents[1] / "bokeh" / "common"))
 import measure18  # noqa: E402
 
-SS = 4                                             # supersampling factor of the sub-pixel-valid defocus operator
 
 
 # ---------------------------------------------------------------- colour
@@ -45,16 +44,37 @@ def _fft_conv(x, k):
     return y[:, p:H - p, p:W - p]
 
 
-def disk4x(img, r):
-    """Sub-pixel-valid disk defocus: bicubic 4x upsample, disk of radius 4r (linear light), 4x4 area downsample."""
+_KT = {}
+
+
+def disk_tent_kernel(r, ss=16):
+    """Sub-pixel-valid disk kernel: a disk of radius r convolved with the bilinear pixel-reconstruction tent, sampled at
+    integer offsets. Exactly the identity at r = 0 and continuous in r (no resampling floor)."""
+    key = round(float(r), 3)
+    if key in _KT:
+        return _KT[key]
+    from scipy.signal import fftconvolve
+    n = int(np.ceil(r)) + 1
+    t = np.arange(-n * ss, n * ss + 1) / ss
+    yy, xx = np.meshgrid(t, t, indexing="ij")
+    dsk = (yy ** 2 + xx ** 2 <= r * r).astype(np.float64)
+    tent = np.maximum(0.0, 1 - np.abs(np.arange(-ss, ss + 1) / ss))
+    f = fftconvolve(fftconvolve(dsk, tent[None], mode="same"), tent[:, None], mode="same")
+    k = f[::ss, ::ss]
+    k = np.clip(k, 0, None)
+    k = (k / k.sum()).astype(np.float32)
+    if len(_KT) > 4096:
+        _KT.clear()
+    _KT[key] = k
+    return k
+
+
+def disk_sub(img, r):
+    """Training and validation defocus operator (README E3 amendment): disk (x) tent kernel in linear light, at 512."""
     if r <= 1e-6:
         return img.clone()
-    lin = to_lin(img)
-    up = F.interpolate(lin[None], scale_factor=SS, mode="bicubic", align_corners=False)[0].clamp(0, 1)
-    k = torch.from_numpy(measure18.disk(SS * float(r))).float().to(img.device)
-    b = _fft_conv(up, k)
-    dn = F.avg_pool2d(b[None], SS)[0]
-    return to_srgb(dn)
+    k = torch.from_numpy(disk_tent_kernel(r)).to(img.device)
+    return to_srgb(_fft_conv(to_lin(img), k))
 
 
 def disk_eval(img, r):

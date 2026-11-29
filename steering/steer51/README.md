@@ -673,6 +673,22 @@ Select and test scenes get the same mask-area rule. Their ineligible scenes are 
 
 **Guidance quantity:** the background-mask mean of the output map, in px of additional disk radius.
 
+**Amendment (Nov 29, during the training smoke run; before any trained model was evaluated): defocus operator.**
+- **The problem.** The smoke check showed the frozen "bicubic 4× upsample → disk 4r → 4 × 4 area downsample" operator
+  is **discontinuous at r = 0**. At r = 0.25 it changed the image by 1.68 grey levels on average, against 0.11 between
+  its r = 3 output and the evaluator's disk. The resampling round trip adds a blur floor of its own, so r = 0 (exact
+  copy) and r → 0⁺ differ, and labels near 0 would be wrong.
+- **Replacement (`ops51.disk_sub`):** the disk of radius r convolved with the bilinear pixel-reconstruction tent,
+  sampled at integer offsets, applied in linear light at 512. It is exactly the identity at r = 0, continuous and
+  monotonic in r, and close to the evaluator's disk at r ≥ 1.
+- **The smoke check now requires:**
+  - a monotonic change over r = 0.01–3;
+  - r = 0.01 within 5% of the r = 1 change;
+  - agreement with the evaluator's disk at r = 3 within 25% of that disk's own change.
+- **The aborted C1 run** (500 iterations, 0.04 GPU-h, the old operator) was moved to `train_superseded_bicubic/` and is
+  not used. Its time stays on the ledger.
+- **The same operator replaces "4× disk" in E5** (G1 accuracy and monotonic checks).
+
 ### E4. Model selection (`select` split only; ≤ 0.3 GPU-h)
 
 - **Candidates:** the final checkpoint of each configuration (3 candidates).

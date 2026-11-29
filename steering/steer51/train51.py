@@ -62,8 +62,8 @@ class Data:
         rs = rng.uniform(0.5, 4) if rng.random() < 0.2 else 0.0
 
         def defocus(x):
-            b = O.disk4x(x, r) if r > 0 else x
-            s = O.disk4x(x, rs) if rs > 0 else x
+            b = O.disk_sub(x, r) if r > 0 else x
+            s = O.disk_sub(x, rs) if rs > 0 else x
             return al * s + (1 - al) * b
 
         ops = []
@@ -142,12 +142,14 @@ def smoke():
     ids = eligible_train()
     data = Data(ids[:4])
     y = data.img[0][0].float()
-    res = dict(
-        disk4x_r0p25_changes=float((O.disk4x(y, 0.25) - y).abs().mean()),
-        disk4x_r0p5_changes=float((O.disk4x(y, 0.5) - y).abs().mean()),
-        disk_eval_r0p5_identity=float((O.disk_eval(y, 0.5) - y).abs().mean()),
-        disk4x_vs_eval_r3=float((O.disk4x(y, 3.0) - O.disk_eval(y, 3.0)).abs().mean()),
-        disk4x_r0_identity=float((O.disk4x(y, 0.0) - y).abs().mean()))
+    ch = {r: float((O.disk_sub(y, r) - y).abs().mean()) for r in (0.01, 0.1, 0.25, 0.5, 0.75, 1, 2, 3)}
+    res = dict(sub_change_by_r={str(k): v for k, v in ch.items()},
+               sub_monotone=bool(all(np.diff(list(ch.values())) > 0)),
+               sub_r0p01_near_identity=bool(ch[0.01] < 0.05 * ch[1]),
+               disk_eval_r0p5_identity=float((O.disk_eval(y, 0.5) - y).abs().mean()),
+               sub_vs_eval_r3=float((O.disk_sub(y, 3.0) - O.disk_eval(y, 3.0)).abs().mean()),
+               eval_change_r3=float((O.disk_eval(y, 3.0) - y).abs().mean()),
+               sub_r0_identity=float((O.disk_sub(y, 0.0) - y).abs().mean()))
     rng = random.Random(0)
     t0 = time.time()
     for _ in range(BATCH):
@@ -166,8 +168,8 @@ def smoke():
     (TOUT).mkdir(parents=True, exist_ok=True)
     (TOUT / "smoke.json").write_text(json.dumps(res, indent=1))
     log(f"smoke: {json.dumps(res)}")
-    ok = res["disk4x_r0p25_changes"] > 0 and res["disk_eval_r0p5_identity"] < 1e-2 and res["disk4x_r0_identity"] == 0 \
-        and res["out_shape"] == [BATCH, 64, 64]
+    ok = res["sub_monotone"] and res["sub_r0p01_near_identity"] and res["sub_r0_identity"] == 0 \
+        and res["sub_vs_eval_r3"] < 0.25 * res["eval_change_r3"] and res["out_shape"] == [BATCH, 64, 64]
     if not ok:
         raise SystemExit("smoke check failed")
 
