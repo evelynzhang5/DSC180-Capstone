@@ -194,7 +194,7 @@ an **unguided** state at pre-activation −20. Both are real, and they are diffe
 1. **No gradient at the sharp end** (pre-activation ≪ 0), which blocks guidance from starting. This is a property of the
    softplus head on sharp backgrounds.
 2. **Under-response after guidance has raised the reading**, which is consistent with the guidance raising the
-   predictor's reading faster than the measured blur (see round 48's predictor-exploitation check).
+   predictor's reading faster than the measured blur. This audit does not test that explanation.
 
 **Two further observations** (descriptive):
 - **The predictor has a floor near 1 px.** Adding r = 1 px reads about 0.02 px on both d01 and d05 at step 35. It works
