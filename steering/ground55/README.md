@@ -1,0 +1,101 @@
+# Study 5: can attention grounding rescue NA-RFM steering? (plan frozen Nov 30, 2026, before any output)
+
+Branch `q2-ground55` (off `q2-slider54`). Slider training is paused until this comparison reports.
+
+**Question.** Can attention grounding rescue the tested steering intervention? Specifically, does separating
+scene preservation (grounded self-attention) from blur control (NA-RFM) keep the scene while allowing blur?
+
+**Origin.** The idea is Qingsong Wang's, after study 4: borrow Bokeh Diffusion's grounded self-attention (Fortes et
+al., arXiv 2503.08434v4, Sec. 3.4.1, Eq. 11) and pair it with NA-RFM. Their second question, what Bokeh Diffusion's
+fine-tuning does and whether something simpler could replace it, comes after this experiment.
+
+**This is an untrained adaptation of their attention mechanism.**
+- Bokeh Diffusion fine-tunes its backbone with grounding in the training loop. They released only a FLUX adapter: no
+  SD 1.5 weights or code. Their SD 1.5 results also used community SD 1.5 checkpoints.
+- Here the mechanism is applied at inference on frozen SD 1.5 with no training.
+- A failure here does **not** disprove their trained method.
+
+## Fixed (unchanged from round 48's NA-RFM)
+- **Backbone and sampler:** SD 1.5, DDIM 50, CFG 7.5, 512 px; `common48.SD.sample`'s arithmetic. The NA-RFM update
+  is upstream's recompute form and stays unchanged (study 3's TFG form is **not** used: one change at a time).
+- **NA-RFM components:**
+  - mid_block direction (`pareto48L/narfm/directions.pt`), hook w = 0.7, x0-level s = 4m;
+  - noise alignment γ = γ0·m with round 48's γ0 and filters;
+  - steering on all 50 steps. This is round 48's responsive configuration: it produced blur in 7/10 scenes but
+    redrew all of them.
+- **Random control:** round 48's seeded random direction (seed 777, same norm), with everything else identical,
+  **including the learned noise-alignment term**. So random vs learned tests the activation direction given that
+  term (round 48 caveat).
+- **Scenes:** the 21 reused development scenes (round 51 select + test: s01–s10, x01–x05, x07–x12), with their
+  prompts and seeds. Fresh scenes are reserved for confirmation.
+
+## Grounded self-attention (adaptation of Eq. 11)
+- In every UNet self-attention (`attn1`, 16 layers), for grounded calls:
+  out = Attention(Q_ref, [K_edit, K_ref], [V_edit, V_edit]). Standard scaled-dot-product attention, no mask.
+  Q_ref and K_ref are the reference run's projections at the **same layer and step**.
+- **Reference:** the unsteered generation (same prompt and seed). Its conditional-branch Q and K are recorded at every
+  attn1 layer and step, then reused; the paper instead runs the pivot in the same batch from the same noise, which is
+  equivalent because the reference is deterministic.
+- **Which calls are grounded:** the conditional (prompt) branches only: the CFG conditional call and NA-RFM's hooked
+  and unhooked conditional calls. The unconditional branch stays ungrounded, as in the released FLUX code (grounding
+  in the positive branch only). Cross-attention is untouched.
+- **Layers:** all `attn1`. The paper does not state its SD 1.5 layers; this choice is ours.
+
+## Implementation checks (train scenes t01a, t01b, t02a; must pass before any scored generation)
+1. With the processors installed and grounding off, the reference reproduces the stored image exactly.
+2. Recording Q and K does not change the output (exact).
+3. **Self-grounding:** the unsteered run grounded to its own recorded Q/K for all 50 steps reproduces the reference
+   within tolerance: mean |Δ| ≤ 0.5 grey levels; max reported. Attention(Q, [K, K], [V, V]) = Attention(Q, K, V)
+   mathematically, so any difference is numerical.
+4. NA-RFM with the processors installed and grounding off equals round 48's `SD.sample` exactly.
+
+## Arms (21 scenes each)
+| arm | configurations | purpose |
+|---|---|---|
+| reference | — | unsteered, regenerated in recording mode (must equal the stored image) |
+| G only | grounding window W60 (steps 0–29, the paper's 60% default) and Wall (0–49) | does grounding itself change the image (= self-grounding) |
+| N | NA-RFM, m ∈ {1, 2} | existing steering baseline |
+| **N + G** | m ∈ {1, 2} × {W60, Wall} | does grounding preserve the scene while allowing blur |
+| R + G | random direction, m ∈ {1, 2} × {W60, Wall} | is any benefit specific to the learned direction |
+
+That is 12 scored outputs per scene. The grid is fixed; no tuning.
+
+## Measurement (round 51 G1 criterion, unchanged thresholds)
+- Every output is scored against its scene's reference:
+  - added background blur r (disk fit);
+  - on target, |r − 3| ≤ 1.33;
+  - subject preserved (interior DINO / HF / SSIM);
+  - background preserved (blur-matched structure);
+  - interior and band |Δ|.
+- **Joint success** = on target and subject preserved and background preserved.
+- Every scene is in every denominator: an unmeasurable output counts as a failure, and as "not on target" in every
+  count used for a decision.
+
+## Decision rule (frozen; judged over all 21 eligible scenes)
+For each N + G configuration:
+- **coverage** = measurable outputs / 21;
+- **joint success** with a Wilson 95% interval.
+
+Readings:
+- **R1 (preservation improves and useful blur remains → freeze and confirm on fresh scenes):** some N + G
+  configuration with coverage ≥ 15/21, joint success ≥ 11/21, and more joint successes than N at the same m (exact
+  McNemar p < 0.05).
+  - If several qualify: most joint successes; ties → smaller |median r − 3|, then smaller m, then W60.
+  - Confirmation is a separate frozen round on fresh prompts and seeds.
+- **R2 (grounding suppresses the edit):** an N + G configuration with subject and background preserved in ≥ 15/21,
+  but on target ≤ 3/21 and median r < 1 px over measurable outputs.
+- **R3 (no blur-specific benefit):** at each (m, window), N + G vs R + G joint success and on-target counts, exact
+  McNemar. p ≥ 0.05 on both means no blur-specific benefit is established.
+  - R1 can hold without R3 failing. The conclusion would then say that grounding helps the intervention but the
+    learned direction is not shown to matter.
+- **Otherwise:** grounding does not rescue NA-RFM in this untrained adaptation.
+
+Also reported:
+- G only: mean |Δ| to the reference, and success. It should be ≈ reference.
+- Median r and preservation counts per arm.
+
+## Budget and cost
+- ≤ 1.0 GPU-h (ledger `outputs/ground55/ledger.json`), covering checks, recording, generation and scoring
+  (estimate ≈ 0.65). Incomplete configurations are recorded.
+- Inference cost per image is reported: grounding adds Q/K storage, about 2.3 GB of GPU memory per scene, and the
+  extra attention.
