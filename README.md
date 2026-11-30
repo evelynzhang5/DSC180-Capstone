@@ -22,7 +22,7 @@ pitfalls we hit, and says what to do next.
 | **Activation steering** (RFM / NA-RFM directions in the UNet) | No useful controlled blur in any tested configuration; the learned direction is no better than random at matched output change | rounds 48–51 |
 | **TFG with a learned blur predictor** | Fails: predictors that read blur accurately on images are satisfied by texture changes when used as a gradient (ascent success 7% vs 62% for the explicit target) | rounds 48, 50, 51 (A, C, D/E) |
 | **Explicit-target guidance** (guide toward the post-processed image during sampling) | **Feasible**: 20/32 fresh scenes reach 3 px and pass the old preservation criterion; 15/32 under the repaired criterion. Post-processing itself passes 32/32 | round 51 (F–G1) |
-| **Source anchoring vs restoring the subject afterwards** | **Running now** (G2) | round 51 (G2) |
+| **Source anchoring vs restoring the subject afterwards** | Restoring the finished image's subject wins (15/21 vs 3/21 for latent anchoring, which softens the subject edge zone); post-processing still best (21/21) | round 51 (G2) |
 
 In one sentence: generation-time control of this edit is *feasible* when the objective spells out the target image,
 but nothing so far beats post-processing, and learned blur scores have not provided usable guidance.
@@ -63,7 +63,7 @@ but nothing so far beats post-processing, and learned blur scores have not provi
 | F2 | Same, with TFG's update form (development rerun, reused scenes) | 6/11; median delivered blur 2.66 px |
 | F3 | Confirmation on 36 fresh prompts (32 eligible), configuration frozen | **20/32 (Wilson 45–77%)**; median 2.15 px; subject pixels still change |
 | G1 | Repaired preservation evaluation (interior / boundary band / background), validated on known edits | Detects every tested subject alteration; legitimate blur, JPEG, VAE pass 88–100%. Re-scored F3: guided 15/32, post-processing 32/32 |
-| G2 | Latent anchoring of the subject vs pasting the subject back afterwards vs post-processing | **Running**; plan and amendment frozen in the README |
+| G2 | Latent anchoring of the subject vs pasting the subject back afterwards vs post-processing (21 dev scenes) | No benefit from anchoring during sampling: restoration 15/21, anchoring 3/21 (mild subject softening), no anchoring 10/21, post-processing 21/21. Guided arms reach 3 px in only 15/21 |
 
 ---
 
@@ -93,7 +93,7 @@ but nothing so far beats post-processing, and learned blur scores have not provi
 
 ## 4. What to do next (mentor priorities, Nov 29)
 
-1. Finish G2 (running): does preserving the subject *during* sampling beat restoring it *afterwards*?
+1. G2 answered *no* for full latent anchoring. Remaining gap of guided sampling: delivered blur (15/21 on target, median 2.4–2.6 px). Partial anchoring (λ < 1) is untested.
 2. **Bokeh Diffusion** (Fortes et al.) as a baseline: released weights are a FLUX.1-dev adapter only (no SD 1.5
    checkpoint; global scalar condition, no spatial map; CUDA 12.6 + flash-attn) — a capability comparison, not a
    drop-in baseline on SD 1.5.
@@ -168,4 +168,4 @@ confirmation · `pres52.py` repaired preservation evaluation · `anchor52.py` + 
 | `q2-pareto48` | Steering trade-off pilot: NA-RFM vs TFG vs BokehDiff on SD 1.5 | Done Nov 25: no steering advantage on dev |
 | `q2-night49` | Learned-direction ablation, layer sweep, TFG target diagnosis | Done Nov 28: no credible learned blur response |
 | `q2-glass49` | Real-glass inventory in RealBokeh | Paused (in progress) |
-| `q2-steer50` | Night 50 (`steering/steer50/`) and study 3 (`steering/steer51/`) | Night 50 done; study 3 G2 running |
+| `q2-steer50` | Night 50 (`steering/steer50/`) and study 3 (`steering/steer51/`) | Done through G2 (Nov 29) |

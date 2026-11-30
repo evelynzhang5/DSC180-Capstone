@@ -79,7 +79,8 @@ noted where it exists.
   edits): post-processing 32/32, guided 15/32. Guidance mainly adds fine detail to the subject interior.
 - **Guided sampling is not bitwise reproducible** (VAE attention backward): mean 0.19, max ~49 grey levels between
   runs.
-- **Running:** source anchoring (latent) vs restoring the subject afterwards vs post-processing.
+- **Source anchoring (21 dev scenes):** latent anchoring of the subject 3/21 (removes texture gain but softens the
+  subject edge zone), restoring the subject afterwards 15/21, no anchoring 10/21, post-processing 21/21.
 
 ## BokehDiff (one-step diffusion bokeh editor)
 
