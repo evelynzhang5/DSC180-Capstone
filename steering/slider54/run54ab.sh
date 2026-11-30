@@ -11,4 +11,5 @@ if [ ! -d downloads/sliders/.git ]; then git clone -q https://github.com/rohitga
 (cd downloads/sliders && git fetch -q origin && git checkout -q 710c995c34652371444ce041c4890e821d0a7a91) || exit 1
 python -c "import diffusers, torch, transformers; print('versions', diffusers.__version__, torch.__version__, transformers.__version__)"
 python steering/slider54/pairs54.py || { stamp "STAGE A FAILED"; exit 1; }
+python steering/slider54/check54.py || { stamp "PAIR AUDIT FAILED"; exit 1; }
 python steering/slider54/train54.py && stamp "session end (clean)" || stamp "DRIVER CRASHED"

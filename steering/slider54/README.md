@@ -119,3 +119,46 @@ the LoRA output) or source-conditioned. Not specified before Stage C reports.
 ## Budget
 **≤ 3.5 GPU-h** in this round's ledger (stage caps: A 0.3, B 1.0, C 1.2, D 0.5, E 0.5). Queue time is excluded.
 Incomplete configurations are recorded.
+
+## Amendment 1 (Nov 30, after Stage A and a failed first smoke; before any slider was trained)
+**What happened.** Stage A ran: render 60/63 kept (3 unmeasurable), CamEdit cut to 60 for equal size. The first smoke
+stopped at import: the pod's diffusers 0.30.3 moved `randn_tensor`. No training step ran. A mentor review then asked
+for stronger checks before full training. Changes:
+
+- **Environment substitutions, recorded exactly in `train.json`:**
+  - the `randn_tensor` import path (same function);
+  - a `wandb` stub (logging off);
+  - xformers memory-efficient attention replaced by PyTorch's default kernel if xformers is absent. This can change
+    numerics and memory; it is reported, not assumed harmless;
+  - the diffusers and torch versions against the pinned 0.20.2 and 2.0.1.
+
+  Adapter attachment is checked against the pinned recipe's expectation: 64 LoRA modules, all on `attn1`
+  q/k/v/out, 399,360 parameters at rank 4.
+- **Smoke (`smoke54.py`):** the recipe's own loop, in-process, 20 iterations. All of these must pass:
+  - every backbone tensor is bit-identical before and after training, and the optimizer holds only LoRA parameters;
+  - LoRA gradients are finite every step and nonzero, and parameter updates are finite and nonzero;
+  - after training, strength 1 changes the denoiser output;
+  - zeroing the LoRA restores the strength-0 output, and reloading the saved file restores the strength-1 output
+    exactly;
+  - the +1 sign maps to the `blur` folder (from the code);
+  - in our sampler, s = 0 reproduces the reference exactly and s = 1 changes it.
+- **Empirical sign, after full training** (reported): each slider at s = ±2 on train scenes t01a/t02a/t03a, with
+  added blur measured.
+- **Pairs after the exact training transform (`check54.py`):** both images of a pair go through the same
+  `.resize((256, 256))` call. Measured at 256 px:
+  - added background blur (render via stored masks; CamEdit via round 48's disparity rule);
+  - subject retention: render interior |Δ|, CamEdit near-region sharpness ratio (round 48's threshold 0.75).
+
+  This is reported, not a gate. The nominal 3 px → 1.5 px is checked, not assumed.
+- **Wording:**
+  - CamEdit pairs are "pairs derived from real photographs"; the edited targets are not real lens captures;
+  - a difference between the two sliders compares **these two training datasets** (domain, blur strength and
+    rendering source all differ), not "synthetic vs real";
+  - a monotone strength-to-radius relation is an outcome to test; the recipe trains a sharp/blur contrast.
+- **Stage C reading adds "no stable mapping":** if the selected schedule fails the monotonicity criterion, or median
+  r does not increase across the grid, no calibration curve is fitted and Stage E is not run for that slider. The
+  selection rule for strength and window stays as frozen above. Stage E's 0.5 GPU-h stays reserved: Stage C cannot
+  draw on it.
+- **G2b note (round 51):** p = 0.34 for anchoring vs no anchoring does not establish equivalence; the numeric and
+  visual findings stay separate.
+

@@ -43,7 +43,21 @@ def prepare():
         assert s.count("unet.enable_xformers_memory_efficient_attention()") == 1
         p.write_text(s.replace("unet.enable_xformers_memory_efficient_attention()",
                                "pass  # study 4 deviation: xformers not installed"))
-        dev.append("xformers call removed (not installed)")
+        dev.append("xformers call removed (not installed): attention runs through PyTorch's default kernel instead of "
+                   "xformers memory-efficient attention; numerics and memory may differ")
+    try:
+        from diffusers.utils import randn_tensor  # noqa: F401
+    except ImportError:
+        p = RUN / "train_util.py"
+        s = p.read_text()
+        assert s.count("from diffusers.utils import randn_tensor") == 1
+        p.write_text(s.replace("from diffusers.utils import randn_tensor",
+                               "from diffusers.utils.torch_utils import randn_tensor  # study 4 deviation"))
+        dev.append("diffusers >= 0.21 moved randn_tensor to diffusers.utils.torch_utils; import path changed (same "
+                   "function)")
+    import diffusers
+    import torch as _t
+    dev.append(f"versions: diffusers {diffusers.__version__}, torch {_t.__version__} (pinned: 0.20.2, 2.0.1)")
     return dev
 
 
@@ -73,6 +87,32 @@ def train(name, cond, iters):
     return out[-1], time.time() - t0
 
 
+def sign_check():
+    """Empirical sign (reported, not a gate): train scenes t01a, t02a, t03a (never evaluated), each trained slider at
+    s = +2 and s = -2 over all steps; added background blur vs the stored reference."""
+    import gc
+    import torch
+    gc.collect()
+    torch.cuda.empty_cache()
+    rn = N.RN.Ctx()
+    sd = rn.sd
+    man = json.loads((E.D / "manifest.json").read_text())["scenes"]
+    out = {}
+    for cond in ("render", "camedit"):
+        net = K.load_slider(sd, json.loads((K.OUT / "train.json").read_text())[cond]["weights"])
+        for cid in ("t01a", "t02a", "t03a"):
+            R = K.Mx.load_regions(E.D / "scenes" / cid / "regions.npz")
+            y = np.asarray(Image.open(E.D / "scenes" / cid / "final.png").convert("RGB")).astype(np.float64)
+            st_ = K.Mx.blur40.TileStack(y, R["tiles"]) if len(R["tiles"]) >= 2 else None
+            for s in (2.0, -2.0):
+                x = K.sample(sd, net, man[cid]["prompt"], man[cid]["seed"], s).astype(np.float64)
+                out[f"{cond}/{cid}/{s:+g}"] = float(st_.measure(x)["r"]) if st_ is not None else float("nan")
+        del net
+        rn = N.RN.Ctx()                             # fresh UNet without this slider attached
+        sd = rn.sd
+    return out
+
+
 def main():
     L = N.Ledger()
     L.stage = "B"
@@ -81,23 +121,18 @@ def main():
     rec = json.loads(st.read_text()) if st.exists() else {}
     rec["deviations"] = prepare()
     if "smoke" not in rec:
-        w, sec = train("smoke54", "render", 20)
-        L.tick()
-        rn = N.RN.Ctx()
-        sd = rn.sd
-        net = K.load_slider(sd, w)
-        m = json.loads((E.D / "manifest.json").read_text())["scenes"]["t01a"]
-        y = np.asarray(Image.open(E.D / "scenes" / "t01a" / "final.png").convert("RGB")).astype(float)
+        import smoke54 as S
         t0 = time.time()
-        a0 = K.sample(sd, net, m["prompt"], m["seed"], 0.0).astype(float)
-        t1 = time.time()
-        a1 = K.sample(sd, net, m["prompt"], m["seed"], 1.0).astype(float)
-        rec["smoke"] = dict(train_s=sec, s0_mean=float(np.abs(a0 - y).mean()), s0_max=float(np.abs(a0 - y).max()),
-                            s1_mean=float(np.abs(a1 - y).mean()), infer_s=t1 - t0)
+        res, w = S.run(RUN, config(20, "smoke54"), MODELS)
+        res["train_s"] = time.time() - t0
+        L.tick()
+        res.update(S.ours(w))
+        res["passed"] = bool(S.passed(res))
+        rec["smoke"] = res
         st.write_text(json.dumps(rec, indent=1, default=float))
         L.tick()
-        K.log("train54", f"smoke {json.dumps(rec['smoke'], default=float)}")
-        if rec["smoke"]["s0_max"] != 0 or rec["smoke"]["s1_mean"] == 0:
+        K.log("train54", f"smoke {json.dumps(res, default=float)}")
+        if not res["passed"]:
             raise SystemExit("smoke failed")
     for cond in ("render", "camedit"):
         if cond in rec:
@@ -110,6 +145,10 @@ def main():
         st.write_text(json.dumps(rec, indent=1, default=float))
         L.tick()
         K.log("train54", f"trained {cond} ({sec:.0f} s; B {L.d['stage_h'].get('B', 0):.2f} GPU-h)")
+    if "render" in rec and "camedit" in rec and "sign" not in rec:
+        rec["sign"] = sign_check()
+        st.write_text(json.dumps(rec, indent=1, default=float))
+        K.log("train54", f"sign {json.dumps(rec['sign'], default=float)}")
     L.tick()
     K.log("train54", "done")
 
