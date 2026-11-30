@@ -1162,5 +1162,52 @@ truth for the other.
 ### Consequences
 - The repaired criterion is used for G2 onward (thresholds frozen above).
 - F3's primary claim stands under its pre-registered criterion. Under the repaired criterion the guided success rate is
-  15/32 (31–64%): feasibility still holds on the lower bound's 0.30 threshold only marginally, and subject texture
-  change is the main failure mode, which is what G2 (source anchoring) targets.
+  15/32 (31–64%): feasibility still holds on the lower bound's 0.30 threshold only marginally. Subject-texture change
+  (interior high-frequency gain) is the leading *measured* failure; it is not yet an established explanation for every
+  unsuccessful image, and higher fine-detail energy alone does not prove harmful texture resynthesis. G2 tests whether
+  anchoring the subject addresses it.
+
+## G2. Source anchoring vs output restoration (plan frozen Nov 29, 2026, before any output of `anchor52.py`)
+Question (narrow): **does preserving the subject during sampling work better than restoring it afterward?**
+
+- **Data (development, reused):** the 21 eligible select + test scenes (s01–s10, x01–x05, x07–x12), already used in
+  F2. They are development data, not confirmation. F3's 32 scenes are not used. One configuration is frozen from G2
+  before any fresh-scene confirmation.
+- **Reference and masks:** the stored unsteered final image y and stored regions; al = feathered subject (σ 3), the
+  target's own mask. Target = target_of(y, al) (3 px background blur), as in F2/F3.
+- **Guidance (all guided arms):** the F3 configuration unchanged (TFG update, g3, window 34–44, 5 iterations).
+- **Arms**
+  | arm | definition |
+  |---|---|
+  | A0 none | guided sample, no anchoring; must reproduce F2's stored g3 output (mean \|Δ\| ≤ 0.5 per scene, else stop) |
+  | A1 latent anchoring | after the DDIM update at every step k = 34–49: z ← λm·z_ref + (1 − λm)·z, λ = 1; z_ref = the unsteered trajectory's latent at the same timestep; m = al mean-pooled 8×8 to 64×64 (no dilation). Steps < 34 are unguided, so anchoring there is a no-op and is not applied |
+  | A2 output restoration | paired with A0: round(al·y + (1 − al)·A0) on A0's exact image, same mask; blur re-measured |
+  | A3 post-processing | the target itself |
+  | C VAE control | VAE round trip of A3, scored with every metric (the floor a generated image passes through); not an arm |
+- **Checks before scoring (smoke, train scene t01a only):** the recording run reproduces the stored reference;
+  λ = 1 with no guidance reproduces the unsteered image (anchoring to itself is a no-op); λ = 0 with g3 equals
+  target51's sampler bitwise. In the main run every scene's A0 is compared with F2's stored output.
+- **Scoring:** G1's repaired criterion with its frozen thresholds; subject interior, boundary band and background
+  reported separately for every arm and the VAE control. Interior metrics will pass for A2 and A3 by construction
+  (interior copied from y) and very likely for A1 (interior latents anchored to the end); the comparison between A1
+  and A2 is therefore decided by blur attainment, the band and the background.
+- **Primary:** per arm, "3 px reached (|r − 3| ≤ 1.33) **and** subject preserved **and** background preserved" over all
+  21 scenes (unmeasurable = failure), Wilson 95% CI. Paired McNemar (exact) for A1–A0, A1–A2, A1–A3, A2–A3;
+  "better" requires p < 0.05, otherwise "no demonstrated difference" (n = 21; not an equivalence claim).
+- **Boundary flag:** band MAE above the same scene's VAE control.
+- **Secondary, matched delivered blur:** a scene counts as matched for a pair of arms when both r are measurable and
+  differ by ≤ 0.5 px; paired median differences of every region metric on matched scenes (scene bootstrap CI);
+  unmatched scenes listed with both r, never dropped silently.
+- **Visual review (blinded, fixed resolution):** one sheet per scene — the reference and the four arms in a seeded
+  random order (letters A–D, key stored separately), full images at 512 px and the subject crop at 1:1. Labels V0 none,
+  V1 subject change, V2 background/scene change, V3 artifact (including seams), recorded before any metric or the key
+  is read. The reviewer is the assistant; the sheets are kept for a human review. The metric is not the sole judge.
+- **Decision rule** (each row evaluated; not exclusive):
+  | result | operational test | interpretation |
+  |---|---|---|
+  | R1 | A1 better than A0 (McNemar p < 0.05) and A1 on-target ≥ A0 on-target − 1 | useful internal preservation mechanism |
+  | R2 | A1 not better than A2 | no demonstrated benefit from anchoring during sampling |
+  | R3 | A1 and A2 subject OK ≥ 90%, but background OK < 90% or boundary flag ≥ 25% in either | preservation remains unresolved |
+  | R4 | A3 success ≥ every guided arm's | no practical advantage established for guidance on this task |
+- **Not done:** attention injection (PnP), anchoring-strength or guidance-strength tuning.
+- **Budget:** ≤ 0.5 GPU-h (ledger stage G2). Code: `anchor52.py` (GPU), `g2_report.py` (CPU, frozen with this plan).
