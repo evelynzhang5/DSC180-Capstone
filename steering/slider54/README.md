@@ -188,3 +188,23 @@ for stronger checks before full training. Changes:
   behaviour; the recipe itself is unchanged. The earlier "self-attention only" description was wrong. The smoke is
   rerun with the corrected expectation.
 
+## Stage B result and amendment 2 (Nov 30; before any Stage C output)
+- **Training:** both sliders trained, 1000 iterations each (render 497 s, camedit 474 s; stage B 0.29 GPU-h).
+  Instrumented smoke passed every check (amendment 1c).
+- **Post-training sign check (all steps, s = ±2, train scenes t01a/t02a/t03a): unmeasurable in all 12 cases.**
+  - The diagnostic (`diag54.py`, render slider, t01a) found no non-finite values at any step, and computing the
+    LoRA branch in fp32 gives the same results, so this is not a numerical failure.
+  - All-step application redraws the scene: mean |Δ| to the reference is 14 at s = 0.5 (r = 1.17 px), 36 at 1, 39 at
+    2 and 46 at −2. At s ≥ 1 the fox moves or disappears, so background tiles no longer correspond and the disk fit
+    is undefined.
+  - The ±2 all-step check was too strong to be informative about the sign. The sign is checked in Stage C, where
+    r rises with s.
+- **Loader fix:** our inference loader now applies the recipe's c3lier target extension explicitly (150 modules,
+  asserted). The smoke had passed only because the training module was loaded in the same process.
+- **Stage C implementation details fixed now (`eval54.py`, `report54.py`, committed before any output):**
+  - Coverage rule for the calibration curve: the median r at a strength is taken over measurable outputs, and a
+    strength with fewer than 11/21 measurable ends the curve ("no curve" if that happens at the first strength).
+  - Ties in schedule selection go to the shorter schedule (last16 < last25 < all).
+  - Outputs saved as JPEG q90 (home storage).
+  - Everything else is as frozen in Stage C.
+
