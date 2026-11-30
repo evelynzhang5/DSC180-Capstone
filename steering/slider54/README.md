@@ -1,0 +1,121 @@
+# Study 4: a learned blur slider on SD 1.5 (plan frozen Nov 30, 2026, before any output of this round)
+
+Branch `q2-slider54` (off `q2-steer50`, because it reuses round 51's measurement and preservation code).
+
+**Question.** *Can a small learned intervention control background blur during generation, without a supplied
+target image, while preserving the generated scene?* Target images are used **for training only**. At evaluation the
+generator receives a prompt, initial noise and a control strength.
+
+**Why this is a different mechanism.** NA-RFM learned a direction that separates examples; TFG learned a score that
+optimisation exploited (rounds 48–51). A visual Concept Slider trains the generator's own denoising behaviour on
+before/after pairs, with the backbone frozen. That does not guarantee preservation. It tests a mechanism we have not
+tried.
+
+**Comparisons.** Explicit-target guidance (F3/G2) is a *diagnostic* comparison with more information. Post-processing
+is the *practical* comparison. Neither decides whether the slider shows controllability.
+
+**Rules.**
+- **Development data:** round 51's 21 reused select/test scenes. The F3 prompts are used. Confirmation uses a new
+  prompt set, checked for overlap by `prompts51.overlap_check`.
+- **Frozen before running:** configuration is committed before each GPU stage, and stage plans are frozen before
+  their outputs exist.
+- **Statistics and denominators:** exact tests and Wilson intervals; every eligible scene stays in the denominator
+  (unmeasurable or redrawn = failure).
+- **Not in this round:** further NA-RFM strength sweeps, another static blur predictor, unchanged latent anchoring,
+  refocusing. Refocusing (the negative slider direction, then a separate paired reconstruction test) comes later.
+
+## Method: Concept Sliders, image-pair slider, published recipe
+- Code: `rohitgandikota/sliders` at `710c995c` (MIT), `trainscripts/imagesliders/train_lora-scale.py`, unchanged
+  except configuration. Backbone `stable-diffusion-v1-5/stable-diffusion-v1-5`, frozen.
+- Recipe defaults kept:
+  - LoRA rank 4, alpha 1, `noxattn` (self-attention projections; cross-attention and time embedding untouched);
+  - AdamW, lr 2e-4 constant, 1000 iterations, batch 1, bf16, DDIM;
+  - training timesteps drawn from 1–48 of 50;
+  - empty prompts;
+  - images resized to 256 × 256 by the script;
+  - folders `blur, sharp` with scales `1, -1` (slider +1 = blurred background).
+- Known recipe issues, avoided rather than patched: `--stylecheck` and `verbose` crash, so neither is used. Python's
+  `random` is unseeded, so training is not bit-reproducible; this is recorded.
+- Environment: the pod's existing environment, which differs from the repo's pinned diffusers 0.20.2 / torch 2.0.1
+  because home storage cannot hold a second torch install. Any code change this forces is a recorded deviation,
+  decided before training output exists.
+- **Inference:** our own sampler (DDIM 50, CFG 7.5, 512 px, fp16; the round-51 reference arithmetic). The LoRA
+  wrapper's `multiplier` is set per step: s inside the schedule, 0 outside. Strength 0 must reproduce the stored
+  reference bit for bit.
+
+## Stage A. Training pairs (scene-disjoint from every evaluation scene; ≤ 0.3 GPU-h): `pairs54.py`
+Two data conditions, equal size (63 pairs each):
+1. **render:**
+   - Source: round 51's 63 eligible *train-split* SD 1.5 scenes (t01a–t36b; prompts disjoint from select/test/F3 by
+     construction).
+   - Pair: sharp = the stored unsteered image; blurred = `target_of(y, al)`, the 3 px disk on the background composited
+     with the feathered subject mask.
+   - Known radius by construction.
+2. **camedit:**
+   - Source: 63 of round 48's 221 eligible CamEdit *train* pairs (`camedit/pairs/<id>_s.png`, `_b.png`), the first 63
+     by id with measured background radius r ∈ [2, 6] px.
+   - Preparation: centre-cropped to square and resized to 512 (the recipe would otherwise squash the aspect ratio).
+   - The focal-plane parameter is **not** a pixel-radius label. The measured r is kept as a description, not used for
+     supervision.
+- **Audit**, reported before training:
+  - per pair, the measured added background blur (round 40 disk fit) and the share of pairs measurable;
+  - the near-region blur ratio (CamEdit, from round 48);
+  - for render, subject interior identical by construction.
+- **Pair exclusions:** a pair is excluded only if unmeasurable or if r falls outside [1, 6]. Counts are reported.
+- If fewer than 50 pairs survive in either condition, both conditions are cut to the smaller count.
+
+## Stage B. Training (≤ 1.0 GPU-h in total; two sliders, equal budgets): `train54.sh`
+- One slider per data condition: identical recipe, 1000 iterations each.
+- **Smoke first** (same pod), all must pass before any scored generation:
+  1. a 20-iteration training run completes;
+  2. loading the LoRA into our sampler at s = 0 reproduces the stored reference exactly (mean and max |Δ| = 0) on
+     train scene t01a;
+  3. s = 1 changes the image;
+  4. timing.
+- Training cost (GPU time) and inference cost (s / image) are logged separately.
+
+## Stage C. Development control test (21 reused dev scenes; ≤ 1.2 GPU-h): `eval54.py`
+- **Grid**, per slider:
+  - strengths s ∈ {0.5, 1, 2, 4};
+  - schedules: all 50 steps, last 25 (steps 25–49), last 16 (steps 34–49);
+  - 12 configurations × 21 scenes, plus the s = 0 reference (the stored image).
+- **Measured on every output** against its own s = 0 reference (same prompt and seed):
+  - added background blur r (independent disk fit) and on target (|r − 3| ≤ 1.33);
+  - subject: G1 criterion (interior DINO, HF both sides, SSIM), plus interior and band |Δ|;
+  - background layout: G1's blur-matched background structure;
+  - coverage: unmeasurable outputs and background-structure failures (redraws) are counted, never dropped.
+- **Monotonicity:** per scene and schedule, Spearman ρ of r against s over {0, 0.5, 1, 2, 4}. Unmeasurable outputs
+  rank as missing; a scene with fewer than 3 measurable strengths counts as non-monotone.
+- **Curves:** preservation (subject OK, background OK) against |r − 3| for each schedule.
+- **Calibration and selection (development only), frozen before Stage E:**
+  - for each slider and schedule, a strength-to-blur map from linear interpolation of the median r over the grid
+    (made monotone by a running maximum);
+  - s* = the interpolated strength for median r = 3; if never reached, s* = 4 and the slider is marked "does not reach
+    3 px";
+  - 21 scenes are generated at each (slider, schedule, s*), 126 more outputs;
+  - selection per slider: the schedule with the most successes at s*. Ties go to the smaller |median r − 3|, then to
+    the shorter schedule.
+  - **Not allowed:** choosing a strength per test image from its own measured result. That would be
+    reference-assisted, and is reported only as a labelled diagnostic.
+- **Pre-stated reading** (per slider):
+  - **controllable:** for the selected schedule, ρ ≥ 0.8 in ≥ 70% of scenes, and the median r at s* is within 1.33 px
+    of 3;
+  - **preserving:** success (on target and subject OK and background OK) ≥ 50% of the 21 at s*;
+  - **does not respond:** median r < 1 px at s = 4 on every schedule.
+- **Development comparisons** on the same scenes (already computed): explicit guidance g3 (A0), guidance + restoration
+  (A2), post-processing (A3).
+
+## Stage D. Preservation variant (only if a slider is controllable but not preserving; plan frozen separately)
+One variant only, chosen from the Stage C failure: either spatially restricted (background-masked application of
+the LoRA output) or source-conditioned. Not specified before Stage C reports.
+
+## Stage E. Confirmation (once; frozen after Stage C or D): fresh prompts and seeds
+- The selected slider, schedule and s* stay frozen.
+- Data: about 36 new prompts with new seeds, overlap-checked against every earlier set.
+- Primary: success rate with a Wilson interval, against post-processing on the same scenes, each method compared with
+  its own unmodified reference.
+- Every outcome category and the strength-to-blur calibration error are reported.
+
+## Budget
+**≤ 3.5 GPU-h** in this round's ledger (stage caps: A 0.3, B 1.0, C 1.2, D 0.5, E 0.5). Queue time is excluded.
+Incomplete configurations are recorded.
