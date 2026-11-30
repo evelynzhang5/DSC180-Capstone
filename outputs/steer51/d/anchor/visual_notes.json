@@ -1,0 +1,26 @@
+{
+ "reviewer": "assistant (Claude), blinded to arm and metrics, Nov 29 2026; 512 px full images + 1:1 subject crops; 'borderline' notes in text",
+ "notes": {
+  "s01": "A:V0 B:V1(face/eyes and pose redrawn) C:V0 D:V0",
+  "s02": "A:V0 B:V1(crab texture/legs altered, dark rim) C:V0 D:V0",
+  "s03": "A:V0 B:V1(wing pattern altered) C:V0 D:V0",
+  "s04": "A:V0 B:V0 C:V0 D:V0",
+  "s05": "A:V0 B:V0(borderline: eyes/arms slightly differ) C:V0 D:V0",
+  "s06": "A:V0(front pumpkin blurred: outside mask) B:V1+V2(pumpkin texture redrawn; hay redrawn) C:V2(hay strands redrawn not blurred) D:V2(same)",
+  "s07": "A:V1(ball surface patchy texture) B:V0 C:V0 D:V0",
+  "s08": "A:V0(borderline: eyepiece softer) B:V1(eyepiece and tripod redrawn) C:V0(eyepiece blurred: outside mask) D:V0",
+  "s09": "A:V1+V3(face shading altered, visible patch around mouth) B:V0 C:V0 D:V0",
+  "s10": "A:V1(face expression altered) B:V0 C:V0 D:V0(borderline: face slightly different)",
+  "x01": "A:V0 B:V0(trunk + koala hand on trunk blurred: outside mask) C:V0 D:V1(fur texture speckled, eye altered)",
+  "x02": "A:V0 B:V0 C:V0(borderline: feather texture) D:V0",
+  "x03": "A:V0 B:V0 C:V0 D:V0",
+  "x04": "A:V0 B:V0 C:V0 D:V1(chest fur patchy/redrawn)",
+  "x05": "A:V0 B:V0 C:V0 D:V1+V2(candy beside the cupcake redrawn)",
+  "x07": "A:V0 B:V1(borderline: scarf and body edge redrawn) C:V0 D:V0",
+  "x08": "A:V0 B:V0 C:V0 D:V0 (subject region unclear in this scene; centre-rack bottles look redrawn in A, B, D vs ref, low confidence)",
+  "x09": "A:V0 B:V0 C:V0 D:V0",
+  "x10": "A:V0(borderline: feet softened) B:V0 C:V0 D:V0",
+  "x11": "A:V0 B:V0 C:V0 D:V0 (mirror figures on the right look different in A, B, D; may be blur, low confidence)",
+  "x12": "A:V1(fisherman figure altered) B:V0 C:V0 D:V0(borderline: fisherman hands softer)"
+ }
+}
