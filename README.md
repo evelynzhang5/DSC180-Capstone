@@ -23,6 +23,7 @@ pitfalls we hit, and says what to do next.
 | **TFG with a learned blur predictor** | Fails: predictors that read blur accurately on images are satisfied by texture changes when used as a gradient (ascent success 7% vs 62% for the explicit target) | rounds 48, 50, 51 (A, C, D/E) |
 | **Explicit-target guidance** (guide toward the post-processed image during sampling) | **Feasible**: 20/32 fresh scenes reach 3 px and pass the old preservation criterion; 15/32 under the repaired criterion. Post-processing itself passes 32/32 | round 51 (F–G1) |
 | **Source anchoring vs restoring the subject afterwards** | Restoring the finished image's subject wins (15/21 vs 3/21 for latent anchoring, which softens the subject edge zone); post-processing still best (21/21) | round 51 (G2) |
+| **Learned blur slider** (Concept Sliders image-pair LoRA on SD 1.5; no target image at inference) | Fails: 0/21 development scenes reach 3 px with the scene preserved in 22/24 configurations (two training sets: SD renders, CamEdit-derived pairs); stronger sliders change the whole image and break measurement before blur reaches 1 px | `q2-slider54`, `steering/slider54/` |
 
 In one sentence: generation-time control of this edit is *feasible* when the objective spells out the target image,
 but nothing so far beats post-processing, and learned blur scores have not provided usable guidance.
@@ -100,6 +101,7 @@ but nothing so far beats post-processing, and learned blur scores have not provi
 3. **One small spatial blur adapter** (LoRA / ControlNet-like, conditioned on a blur or depth map), compared with
    explicit guidance and post-processing.
 4. Confirm any chosen configuration on **fresh** scenes.
+- **Study 4 (Nov 30):** the published image-pair slider learned a whole-image change, not background defocus. A new, separately frozen experiment comparing an unconditioned with a mask-conditioned adapter (pairs, resolution, budget and evaluation fixed) would test whether spatial information helps. For any continuation rule, judge controllability over all eligible scenes with frozen coverage and joint-success requirements.
 - **Not recommended:** another generic blur-predictor CNN for TFG, or a broad NA-RFM sweep. Refocusing is a separate
   task.
 - **Data still untouched (keep it that way until a confirmation is frozen):** the 12 held-out prompts
@@ -169,3 +171,4 @@ confirmation · `pres52.py` repaired preservation evaluation · `anchor52.py` + 
 | `q2-night49` | Learned-direction ablation, layer sweep, TFG target diagnosis | Done Nov 28: no credible learned blur response |
 | `q2-glass49` | Real-glass inventory in RealBokeh | Paused (in progress) |
 | `q2-steer50` | Night 50 (`steering/steer50/`) and study 3 (`steering/steer51/`) | Done through G2 (Nov 29) |
+| `q2-slider54` | Study 4: learned blur slider (Concept Sliders), two training datasets, development control test | Done Nov 30: no reliable blur control; next is a new controlled unconditioned vs mask-conditioned adapter comparison |
