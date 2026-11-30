@@ -161,4 +161,13 @@ for stronger checks before full training. Changes:
   draw on it.
 - **G2b note (round 51):** p = 0.34 for anchoring vs no anchoring does not establish equivalence; the numeric and
   visual findings stay separate.
+- **Amendment 1b (same day, before any training step):** two more setup failures.
+  - `pydantic` was missing; the recipe's pinned 2.6.3 is now installed (not a deviation).
+  - The recipe hard-codes the SD 1.4 tokenizer, which is not in the offline cache. It is replaced by SD 1.5's
+    tokenizer (the same CLIP ViT-L/14 tokenizer; prompts are empty) and recorded in `train.json`.
+- **Pair audit at the training resolution (`audit256.json`, before any training):**
+  - render: added blur 1.40 px (p10–p90 1.35–1.44) at 256, not the nominal 1.5; the resize softens both images.
+    Measurable 53/60 (fewer texture tiles at 256). Subject interior |Δ| 0.
+  - CamEdit: 2.30 px (1.44–2.84); measurable 37/60; near-region sharpness ratio median 0.99, 0/60 below round 48's
+    0.75. The pairs add background blur while keeping the near region.
 

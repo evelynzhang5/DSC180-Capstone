@@ -55,6 +55,13 @@ def prepare():
                                "from diffusers.utils.torch_utils import randn_tensor  # study 4 deviation"))
         dev.append("diffusers >= 0.21 moved randn_tensor to diffusers.utils.torch_utils; import path changed (same "
                    "function)")
+    p = RUN / "model_util.py"
+    s = p.read_text()
+    old = 'TOKENIZER_V1_MODEL_NAME = "CompVis/stable-diffusion-v1-4"'
+    assert s.count(old) == 1
+    p.write_text(s.replace(old, 'TOKENIZER_V1_MODEL_NAME = "stable-diffusion-v1-5/stable-diffusion-v1-5"  # study 4'))
+    dev.append("tokenizer source: SD 1.5's tokenizer instead of the hard-coded SD 1.4 one (same CLIP ViT-L/14 "
+               "tokenizer; SD 1.4 is not in the offline cache; prompts are empty)")
     import diffusers
     import torch as _t
     dev.append(f"versions: diffusers {diffusers.__version__}, torch {_t.__version__} (pinned: 0.20.2, 2.0.1)")
