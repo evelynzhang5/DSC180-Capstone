@@ -49,6 +49,38 @@ noted where it exists.
   independent reference.
 - **Next:** close this pilot; return to BokehDiff and transparent-object editing.
 
+## Night 49 (branch `q2-night49`, Nov 27–28, 2026)
+
+- **Does the learned NA-RFM direction cause blur?** No credible learned response: at the mid layer the activation
+  edit adds 0.06–0.13 px (measurement floor) and does no better than a random direction (≤ 5/12 wins).
+- **Noise alignment accounts for nearly all the measured effect**, and a random activation with the same noise
+  alignment does as well.
+- Attention layer, late and middle steps: on target and preserved 0/10 in every configuration; the learned direction
+  changes the scene more than random.
+
+## Night 50 (branch `q2-steer50`, `steering/steer50/`, Nov 28, 2026)
+
+- No method or component (noise alignment, encoder activation edit, both, TFG μ route) gave controlled 3 px blur with
+  the scene preserved; best 1/10, also reached by random controls.
+- The learned encoder direction beats random on CamEdit blur, but at equal feature norm it moves x̂0 3–4× more, so
+  the comparison is confounded by edit size. Noise alignment is not class-specific.
+
+## Study 3 (branch `q2-steer50`, `steering/steer51/`, Nov 28–29, 2026)
+
+- **Encoder direction at matched output change:** no advantage over random; 0/27 useful edits. Search stopped.
+- **TFG predictors:** the round-48 predictor sits in a flat softplus region on sharp estimates (gradient ≈ 0);
+  alternative scores are satisfied by texture removal (~1 px delivered); a retrained reference-conditioned predictor
+  reads blur well on images but follows gradients in only 7% of ascents (explicit target: 62%). Closed as a bounded
+  negative.
+- **Explicit-target guidance** (loss = distance to the post-processed image, x̂0 guidance in steps 34–44):
+  - with the recompute DDIM update it fails (0/11): only 5–13% of an x̂0 edit propagates per late step;
+  - with TFG's update form, 6/11 on development scenes and **20/32 on fresh scenes** (Wilson 45–77%), median 2.15 px.
+- **Repaired preservation evaluation** (subject interior, boundary band, blur-matched background; validated on known
+  edits): post-processing 32/32, guided 15/32. Guidance mainly adds fine detail to the subject interior.
+- **Guided sampling is not bitwise reproducible** (VAE attention backward): mean 0.19, max ~49 grey levels between
+  runs.
+- **Running:** source anchoring (latent) vs restoring the subject afterwards vs post-processing.
+
 ## BokehDiff (one-step diffusion bokeh editor)
 
 **Inputs and controls.**
@@ -119,3 +151,4 @@ helped; internal interventions we tested did not beat them.
 | Depth-aware control, precision check, fresh-scene confirmation | `q2-control42`, `q2-precision44`, `q2-confirm45` |
 | Transparent objects | `q2-transparent43`, `q2-feature46`, `q2-separate47` |
 | Steering trade-off pilot (this repository) | `q2-pareto48` |
+| Night 49, night 50, study 3 (this repository) | `q2-night49`, `q2-steer50` |
