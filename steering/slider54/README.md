@@ -208,3 +208,50 @@ for stronger checks before full training. Changes:
   - Outputs saved as JPEG q90 (home storage).
   - Everything else is as frozen in Stage C.
 
+## Stage C. Results (A30, Nov 30, 10:27–11:03; 0.62 GPU-h; written after the run): `outputs/slider54/eval/`
+
+**Primary: no configuration of either slider gives controlled 3 px background blur with the scene preserved.**
+Success (on target, subject OK, background OK; 21 development scenes) is 0/21 in 22 of 24 grid configurations and
+1/21 in the other two. Round 51 on the same scenes: explicit guidance 10/21, guidance + restoration 15/21,
+post-processing 21/21.
+
+| slider / schedule | s = 0.5 | 1 | 2 | 4 |
+|---|---|---|---|---|
+| render, last 16: median r (measurable / 21); interior \|Δ\| | 0.13 (21); 2.3 | 0.25 (18); 6.0 | 0.53 (7); 13.4 | 0.89 (2); 23.0 |
+| render, last 25 | 0.25 (20); 5.2 | 0.90 (9); 10.0 | 0.67 (4); 22.5 | — (0); 36.1 |
+| render, all steps | 0.88 (7); 27.0 | 1.96 (2); 51.9 | — (0); 69.3 | — (0); 77.5 |
+| camedit, last 16 | 0.13 (21); 2.6 | 0.25 (19); 5.8 | 1.04 (7); 13.6 | 2.37 (1); 27.0 |
+| camedit, last 25 | 0.13 (20); 4.5 | 0.48 (12); 9.0 | 1.22 (5); 20.3 | — (0); 38.9 |
+| camedit, all steps | 0.96 (9); 19.0 | 1.98 (2); 39.4 | — (0); 64.4 | — (0); 67.6 |
+
+- **Pattern:** as strength rises, the change to the subject interior grows much faster than the measured background
+  blur. Measurability collapses (the disk fit fails when the background no longer corresponds) before median r
+  reaches 1 px on the late schedules.
+  - All-step application redraws the scene at s ≥ 1 (interior |Δ| 39–78).
+  - Visually (`camedit/last16`, s01 and x09): s ≤ 2 changes almost nothing; s = 4 turns the whole frame, subject
+    included, into a broken, painterly texture. No defocus is visible.
+- **Calibration:** on every schedule the curve ends at s ≤ 1 because of the coverage rule, at 0.25–0.48 px. Status
+  "does not reach 3 px" (last16, last25) or "no curve" (all steps). s* = 4 for the selected schedule, last16, for
+  both sliders. There were no extra s* runs (s* is a grid strength).
+- **Frozen readings:**
+  - render: not controllable, **no stable mapping**.
+  - camedit: the rule returns "controllable", **but only degenerately**. Its |median r at s* − 3| ≤ 1.33 is a median
+    over **1 of 21** measurable outputs (2.37 px), and its monotonicity share (81% of scenes with ρ ≥ 0.8) drops
+    unmeasurable strengths, so it mostly reflects r rising from 0.13 to 0.25 px at s ≤ 1. It is not preserving
+    (0/21).
+  - Neither slider meets "does not respond". Reference-assisted (per-scene best grid strength): 0/21 for both.
+- **What this shows (scoped: published image-slider recipe, SD 1.5, rank 4, 1000 iterations, 256 px training, 60
+  pairs, empty prompts):**
+  - Direct paired denoising training learned a global appearance change, not a spatially selective defocus.
+  - The adapter receives no information about where the subject or background is, and the training pairs differ
+    only in the background, so a background-only edit has to be inferred from content. At these settings it is not.
+  - The two data conditions behave alike; this compares these two datasets only, not synthetic vs real.
+  - This does not rule out a slider with spatial conditioning, more pairs, training at 512, or a text-anchored
+    (prompted) slider.
+- **Cost:** training 0.29 GPU-h (about 8 min per slider); evaluation about 3.3 s per image, the same as the unsteered
+  sampler. Ledger: A 0.14, B 0.30, C 0.62 GPU-h.
+
+**Open decision (not taken by the frozen rule).** The degenerate "controllable" reading for camedit technically allows
+Stage D (spatially restricted variant) and Stage E (confirmation at s* = 4, last16). Stage E at a configuration
+that scored 0/21 on development data would test nothing new, so it is not run without a decision.
+

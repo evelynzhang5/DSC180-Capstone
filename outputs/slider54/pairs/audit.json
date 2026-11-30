@@ -1,0 +1,718 @@
+{
+ "render": {
+  "t01a": {
+   "r": 3.0487569976543387,
+   "keep": true,
+   "prompt": "a red fox sitting on a rock, a canyon with layered red cliffs behind it, highly detailed background"
+  },
+  "t01b": {
+   "r": 3.045598781485138,
+   "keep": true,
+   "prompt": "a red fox sitting on a rock, a canyon with layered red cliffs behind it, highly detailed background"
+  },
+  "t02a": {
+   "r": 3.044028495437694,
+   "keep": true,
+   "prompt": "a white rabbit on a stone step, a temple courtyard with lanterns behind it, highly detailed background"
+  },
+  "t02b": {
+   "r": 3.045213879888979,
+   "keep": true,
+   "prompt": "a white rabbit on a stone step, a temple courtyard with lanterns behind it, highly detailed background"
+  },
+  "t03a": {
+   "r": 3.0457082781967784,
+   "keep": true,
+   "prompt": "a green parrot on a perch, a tropical aquarium with fish tanks behind it, highly detailed background"
+  },
+  "t03b": {
+   "r": 3.0406202402979825,
+   "keep": true,
+   "prompt": "a green parrot on a perch, a tropical aquarium with fish tanks behind it, highly detailed background"
+  },
+  "t04a": {
+   "r": 3.0405105449993033,
+   "keep": true,
+   "prompt": "a tortoise on sand, desert dunes and dry shrubs behind it, highly detailed background"
+  },
+  "t04b": {
+   "r": 3.054602622221749,
+   "keep": true,
+   "prompt": "a tortoise on sand, desert dunes and dry shrubs behind it, highly detailed background"
+  },
+  "t05a": {
+   "r": 3.047149304410572,
+   "keep": true,
+   "prompt": "a mountain goat on a ledge, snowy peaks and glaciers behind it, highly detailed background"
+  },
+  "t05b": {
+   "r": 3.051368331862439,
+   "keep": true,
+   "prompt": "a mountain goat on a ledge, snowy peaks and glaciers behind it, highly detailed background"
+  },
+  "t06a": {
+   "r": 3.045123685509413,
+   "keep": true,
+   "prompt": "a deer standing in a clearing, autumn foliage in orange and red behind it, highly detailed background"
+  },
+  "t06b": {
+   "r": 3.039049711888413,
+   "keep": true,
+   "prompt": "a deer standing in a clearing, autumn foliage in orange and red behind it, highly detailed background"
+  },
+  "t07a": {
+   "r": 3.0365993770178035,
+   "keep": true,
+   "prompt": "a penguin on an ice floe, an icy bay with icebergs behind it, highly detailed background"
+  },
+  "t07b": {
+   "r": 3.0411318316820184,
+   "keep": true,
+   "prompt": "a penguin on an ice floe, an icy bay with icebergs behind it, highly detailed background"
+  },
+  "t08a": {
+   "r": 3.0390109440288917,
+   "keep": true,
+   "prompt": "a tree frog on a leaf, a misty rainforest canopy behind it, highly detailed background"
+  },
+  "t08b": {
+   "r": NaN,
+   "keep": false,
+   "prompt": "a tree frog on a leaf, a misty rainforest canopy behind it, highly detailed background"
+  },
+  "t09a": {
+   "r": 3.0336333535417292,
+   "keep": true,
+   "prompt": "a duck on a wooden dock, a marina with cranes and containers behind it, highly detailed background"
+  },
+  "t10a": {
+   "r": 3.0572762091671972,
+   "keep": true,
+   "prompt": "a squirrel on a railing, a botanical greenhouse full of ferns behind it, highly detailed background"
+  },
+  "t10b": {
+   "r": 3.0372800865207092,
+   "keep": true,
+   "prompt": "a squirrel on a railing, a botanical greenhouse full of ferns behind it, highly detailed background"
+  },
+  "t11a": {
+   "r": 3.048813268451343,
+   "keep": true,
+   "prompt": "a hedgehog on moss, a cave entrance with hanging vines behind it, highly detailed background"
+  },
+  "t11b": {
+   "r": 3.048608377259181,
+   "keep": true,
+   "prompt": "a hedgehog on moss, a cave entrance with hanging vines behind it, highly detailed background"
+  },
+  "t12a": {
+   "r": 3.049692300030638,
+   "keep": true,
+   "prompt": "a camel kneeling on gravel, a caravan of tents behind it, highly detailed background"
+  },
+  "t12b": {
+   "r": 3.0108019798764785,
+   "keep": true,
+   "prompt": "a camel kneeling on gravel, a caravan of tents behind it, highly detailed background"
+  },
+  "t13a": {
+   "r": 3.034739348148478,
+   "keep": true,
+   "prompt": "a raccoon on a trash can, an alley with graffiti murals behind it, highly detailed background"
+  },
+  "t13b": {
+   "r": 3.0478558408215113,
+   "keep": true,
+   "prompt": "a raccoon on a trash can, an alley with graffiti murals behind it, highly detailed background"
+  },
+  "t14a": {
+   "r": 3.034021275343393,
+   "keep": true,
+   "prompt": "a bald eagle on a post, a waterfall over mossy cliffs behind it, highly detailed background"
+  },
+  "t14b": {
+   "r": NaN,
+   "keep": false,
+   "prompt": "a bald eagle on a post, a waterfall over mossy cliffs behind it, highly detailed background"
+  },
+  "t15a": {
+   "r": 3.036153472614833,
+   "keep": true,
+   "prompt": "a lizard on a log, a rocky riverbed with rapids behind it, highly detailed background"
+  },
+  "t15b": {
+   "r": 3.0431327275100934,
+   "keep": true,
+   "prompt": "a lizard on a log, a rocky riverbed with rapids behind it, highly detailed background"
+  },
+  "t16a": {
+   "r": 3.044647305113122,
+   "keep": true,
+   "prompt": "a swan on calm water, a palace with ornate columns behind it, highly detailed background"
+  },
+  "t16b": {
+   "r": 3.036443937125322,
+   "keep": true,
+   "prompt": "a swan on calm water, a palace with ornate columns behind it, highly detailed background"
+  },
+  "t17a": {
+   "r": 3.03912609360498,
+   "keep": true,
+   "prompt": "a red umbrella on a bench, a rainy train platform with commuters behind it, highly detailed background"
+  },
+  "t17b": {
+   "r": 3.021151038589753,
+   "keep": true,
+   "prompt": "a red umbrella on a bench, a rainy train platform with commuters behind it, highly detailed background"
+  },
+  "t18a": {
+   "r": 3.0400628036657755,
+   "keep": true,
+   "prompt": "a wooden chair on a porch rug, a vineyard with long rows of vines behind it, highly detailed background"
+  },
+  "t18b": {
+   "r": 3.0400286882102288,
+   "keep": true,
+   "prompt": "a wooden chair on a porch rug, a vineyard with long rows of vines behind it, highly detailed background"
+  },
+  "t19a": {
+   "r": 3.0474170871881414,
+   "keep": true,
+   "prompt": "an acoustic guitar on a stand, a concert stage with colourful lights behind it, highly detailed background"
+  },
+  "t19b": {
+   "r": 3.0667546207583216,
+   "keep": true,
+   "prompt": "an acoustic guitar on a stand, a concert stage with colourful lights behind it, highly detailed background"
+  },
+  "t20a": {
+   "r": 3.0342029166848943,
+   "keep": true,
+   "prompt": "a vintage camera on a table, a museum hall with framed paintings behind it, highly detailed background"
+  },
+  "t20b": {
+   "r": 3.036234697971003,
+   "keep": true,
+   "prompt": "a vintage camera on a table, a museum hall with framed paintings behind it, highly detailed background"
+  },
+  "t21b": {
+   "r": 3.0281057755534917,
+   "keep": true,
+   "prompt": "a leather boot on a doorstep, a ski slope with skiers and lifts behind it, highly detailed background"
+  },
+  "t22a": {
+   "r": 3.0359920279810497,
+   "keep": true,
+   "prompt": "a desk globe on a desk, an office floor with cubicles behind it, highly detailed background"
+  },
+  "t22b": {
+   "r": 3.0468869700196977,
+   "keep": true,
+   "prompt": "a desk globe on a desk, an office floor with cubicles behind it, highly detailed background"
+  },
+  "t23b": {
+   "r": 3.034358647045891,
+   "keep": true,
+   "prompt": "a brass lantern on a ledge, castle ruins with crumbling arches behind it, highly detailed background"
+  },
+  "t24b": {
+   "r": 3.0331053124767164,
+   "keep": true,
+   "prompt": "a violin on a velvet cloth, an opera house balcony behind it, highly detailed background"
+  },
+  "t25a": {
+   "r": 3.0393790933078266,
+   "keep": true,
+   "prompt": "a typewriter on a desk, a newsroom with cluttered desks behind it, highly detailed background"
+  },
+  "t25b": {
+   "r": 3.038228403730819,
+   "keep": true,
+   "prompt": "a typewriter on a desk, a newsroom with cluttered desks behind it, highly detailed background"
+  },
+  "t27a": {
+   "r": 3.01918121190007,
+   "keep": true,
+   "prompt": "a hiking backpack on a boulder, a rice terrace hillside behind it, highly detailed background"
+  },
+  "t28a": {
+   "r": NaN,
+   "keep": false,
+   "prompt": "an hourglass on a shelf, a workshop wall with hanging tools behind it, highly detailed background"
+  },
+  "t28b": {
+   "r": 3.039783574319462,
+   "keep": true,
+   "prompt": "an hourglass on a shelf, a workshop wall with hanging tools behind it, highly detailed background"
+  },
+  "t29a": {
+   "r": 3.029936006191237,
+   "keep": true,
+   "prompt": "a golden trophy on a pedestal, a gymnasium with bleachers behind it, highly detailed background"
+  },
+  "t29b": {
+   "r": 3.041218699798056,
+   "keep": true,
+   "prompt": "a golden trophy on a pedestal, a gymnasium with bleachers behind it, highly detailed background"
+  },
+  "t30a": {
+   "r": 3.0457076624092396,
+   "keep": true,
+   "prompt": "a watermelon on a crate, a busy food court with tables behind it, highly detailed background"
+  },
+  "t30b": {
+   "r": 3.028602899634024,
+   "keep": true,
+   "prompt": "a watermelon on a crate, a busy food court with tables behind it, highly detailed background"
+  },
+  "t31a": {
+   "r": 3.0395219529389665,
+   "keep": true,
+   "prompt": "a chef in a white uniform, a restaurant kitchen line with steel counters behind them, highly detailed background"
+  },
+  "t31b": {
+   "r": 3.044803192984728,
+   "keep": true,
+   "prompt": "a chef in a white uniform, a restaurant kitchen line with steel counters behind them, highly detailed background"
+  },
+  "t32a": {
+   "r": 3.025354243948775,
+   "keep": true,
+   "prompt": "a firefighter in gear, a fire station with red engines behind them, highly detailed background"
+  },
+  "t32b": {
+   "r": 3.0386214946405383,
+   "keep": true,
+   "prompt": "a firefighter in gear, a fire station with red engines behind them, highly detailed background"
+  },
+  "t34a": {
+   "r": 3.045883336377882,
+   "keep": true,
+   "prompt": "a hiker with trekking poles, a mountain pass with prayer flags behind them, highly detailed background"
+  },
+  "t34b": {
+   "r": 3.0457913929002167,
+   "keep": true,
+   "prompt": "a hiker with trekking poles, a mountain pass with prayer flags behind them, highly detailed background"
+  },
+  "t35a": {
+   "r": 3.0232492884682407,
+   "keep": true,
+   "prompt": "a surfer holding a surfboard, crashing ocean waves and a pier behind them, highly detailed background"
+  },
+  "t35b": {
+   "r": 3.0477650784159818,
+   "keep": true,
+   "prompt": "a surfer holding a surfboard, crashing ocean waves and a pier behind them, highly detailed background"
+  },
+  "t36a": {
+   "r": 3.0391126873507663,
+   "keep": true,
+   "prompt": "a baker holding a tray of bread, a bakery display case behind them, highly detailed background"
+  },
+  "t36b": {
+   "r": 3.0411141717596926,
+   "keep": true,
+   "prompt": "a baker holding a tray of bread, a bakery display case behind them, highly detailed background"
+  }
+ },
+ "camedit": {
+  "0000480": {
+   "r_round48": 2.4700390747371745,
+   "near_ratio": 0.9395496252728824,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0001364": {
+   "r_round48": 4.721045058862341,
+   "near_ratio": 0.8447990664198659,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0001708": {
+   "r_round48": 4.690803104408712,
+   "near_ratio": 0.9306744281166781,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0002104": {
+   "r_round48": 4.7053386610341255,
+   "near_ratio": 0.9699000607355909,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0002243": {
+   "r_round48": 4.197142000397213,
+   "near_ratio": 0.9731946798481037,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0005313": {
+   "r_round48": 4.055345014900292,
+   "near_ratio": 0.9447770857218721,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0005320": {
+   "r_round48": 3.0190625297129774,
+   "near_ratio": 0.9521783979931435,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0005824": {
+   "r_round48": 3.448962102290121,
+   "near_ratio": 0.9109589412219624,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0005860": {
+   "r_round48": 3.9490092783857587,
+   "near_ratio": 0.9354401706096498,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0005993": {
+   "r_round48": 5.460242072901913,
+   "near_ratio": 0.8349122891531549,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0006967": {
+   "r_round48": 3.474989949671988,
+   "near_ratio": 0.9342544610684441,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0007034": {
+   "r_round48": 5.4742340638786455,
+   "near_ratio": 0.7830433878617327,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0007400": {
+   "r_round48": 2.8938806979940663,
+   "near_ratio": 0.8350920226763725,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0008579": {
+   "r_round48": 5.80305015689637,
+   "near_ratio": 1.005467877491053,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0008969": {
+   "r_round48": 3.6421214038092913,
+   "near_ratio": 0.8910778920139963,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0009392": {
+   "r_round48": 4.8192504905027915,
+   "near_ratio": 0.911147348085926,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0010391": {
+   "r_round48": 2.7566872443321375,
+   "near_ratio": 0.9339540960909792,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0010696": {
+   "r_round48": 4.8355090139724535,
+   "near_ratio": 1.0559330037798353,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0010883": {
+   "r_round48": 3.3637176825752437,
+   "near_ratio": 1.2855512942124605,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0012188": {
+   "r_round48": 2.2745459755081017,
+   "near_ratio": 0.9963018449477581,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0012467": {
+   "r_round48": 4.7034503323925385,
+   "near_ratio": 0.9264888718842297,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0012560": {
+   "r_round48": 4.024279440262397,
+   "near_ratio": 0.8140299805096636,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0012618": {
+   "r_round48": 4.853099008316713,
+   "near_ratio": 0.9903463459330377,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0013824": {
+   "r_round48": 3.537843835884967,
+   "near_ratio": 0.8958155312097139,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0014411": {
+   "r_round48": 5.972284428318382,
+   "near_ratio": 0.8389345340937194,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0014595": {
+   "r_round48": 4.836086442053252,
+   "near_ratio": 0.818867590658432,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0015361": {
+   "r_round48": 4.900701986696393,
+   "near_ratio": 0.9664970725662418,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0015412": {
+   "r_round48": 5.056764942914242,
+   "near_ratio": 1.0252274965511103,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0015689": {
+   "r_round48": 4.845552793953118,
+   "near_ratio": 0.9068808923072174,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0015970": {
+   "r_round48": 5.503583752552081,
+   "near_ratio": 0.9842230770267573,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0016316": {
+   "r_round48": 2.67737717235957,
+   "near_ratio": 0.973545282920001,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0016704": {
+   "r_round48": 4.310144513367181,
+   "near_ratio": 0.971428410237541,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0017984": {
+   "r_round48": 5.0358490770800515,
+   "near_ratio": 0.9538549993264714,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0018578": {
+   "r_round48": 5.601239198565565,
+   "near_ratio": 0.970507955543882,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0018662": {
+   "r_round48": 5.553804406319964,
+   "near_ratio": 0.8255965519472276,
+   "focal": 1.0,
+   "keep": true
+  },
+  "0018681": {
+   "r_round48": 4.317975173325122,
+   "near_ratio": 0.7631723816342598,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0018767": {
+   "r_round48": 4.364254042195415,
+   "near_ratio": 0.9156258682898152,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0019002": {
+   "r_round48": 4.285451299102642,
+   "near_ratio": 0.9106524184162449,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0019230": {
+   "r_round48": 4.723188274398811,
+   "near_ratio": 0.8782380293918425,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0019252": {
+   "r_round48": 5.059080096346463,
+   "near_ratio": 0.9700529552599919,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0019367": {
+   "r_round48": 4.090146493879655,
+   "near_ratio": 0.9374101837271229,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0021046": {
+   "r_round48": 4.526309203433535,
+   "near_ratio": 0.8390149318351197,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0021169": {
+   "r_round48": 4.581181968082362,
+   "near_ratio": 0.9611606273694207,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0021531": {
+   "r_round48": 3.4203084467041274,
+   "near_ratio": 0.9803713690918447,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0021779": {
+   "r_round48": 4.755472483840865,
+   "near_ratio": 0.7775458497601812,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0022203": {
+   "r_round48": 4.3356077783553095,
+   "near_ratio": 0.8102042865917929,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0022541": {
+   "r_round48": 5.905556725595875,
+   "near_ratio": 0.8666433710600634,
+   "focal": 1.0,
+   "keep": true
+  },
+  "0022719": {
+   "r_round48": 4.147972750455639,
+   "near_ratio": 0.9750454376887843,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0022997": {
+   "r_round48": 4.231298784718038,
+   "near_ratio": 0.8831804216687735,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0023400": {
+   "r_round48": 3.0607822536201454,
+   "near_ratio": 0.8675391073208331,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0023586": {
+   "r_round48": 3.01846782770081,
+   "near_ratio": 0.967287654228779,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0023665": {
+   "r_round48": 4.493987349466913,
+   "near_ratio": 0.7829898963765364,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0024055": {
+   "r_round48": 4.954564331533591,
+   "near_ratio": 0.990669877041339,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0024138": {
+   "r_round48": 3.44771970739757,
+   "near_ratio": 0.9406771698555945,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0024206": {
+   "r_round48": 3.8149206241566036,
+   "near_ratio": 0.786943417522672,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0024363": {
+   "r_round48": 4.772016514861828,
+   "near_ratio": 0.8064343984266561,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0024882": {
+   "r_round48": 4.08407698029521,
+   "near_ratio": 0.7701034458390085,
+   "focal": 0.9,
+   "keep": true
+  },
+  "0025019": {
+   "r_round48": 3.706992482178261,
+   "near_ratio": 0.8639240092545127,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0025296": {
+   "r_round48": 3.8544690797650185,
+   "near_ratio": 0.9390479293903947,
+   "focal": 0.8,
+   "keep": true
+  },
+  "0026819": {
+   "r_round48": 2.4273118213426965,
+   "near_ratio": 0.9879144876519611,
+   "focal": 0.7,
+   "keep": true
+  },
+  "0027078": {
+   "r_round48": 4.421966304156745,
+   "near_ratio": 0.9108165370193462,
+   "focal": 0.8,
+   "keep": false,
+   "cut_to_equal_count": true
+  },
+  "0027327": {
+   "r_round48": 3.9315052935534305,
+   "near_ratio": 0.8529983126918398,
+   "focal": 0.7,
+   "keep": false,
+   "cut_to_equal_count": true
+  },
+  "0028388": {
+   "r_round48": 4.918956856269311,
+   "near_ratio": 0.7863717372780625,
+   "focal": 0.9,
+   "keep": false,
+   "cut_to_equal_count": true
+  }
+ },
+ "summary": {
+  "n_per_condition": 60,
+  "render_candidates": 63,
+  "render_kept": 60,
+  "render_r_median": 3.040045745938002,
+  "render_r_p10_p90": [
+   3.0285531872259708,
+   3.048762624734039
+  ],
+  "camedit_r_median": 4.326791475840215,
+  "camedit_r_p10_p90": [
+   3.0060091147301358,
+   5.477169032745989
+  ],
+  "camedit_near_ratio_median": 0.9323142621038287
+ }
+}

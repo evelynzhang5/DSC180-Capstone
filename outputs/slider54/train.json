@@ -1,0 +1,62 @@
+{
+ "deviations": [
+  "wandb stub (logging disabled)",
+  "xformers call removed (not installed): attention runs through PyTorch's default kernel instead of xformers memory-efficient attention; numerics and memory may differ",
+  "diffusers >= 0.21 moved randn_tensor to diffusers.utils.torch_utils; import path changed (same function)",
+  "tokenizer source: SD 1.5's tokenizer instead of the hard-coded SD 1.4 one (same CLIP ViT-L/14 tokenizer; SD 1.4 is not in the offline cache; prompts are empty)",
+  "versions: diffusers 0.30.3, torch 2.2.1+cu121 (pinned: 0.20.2, 2.0.1)"
+ ],
+ "smoke": {
+  "backbone_unchanged": true,
+  "optimizer_lora_only": true,
+  "n_modules": 150,
+  "n_attn1": 64,
+  "any_attn2": false,
+  "n_other_ok": 86,
+  "n_params": 2906880,
+  "grads_finite": true,
+  "grads_nonzero": true,
+  "n_grad_calls": 12000,
+  "updates_finite": true,
+  "updates_nonzero": true,
+  "effect_s1_vs_s0": 0.008596742525696754,
+  "zeroed_equals_s0": true,
+  "reload_exact": true,
+  "sign_plus_is_blur": true,
+  "weights": "/home/yuz271/DSC180-Capstone/outputs/slider54/models/smoke54_alpha1.0_rank4_noxattn/smoke54_alpha1.0_rank4_noxattn_last.safetensors",
+  "module_names_sample": [
+   "lora_unet_down_blocks_0_attentions_0_transformer_blocks_0_attn1_to_q",
+   "lora_unet_down_blocks_0_attentions_0_transformer_blocks_0_attn1_to_k",
+   "lora_unet_down_blocks_0_attentions_0_transformer_blocks_0_attn1_to_v",
+   "lora_unet_down_blocks_0_attentions_0_transformer_blocks_0_attn1_to_out_0"
+  ],
+  "train_s": 28.363812685012817,
+  "s0_mean": 0.0,
+  "s0_max": 0.0,
+  "s1_mean": 0.4876441955566406,
+  "infer_s": 3.31758451461792,
+  "passed": true
+ },
+ "render": {
+  "weights": "/home/yuz271/DSC180-Capstone/outputs/slider54/models/blur54_render_alpha1.0_rank4_noxattn/blur54_render_alpha1.0_rank4_noxattn_last.safetensors",
+  "train_s": 496.9915232658386
+ },
+ "camedit": {
+  "weights": "/home/yuz271/DSC180-Capstone/outputs/slider54/models/blur54_camedit_alpha1.0_rank4_noxattn/blur54_camedit_alpha1.0_rank4_noxattn_last.safetensors",
+  "train_s": 474.0539972782135
+ },
+ "sign": {
+  "render/t01a/+2": NaN,
+  "render/t01a/-2": NaN,
+  "render/t02a/+2": NaN,
+  "render/t02a/-2": NaN,
+  "render/t03a/+2": NaN,
+  "render/t03a/-2": NaN,
+  "camedit/t01a/+2": NaN,
+  "camedit/t01a/-2": NaN,
+  "camedit/t02a/+2": NaN,
+  "camedit/t02a/-2": NaN,
+  "camedit/t03a/+2": NaN,
+  "camedit/t03a/-2": NaN
+ }
+}

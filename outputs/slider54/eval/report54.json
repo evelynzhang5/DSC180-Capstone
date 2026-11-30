@@ -1,0 +1,525 @@
+{
+ "configs": {
+  "camedit/last16/0.5": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 21,
+   "subject_ok": 20,
+   "bg_ok": 21,
+   "r": 0.12500002453480302,
+   "abs_err": 2.874999975465197,
+   "int_mae": 2.5548592370481424,
+   "band_mae": 2.5325011607557415
+  },
+  "camedit/last16/1": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 19,
+   "subject_ok": 18,
+   "bg_ok": 19,
+   "r": 0.2500000192194001,
+   "abs_err": 2.7499999807805997,
+   "int_mae": 5.827205882352941,
+   "band_mae": 7.103114811877698
+  },
+  "camedit/last16/2": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 7,
+   "subject_ok": 7,
+   "bg_ok": 2,
+   "r": 1.0446195217418197,
+   "abs_err": 1.9553804782581803,
+   "int_mae": 13.550616581893237,
+   "band_mae": 15.268077473153468
+  },
+  "camedit/last16/4": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 1,
+   "measurable": 1,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": 2.3679162097311997,
+   "abs_err": 0.6320837902688003,
+   "int_mae": 26.97426470588235,
+   "band_mae": 30.13631804870221
+  },
+  "camedit/last25/0.5": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 20,
+   "subject_ok": 17,
+   "bg_ok": 19,
+   "r": 0.12500001676618788,
+   "abs_err": 2.874999983233812,
+   "int_mae": 4.505718954248366,
+   "band_mae": 6.524932803787058
+  },
+  "camedit/last25/1": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 12,
+   "subject_ok": 10,
+   "bg_ok": 12,
+   "r": 0.4830773986135812,
+   "abs_err": 2.516922601386419,
+   "int_mae": 9.012836914875896,
+   "band_mae": 12.639226541501184
+  },
+  "camedit/last25/2": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 1,
+   "measurable": 5,
+   "subject_ok": 1,
+   "bg_ok": 0,
+   "r": 1.2189643379133122,
+   "abs_err": 1.7810356620866878,
+   "int_mae": 20.315126020206378,
+   "band_mae": 25.024160060400153
+  },
+  "camedit/last25/4": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 0,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": null,
+   "abs_err": null,
+   "int_mae": 38.920660495582304,
+   "band_mae": 42.956889825218475
+  },
+  "camedit/all/0.5": {
+   "success": 1,
+   "n": 21,
+   "wilson95": [
+    0.008455769471923294,
+    0.22669816586235464
+   ],
+   "on_target": 2,
+   "measurable": 9,
+   "subject_ok": 4,
+   "bg_ok": 4,
+   "r": 0.9569883040519063,
+   "abs_err": 2.0430116959480937,
+   "int_mae": 19.004251647426397,
+   "band_mae": 25.669246711500232
+  },
+  "camedit/all/1": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 2,
+   "measurable": 2,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": 1.9821483210854085,
+   "abs_err": 1.0178516789145915,
+   "int_mae": 39.3570221249942,
+   "band_mae": 39.411850236277715
+  },
+  "camedit/all/2": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 0,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": null,
+   "abs_err": null,
+   "int_mae": 64.43128033653328,
+   "band_mae": 57.05350122197429
+  },
+  "camedit/all/4": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 0,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": null,
+   "abs_err": null,
+   "int_mae": 67.55348217260914,
+   "band_mae": 64.28430983992779
+  },
+  "render/last16/0.5": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 21,
+   "subject_ok": 21,
+   "bg_ok": 21,
+   "r": 0.12500000140107936,
+   "abs_err": 2.8749999985989207,
+   "int_mae": 2.3274462768615694,
+   "band_mae": 3.199412476239848
+  },
+  "render/last16/1": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 18,
+   "subject_ok": 18,
+   "bg_ok": 18,
+   "r": 0.25000000355007423,
+   "abs_err": 2.749999996449926,
+   "int_mae": 6.000726279078129,
+   "band_mae": 7.489115943082927
+  },
+  "render/last16/2": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 1,
+   "measurable": 7,
+   "subject_ok": 9,
+   "bg_ok": 1,
+   "r": 0.5308677744261647,
+   "abs_err": 2.4691322255738353,
+   "int_mae": 13.376374459392604,
+   "band_mae": 16.07348236579276
+  },
+  "render/last16/4": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 2,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": 0.8939572690742458,
+   "abs_err": 2.106042730925754,
+   "int_mae": 22.975081699346404,
+   "band_mae": 25.118225217635494
+  },
+  "render/last25/0.5": {
+   "success": 1,
+   "n": 21,
+   "wilson95": [
+    0.008455769471923294,
+    0.22669816586235464
+   ],
+   "on_target": 1,
+   "measurable": 20,
+   "subject_ok": 17,
+   "bg_ok": 20,
+   "r": 0.2500000027988435,
+   "abs_err": 2.7499999972011566,
+   "int_mae": 5.20207463289775,
+   "band_mae": 8.196950413016895
+  },
+  "render/last25/1": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 1,
+   "measurable": 9,
+   "subject_ok": 13,
+   "bg_ok": 9,
+   "r": 0.8990833294440057,
+   "abs_err": 2.1009166705559945,
+   "int_mae": 9.993020156588372,
+   "band_mae": 14.404706645703875
+  },
+  "render/last25/2": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 4,
+   "subject_ok": 2,
+   "bg_ok": 0,
+   "r": 0.670246260341738,
+   "abs_err": 2.7499997887652974,
+   "int_mae": 22.456786613169893,
+   "band_mae": 29.482892865164334
+  },
+  "render/last25/4": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 0,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": null,
+   "abs_err": null,
+   "int_mae": 36.110749385749386,
+   "band_mae": 39.46739130434783
+  },
+  "render/all/0.5": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 2,
+   "measurable": 7,
+   "subject_ok": 4,
+   "bg_ok": 3,
+   "r": 0.8783138356254184,
+   "abs_err": 2.1216861643745815,
+   "int_mae": 26.973731667225227,
+   "band_mae": 28.220114759324193
+  },
+  "render/all/1": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 2,
+   "measurable": 2,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": 1.9641923765077391,
+   "abs_err": 1.0358076234922609,
+   "int_mae": 51.883341973915606,
+   "band_mae": 47.35343555967205
+  },
+  "render/all/2": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 0,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": null,
+   "abs_err": null,
+   "int_mae": 69.27306918842939,
+   "band_mae": 59.435023434171285
+  },
+  "render/all/4": {
+   "success": 0,
+   "n": 21,
+   "wilson95": [
+    0.0,
+    0.15464382326420195
+   ],
+   "on_target": 0,
+   "measurable": 0,
+   "subject_ok": 0,
+   "bg_ok": 0,
+   "r": null,
+   "abs_err": null,
+   "int_mae": 77.49930706194263,
+   "band_mae": 68.00162468147693
+  }
+ },
+ "monotone": {
+  "camedit/last16": {
+   "share_rho_ge_0_8": 0.8095238095238095,
+   "rho_median": 1.0
+  },
+  "camedit/last25": {
+   "share_rho_ge_0_8": 0.5238095238095238,
+   "rho_median": 1.0
+  },
+  "camedit/all": {
+   "share_rho_ge_0_8": 0.09523809523809523,
+   "rho_median": 1.0
+  },
+  "render/last16": {
+   "share_rho_ge_0_8": 0.7142857142857143,
+   "rho_median": 1.0
+  },
+  "render/last25": {
+   "share_rho_ge_0_8": 0.2857142857142857,
+   "rho_median": 1.0
+  },
+  "render/all": {
+   "share_rho_ge_0_8": 0.047619047619047616,
+   "rho_median": 0.75
+  }
+ },
+ "selected": {
+  "camedit": {
+   "schedule": "last16",
+   "s_star": 4.0,
+   "calibration": {
+    "s_star": 4.0,
+    "status": "does not reach 3 px",
+    "curve": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.5,
+      0.12500002453480302
+     ],
+     [
+      1.0,
+      0.2500000192194001
+     ]
+    ]
+   }
+  },
+  "render": {
+   "schedule": "last16",
+   "s_star": 4.0,
+   "calibration": {
+    "s_star": 4.0,
+    "status": "does not reach 3 px",
+    "curve": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.5,
+      0.12500000140107936
+     ],
+     [
+      1.0,
+      0.25000000355007423
+     ]
+    ]
+   }
+  }
+ },
+ "reading": {
+  "camedit": {
+   "controllable": true,
+   "preserving": false,
+   "does_not_respond": false,
+   "no_stable_mapping": false,
+   "at_s_star": {
+    "success": 0,
+    "n": 21,
+    "wilson95": [
+     0.0,
+     0.15464382326420195
+    ],
+    "on_target": 1,
+    "measurable": 1,
+    "subject_ok": 0,
+    "bg_ok": 0,
+    "r": 2.3679162097311997,
+    "abs_err": 0.6320837902688003,
+    "int_mae": 26.97426470588235,
+    "band_mae": 30.13631804870221
+   },
+   "monotone_share": 0.8095238095238095
+  },
+  "render": {
+   "controllable": false,
+   "preserving": false,
+   "does_not_respond": false,
+   "no_stable_mapping": true,
+   "at_s_star": {
+    "success": 0,
+    "n": 21,
+    "wilson95": [
+     0.0,
+     0.15464382326420195
+    ],
+    "on_target": 0,
+    "measurable": 2,
+    "subject_ok": 0,
+    "bg_ok": 0,
+    "r": 0.8939572690742458,
+    "abs_err": 2.106042730925754,
+    "int_mae": 22.975081699346404,
+    "band_mae": 25.118225217635494
+   },
+   "monotone_share": 0.7142857142857143
+  }
+ },
+ "reference_assisted": {
+  "camedit": {
+   "success": 0,
+   "n": 21,
+   "note": "diagnostic only; not a practical controller"
+  },
+  "render": {
+   "success": 0,
+   "n": 21,
+   "note": "diagnostic only; not a practical controller"
+  }
+ },
+ "comparisons_round51": {
+  "A0_none": 10,
+  "A2_restore": 15,
+  "A3_post": 21
+ }
+}
