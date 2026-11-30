@@ -251,7 +251,34 @@ post-processing 21/21.
 - **Cost:** training 0.29 GPU-h (about 8 min per slider); evaluation about 3.3 s per image, the same as the unsteered
   sampler. Ledger: A 0.14, B 0.30, C 0.62 GPU-h.
 
-**Open decision (not taken by the frozen rule).** The degenerate "controllable" reading for camedit technically allows
-Stage D (spatially restricted variant) and Stage E (confirmation at s* = 4, last16). Stage E at a configuration
-that scored 0/21 on development data would test nothing new, so it is not run without a decision.
+## Conclusion of study 4 (decision Nov 30, after Stage C; Stages D and E not run)
+**Both tested sliders failed to produce reliable background blur while preserving the scene. Increasing strength
+mainly increased image changes and reduced measurability.**
+
+- **Frozen readings stay in the record:**
+  - render: not controllable, no stable mapping;
+  - camedit: "controllable" by the frozen rule, not preserving.
+- **Why the camedit reading does not justify continuing:**
+  - The rule judged controllability **after excluding failures**. Its target condition used a median over 1/21
+    measurable outputs, and its monotonicity share ignored unmeasurable strengths.
+  - A blur reading from 1/21 scenes, with essentially no joint successes (0/21 at s*), does not establish useful
+    control.
+  - Stage D (background-restricted variant) and Stage E (confirmation) are therefore **not run**. The label is not
+    used to validate the camedit slider.
+- **Flaw in the stopping criterion, and the rule for future experiments:** controllability must be judged over **all
+  eligible scenes**, with
+  - a minimum measurement coverage frozen in advance;
+  - joint success (on target **and** subject preserved **and** background preserved) as the criterion.
+
+  Unmeasurable outputs count as failures in every quantity used to decide continuation, not only in the success rate.
+  These requirements are frozen before any future run.
+- **Cause not isolated.** "The adapter lacks spatial information" is a **hypothesis**, not an established cause. A
+  globally applied slider could in principle learn a selective effect. These results do not show why this one did
+  not; recipe settings (256 px training, rank, 1000 iterations, 60 pairs, empty prompts) are equally untested
+  explanations.
+- **Most informative next experiment (new, separately frozen; not a continuation of this round):** a controlled
+  comparison of an **unconditioned adapter vs a mask-conditioned adapter**, with training pairs, resolution, training
+  budget and evaluation held fixed, so that the only difference is the spatial information. This would test directly
+  whether spatial conditioning helps. It needs its own plan, coverage and joint-success criteria frozen before any
+  output, and fresh confirmation scenes.
 
