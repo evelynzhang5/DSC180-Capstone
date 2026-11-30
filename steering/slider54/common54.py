@@ -27,9 +27,14 @@ def log(tag, msg):
 def load_slider(sd, path):
     """Attach a trained image slider (recipe's LoRANetwork) to our sampler's UNet; multiplier starts at 0."""
     sys.path.insert(0, str(SLIDERS / "trainscripts" / "imagesliders"))
-    from lora import LoRANetwork
+    import lora
     from safetensors.torch import load_file
-    net = LoRANetwork(sd.unet, rank=RANK, multiplier=0.0, alpha=ALPHA, train_method=METHOD)
+    # the recipe's c3lier config (train_lora-scale.py lines 59-61) extends the shared target list in place
+    for m in lora.UNET_TARGET_REPLACE_MODULE_CONV:
+        if m not in lora.DEFAULT_TARGET_REPLACE:
+            lora.DEFAULT_TARGET_REPLACE.append(m)
+    net = lora.LoRANetwork(sd.unet, rank=RANK, multiplier=0.0, alpha=ALPHA, train_method=METHOD)
+    assert len(net.unet_loras) == 150, len(net.unet_loras)
     missing, unexpected = net.load_state_dict(load_file(str(path)), strict=False)
     assert not unexpected and not [m for m in missing if "lora" in m], (missing[:5], unexpected[:5])
     net.to(E.DEV, dtype=sd.dt)
