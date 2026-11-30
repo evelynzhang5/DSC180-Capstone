@@ -1211,3 +1211,15 @@ Question (narrow): **does preserving the subject during sampling work better tha
   | R4 | A3 success ≥ every guided arm's | no practical advantage established for guidance on this task |
 - **Not done:** attention injection (PnP), anchoring-strength or guidance-strength tuning.
 - **Budget:** ≤ 0.5 GPU-h (ledger stage G2). Code: `anchor52.py` (GPU), `g2_report.py` (CPU, frozen with this plan).
+
+### G2 amendment (Nov 29, after the smoke check failed; before any G2 scene was generated)
+The smoke check "λ = 0 with g3 equals target51's sampler bitwise" failed (max |Δ| 57). Diagnostic `det52.py` (train
+scene t01a): **target51's own g3 sampler run twice differs by mean 0.19, max 49 grey levels, 14% of pixels**; λ = 0 vs
+target51 differs by the same amount (0.19 / 47 / 14%); `torch.use_deterministic_algorithms` does not remove it (the
+VAE decoder's memory-efficient attention backward has no deterministic implementation). The G2 code is therefore
+equivalent to target51's; **guided sampling (F2, F3 and G2) is not bitwise reproducible run to run**, which was not
+known before. Unguided sampling is (the reference checks are 0.0).
+Changes: (1) the λ = 0 smoke check becomes mean |Δ| ≤ 0.5, the tolerance of the other reproduction checks; (2) control
+C_f2 — F2's stored g3 output, scored like the arms; A0 vs C_f2 outcome flips measure run-to-run noise alone and are
+reported next to every arm comparison. Nothing else changes.
+

@@ -17,7 +17,9 @@ Arms (guidance = F3 configuration unchanged: UPDATE=tfg, g3, window 34-44, 5 ite
   A3 post         the post-processing target itself, target_of(y, al)
   C  vae control  VAE round trip of A3 (the floor every generated image passes through); scored, not an arm
 Smoke (train scene t01a, not evaluated): unsteered + recording reproduces the stored reference; lam = 1 with eta 0
-reproduces the unsteered image (anchoring to itself is a no-op); lam = 0 with g3 equals target51.sample(g3) bitwise.
+reproduces the unsteered image (anchoring to itself is a no-op); lam = 0 with g3 matches target51.sample(g3) within mean
+|delta| <= 0.5 (amended: guided sampling is not bitwise reproducible, see README G2 amendment and det52.py).
+Control C_f2: F2's stored g3 output scored like the arms (run-to-run noise reference for A0).
 Main run: A0 vs F2's stored g3 output on every scene (mean |delta| <= 0.5 required, else stop).
 Scoring: pres52.Pres (G1's repaired criterion, thresholds frozen in d/pres/pres.json): r, interior DINO / HF / SSIM /
 MAE, band MAE, background structure. The log prints progress only; metrics go to d/anchor/anchor.json.
@@ -132,11 +134,12 @@ def smoke(sd, A, L):
     g_old, _ = T.sample(sd, A, m["prompt"], m["seed"], tgt01, ETA)
     sm = dict(case=cid, ref_vs_stored=float(np.abs(ref - y).mean()),
               self_anchor_vs_ref=float(np.abs(self_anchor.astype(float) - ref).mean()),
+              lam0_vs_target51_mean=float(np.abs(g_new.astype(float) - g_old.astype(float)).mean()),
               lam0_vs_target51_max=float(np.abs(g_new.astype(float) - g_old.astype(float)).max()))
     (AO / "smoke.json").write_text(json.dumps(sm, indent=1))
     L.tick()
     log(f"smoke {json.dumps(sm)}")
-    ok = sm["ref_vs_stored"] <= 0.5 and sm["self_anchor_vs_ref"] <= 0.5 and sm["lam0_vs_target51_max"] == 0
+    ok = sm["ref_vs_stored"] <= 0.5 and sm["self_anchor_vs_ref"] <= 0.5 and sm["lam0_vs_target51_mean"] <= 0.5
     if not ok:
         (AO / "smoke.json").rename(AO / "smoke_failed.json")
         raise SystemExit("smoke failed")
@@ -195,7 +198,7 @@ def main():
             store.write_text(json.dumps(res, indent=1, default=float))
             raise SystemExit(f"{cid}: A0 does not reproduce F2's stored g3 output or the stored reference")
         rec["scores"] = {}
-        for a, x in list(arms.items()) + [("C_vae", ctrl)]:
+        for a, x in list(arms.items()) + [("C_vae", ctrl), ("C_f2", f2)]:
             s = P.score(y, x, R, al)
             s["subject_ok"] = bool(s["int_dino"] >= th["int_dino"]["lo"] and
                                    th["int_hf"]["lo"] <= s["int_hf"] <= th["int_hf"]["hi"] and

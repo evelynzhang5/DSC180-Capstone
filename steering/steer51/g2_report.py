@@ -21,6 +21,7 @@ Decision rule (each row evaluated and reported; rows are not exclusive):
   R4 no practical advantage for guidance on this task: A3's success count >= every guided arm's (A0, A1, A2)
 Visual (blinded, fixed resolution): label counts per arm (V0 none, V1 subject change, V2 background/scene change,
   V3 artifact incl. seams), and agreement with the metric verdicts.
+Noise reference (amendment): C_f2 = F2's stored g3 output; A0 vs C_f2 outcome flips = run-to-run GPU noise alone.
 usage:  python steering/steer51/g2_report.py
 """
 import json
@@ -31,7 +32,7 @@ import numpy as np
 
 D = Path(__file__).resolve().parents[2] / "outputs" / "steer51" / "d" / "anchor"
 ARMS = ("A0_none", "A1_latent", "A2_restore", "A3_post")
-ALL = ARMS + ("C_vae",)
+ALL = ARMS + ("C_vae", "C_f2")
 MET = ("int_dino", "int_hf", "int_ssim", "int_mae", "band_mae", "bg_struct")
 
 
@@ -89,6 +90,8 @@ def main():
             matched_n=len(matched),
             unmatched={c: [S[x][c]["r"], S[y][c]["r"]] for c in sorted(set(sc) - set(matched))},
             matched_diff={m: boot_median([S[x][c][m] - S[y][c][m] for c in matched]) for m in MET})
+    pairs["noise_A0_vs_C_f2"] = dict(flips=sum(S["A0_none"][c]["success"] != S["C_f2"][c]["success"] for c in sc),
+                                     r_absdiff=boot_median([abs(S["A0_none"][c]["r"] - S["C_f2"][c]["r"]) for c in sc]))
     A = arms
     p10, p12 = pairs["A1_latent_vs_A0_none"], pairs["A1_latent_vs_A2_restore"]
     R = dict(
@@ -121,7 +124,7 @@ def main():
         print(f"{a:11s} success {x['success']}/{n} on_target {x['on_target']} subj {x['subject_ok']} bg {x['bg_ok']} "
               f"bandflag {x['boundary_flag']} r {x['r']['median'] if x['r'] else None}")
     for k, v in pairs.items():
-        print(k, {q: v[q] for q in ("x_only", "y_only", "mcnemar_p", "matched_n")})
+        print(k, {q: v.get(q) for q in ("x_only", "y_only", "mcnemar_p", "matched_n", "flips")})
 
 
 if __name__ == "__main__":
