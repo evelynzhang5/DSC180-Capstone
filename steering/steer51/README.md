@@ -1139,8 +1139,8 @@ high-frequency log-ratio in [−0.065, +0.170]; interior SSIM ≥ 0.686; backgro
 | P3 four background tiles replaced | fail background | 1.00 | **0.71** | 0 | 4.2 |
 
 The repaired evaluation separates every tested subject alteration from legitimate blur, JPEG and the VAE round trip.
-Its weaker points: 12% false failures on the VAE round trip of a blurred image (the floor every generated image
-passes through), and 71% sensitivity to a modest background change (4 tiles ≈ 6% of the image).
+Its weaker points: 12% false failures on an extra VAE encode–decode round trip of a blurred image (a control for
+decoder-type change, not an unavoidable floor: generated images are decoded once, not round-tripped), and 71% sensitivity to a modest background change (4 tiles ≈ 6% of the image).
 
 ### F3 re-scored (secondary analysis; F3's primary result stands)
 | | old criterion | repaired criterion | of which: subject fails / background fails |
@@ -1150,9 +1150,11 @@ passes through), and 71% sensitivity to a modest background change (4 tiles ≈ 
 
 Why guided outputs fail the subject check: interior high-frequency energy **increases** beyond the calibrated range in
 11/32 (median log-ratio +0.13 vs +0.03–0.04 for the VAE round trip), DINO in 5, SSIM in 2; none fails for softening.
-Guidance re-synthesises subject texture with more fine detail rather than blurring it. The F3 visual notes described
-f09, f21, f26 and f36 as "softened"; the measurement contradicts that direction, so those labels are better read as
-"texture altered". The interior pixel change (median 9.4) is above the VAE round-trip floor (5.4–5.8).
+*(Wording revised after mentor review.)* Subject-detail statistics changed: fine-detail energy rose. That is
+consistent with re-synthesised texture, but also with sharpening, artifacts or content change; the metric alone does
+not tell them apart. The F3 visual notes described f09, f21, f26 and f36 as "softened"; the measurement points the
+other way, and both observations are kept as recorded. The interior pixel change (median 9.4) is above the VAE
+round-trip control (5.4–5.8).
 
 Agreement with the pre-recorded visual labels: of 5 visual V1 cases, 3 fail the repaired subject check (f09, f10,
 f26; f21 and f36 pass); of 24 visual V0 cases, 10 fail it. The disagreement is not resolved: the review used 300 px
@@ -1162,9 +1164,9 @@ truth for the other.
 ### Consequences
 - The repaired criterion is used for G2 onward (thresholds frozen above).
 - F3's primary claim stands under its pre-registered criterion. Under the repaired criterion the guided success rate is
-  15/32 (31–64%): feasibility still holds on the lower bound's 0.30 threshold only marginally. Subject-texture change
-  (interior high-frequency gain) is the leading *measured* failure; it is not yet an established explanation for every
-  unsuccessful image, and higher fine-detail energy alone does not prove harmful texture resynthesis. G2 tests whether
+  15/32 (31–64%): feasibility still holds on the lower bound's 0.30 threshold only marginally. A change in subject-detail
+  statistics (interior high-frequency gain) is the leading *measured* failure; it is not an established explanation
+  for every unsuccessful image, and higher fine-detail energy alone does not prove texture was re-synthesised. G2 tests whether
   anchoring the subject addresses it.
 
 ## G2. Source anchoring vs output restoration (plan frozen Nov 29, 2026, before any output of `anchor52.py`)
@@ -1183,7 +1185,7 @@ Question (narrow): **does preserving the subject during sampling work better tha
   | A1 latent anchoring | after the DDIM update at every step k = 34–49: z ← λm·z_ref + (1 − λm)·z, λ = 1; z_ref = the unsteered trajectory's latent at the same timestep; m = al mean-pooled 8×8 to 64×64 (no dilation). Steps < 34 are unguided, so anchoring there is a no-op and is not applied |
   | A2 output restoration | paired with A0: round(al·y + (1 − al)·A0) on A0's exact image, same mask; blur re-measured |
   | A3 post-processing | the target itself |
-  | C VAE control | VAE round trip of A3, scored with every metric (the floor a generated image passes through); not an arm |
+  | C VAE control | VAE round trip of A3, scored with every metric (a control for decoder-type change; not an unavoidable floor); not an arm |
 - **Checks before scoring (smoke, train scene t01a only):** the recording run reproduces the stored reference;
   λ = 1 with no guidance reproduces the unsteered image (anchoring to itself is a no-op); λ = 0 with g3 equals
   target51's sampler bitwise. In the main run every scene's A0 is compared with F2's stored output.
@@ -1263,10 +1265,11 @@ best) **yes**.
 | A3 post | 1.000 | 0.000 | 1.000 | 0.0 | 4.5 | 1.000 |
 | C VAE | 0.974 | +0.022 | 0.895 | 6.3 | 9.3 | 0.944 |
 - A1 keeps the subject closer to the reference than any other generated image: DINO, SSIM and pixel change are better
-  than the VAE round-trip floor. It fails the subject check through the **softening** side of the high-frequency
-  test (below −0.065 in 13/21 scenes). The size is about half of G1's 1 px interior-softening case (−0.215): the anchored
-  subject latents are decoded next to blurred background latents, and the decoder carries that softness into the
-  subject's outer interior. So anchoring removes A0's texture gain but overshoots into mild softening.
+  than the VAE round-trip control. It fails the subject check through the **softening** side of the high-frequency
+  test (below −0.065 in 13/21 scenes). The size is about half of G1's 1 px interior-softening case (−0.215). A likely explanation
+  (not tested): the anchored subject latents are decoded next to blurred background latents, and the decoder carries
+  that softness into the subject's outer interior. Anchoring removes A0's detail gain but overshoots into mild
+  measured softening.
 - A1 also reduces the boundary change (band |Δ| 9.3 → 5.2; boundary flag 8 → 1), and does not change delivered blur
   materially (on target 15 = 15; median r 2.36 vs 2.58).
 - Matched delivered blur (|Δr| ≤ 0.5 px; secondary): A1–A0 and A1–A2 matched on 18/21 (unmatched: s06 2.31 vs 2.83;
@@ -1287,14 +1290,55 @@ best) **yes**.
   construction: 2/21 V1 (s02, x07). A2's V1 (s06) is on pumpkins outside the subject mask.
 
 ### Interpretation (scoped: SD 1.5, F3 guidance, λ = 1 anchoring at steps 34–49, these 21 reused scenes)
-- **Answer to G2's question: no.** Preserving the subject during sampling (latent anchoring) did not work better than
-  restoring it afterwards: under the frozen criterion restoration wins 12–0; on the metrics both keep the subject far
+- **No demonstrated advantage for this anchoring configuration** (λ = 1, steps 34–49, g3; wording per mentor review).
+  It does not show that internal control is unnecessary in general. Latent anchoring did not do better than
+  restoring the subject afterwards: under the frozen criterion restoration wins 12–0; on the metrics both keep the subject far
   better than no anchoring, restoration exactly, anchoring with mild measured softening.
 - Anchoring's real advantages are smaller boundary change than unanchored guidance and no visible subject change;
   restoration has those too (band |Δ| 3.6, the lowest of the generated arms).
-- **Post-processing remains best** (21/21; even after a VAE round trip 19/21). The guided arms' remaining gap is
+- **Post-processing remains best** for this masked-blur task (21/21; even after a VAE round trip 19/21). That is a
+  strong baseline for this task only; it does not establish optical correctness at complex boundaries or on glass. The guided arms' remaining gap is
   delivered blur: only 15/21 reach 3 px, with median 2.4–2.6 px. Restoration cannot fix that.
 - Not tested: λ < 1 or a shorter anchoring window (which might trade the softening against texture gain), anchoring
   with a dilated or eroded latent mask, attention injection. Any of these would be a new frozen run; these 21 scenes
   are development data and a chosen configuration would still need fresh-scene confirmation.
+
+## G2b. Strength grid, controls and selection (plan frozen Nov 30, 2026, before any output of `anchor53.py`)
+A mentor review written before G2 ran asked for items G2 did not include. **Disclosure:** this plan is frozen after
+G2's results (single strength g3) were seen. Items G2 already met: exact scene list; restoration from the unsteered
+state after the same step; anchoring through the final step; frozen masks with one segmentation for both
+restorations; guidance-off reproduction of the reference (21/21 exact); unchanged thresholds.
+
+- **Scenes:** the same 21 reused development scenes: s01–s10, x01–x05, x07–x12. Fresh scenes are reserved for
+  confirmation.
+- **Grid:** guidance strength η ∈ {0.009, 0.018, 0.036} (g3, 2×, 4×) for both sampling arms (A0 none, A1 latent
+  anchoring with G2's settings). A2 restores each A0 output. A3 post-processing has no strength. η = 0.009 reuses G2's
+  runs (independent reruns flipped 0/21 outcomes in G2). The grid extends upward because every guided arm
+  undershot 3 px at g3.
+- **Implementation controls** (train scenes t01a, t01b, t02a; stop if any fails):
+  1. guidance off and anchoring off reproduces the stored reference;
+  2. an unsteered run anchored to its own trajectory changes nothing;
+  3. full-image anchoring (m = 1) with g3 guidance reproduces the unsteered trajectory (max |Δz| ≤ 1e-3 over steps
+     34–49) and final image (mean |Δ| ≤ 0.5), in the same process.
+- **Primary, practical control:** for each method, select one η on these development scenes. Rule: most successes;
+  ties go to the smaller median |r − 3|, then the smaller η. Freeze the selection, then evaluate target attainment and
+  preservation **on fresh scenes** (round G3, frozen separately after G2b, with a new prompt set). The G2b numbers are
+  development numbers.
+- **Secondary, matched-blur diagnosis:** per scene, the closest pair of configurations within 0.5 px (A1 vs A0, and
+  A1 vs A2). Subject-OK McNemar test and paired region differences on matched scenes; unmatched and unmeasurable
+  scenes are listed.
+  - Q1 (anchoring improves on unanchored guidance at comparable blur): A1 wins subject-OK with p < 0.05.
+  - Q2 (advantage over restoration without worse boundary or background): A1 wins subject-OK with p < 0.05, the
+    band-MAE difference CI is ≤ 0, and the background-structure difference CI is ≥ −0.01. Otherwise the reading is
+    "no demonstrated advantage for this anchoring configuration".
+- **Reference-assisted** (diagnostic, labelled): each scene's η closest to 3 px. This is not a practical controller.
+- **Disputed subject changes** (after the run, CPU): every case where the visual label and the subject metric disagree
+  (G2's A1 and A2 at g3, plus the selected configurations) is shown as blinded full-resolution crops of the subject
+  interior at 2× nearest-neighbour zoom: the reference beside the candidate, alongside a decoy (the same scene's other
+  arm), in random order. Each is labelled same / softer / sharper / different before unblinding. Thresholds are not
+  changed.
+- **Budget:** ≤ 0.6 GPU-h (ledger stage G2b), covering trajectory collection, controls, generation and scoring
+  (estimate ≈ 0.45). Incomplete configurations are recorded.
+- Plug-and-Play attention injection stays deferred until a remaining failure it could plausibly address is
+  identified.
 
