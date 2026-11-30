@@ -1,0 +1,13 @@
+s01 P:same Q:same(borderline softer fur)
+s02 P:same Q:softer
+s04 P:same Q:softer
+s06 P:same Q:softer
+s07 P:same Q:same
+s08 P:same(borderline softer) Q:same
+x03 P:softer Q:softer (both blurred across the crop; crop may extend beyond the interior)
+x05 P:softer Q:softer(slightly more)
+x08 P:softer Q:softer (crop mostly racks; subject region unclear)
+x09 P:same Q:same
+x10 P:softer(borderline: visor and side panels) Q:same
+x11 P:same Q:same
+x12 P:same Q:same(borderline softer)
