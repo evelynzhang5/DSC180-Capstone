@@ -28,7 +28,9 @@ is the *practical* comparison. Neither decides whether the slider shows controll
 - Code: `rohitgandikota/sliders` at `710c995c` (MIT), `trainscripts/imagesliders/train_lora-scale.py`, unchanged
   except configuration. Backbone `stable-diffusion-v1-5/stable-diffusion-v1-5`, frozen.
 - Recipe defaults kept:
-  - LoRA rank 4, alpha 1, `noxattn` (self-attention projections; cross-attention and time embedding untouched);
+  - LoRA rank 4, alpha 1, `noxattn`, network type `c3lier`. *Corrected in amendment 1c:* this attaches the adapter to
+    the self-attention projections **and** the ResNet / down- / up-sample convolutions and ResNet time-embedding
+    projections (150 modules, 2.9M parameters); cross-attention and the time-embedding MLP stay untouched;
   - AdamW, lr 2e-4 constant, 1000 iterations, batch 1, bf16, DDIM;
   - training timesteps drawn from 1–48 of 50;
   - empty prompts;
@@ -170,4 +172,19 @@ for stronger checks before full training. Changes:
     Measurable 53/60 (fewer texture tiles at 256). Subject interior |Δ| 0.
   - CamEdit: 2.30 px (1.44–2.84); measurable 37/60; near-region sharpness ratio median 0.99, 0/60 below round 48's
     0.75. The pairs add background blur while keeping the near region.
+- **Amendment 1c (smoke result, before full training):** every functional check passed:
+  - backbone bit-identical, optimizer LoRA-only;
+  - gradients finite (12,000 hook calls) and nonzero; updates finite and nonzero;
+  - strength 1 changes the denoiser output (mean |Δε| 0.008 after 20 steps); zeroing restores strength 0; reload is
+    exact;
+  - +1 maps to `blur`; in our sampler s = 0 is exact.
+
+  The attachment check failed against **my** expected 64 modules / 399,360 parameters. The adapter has 150 modules /
+  2,906,880 parameters: 64 `attn1`, no `attn2`, 86 ResNet / resampler layers. The cause is in the pinned recipe, not
+  the environment: `train_lora-scale.py` lines 59–61 do `modules = DEFAULT_TARGET_REPLACE; modules +=
+  UNET_TARGET_REPLACE_MODULE_CONV` when the config's network type is `c3lier` (the default), which extends the shared
+  list in place. The pinned diffusers 0.20.2 would attach the same 150 modules, because the class names
+  ResnetBlock2D / Downsample2D / Upsample2D are unchanged. The expected count is corrected to the recipe's real
+  behaviour; the recipe itself is unchanged. The earlier "self-attention only" description was wrong. The smoke is
+  rerun with the corrected expectation.
 

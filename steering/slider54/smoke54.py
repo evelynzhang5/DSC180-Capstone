@@ -2,8 +2,10 @@
 on the render pairs, instrumented. Every check must pass before full training.
   1 backbone unchanged   every UNet, text-encoder and VAE tensor bit-identical before and after training
   2 LoRA only            the optimizer holds only LoRA parameters; module count and locations as the pinned recipe
-                         expects for SD 1.5 noxattn (attn1 to_q/to_k/to_v/to_out.0 in 16 transformer blocks = 64
-                         modules, 399,360 parameters at rank 4)
+                         produces (amendment 1c): config network.type c3lier makes train_lora-scale.py lines 59-61
+                         extend the shared target list in place with ResnetBlock2D / Downsample2D / Upsample2D, so the
+                         adapter covers attn1 q/k/v/out (64) plus 86 ResNet / resampler convolutions and ResNet
+                         time-embedding projections = 150 modules, 2,906,880 parameters at rank 4; no attn2
   3 gradients            LoRA gradients finite in every step and nonzero in at least one; parameter updates finite and
                          nonzero
   4 effect               after training, slider strength 1 changes the denoiser output (recipe's own UNet, bf16)
@@ -114,7 +116,8 @@ def run(run_src, cfg, models):
     reload_exact = bool(torch.equal(er, e1))
     del saved
     res = dict(backbone_unchanged=bool(unchanged), optimizer_lora_only=bool(opt_only_lora), n_modules=len(names),
-               all_attn1=all("attn1" in n for n in names), n_params=int(n_par), grads_finite=grads_finite,
+               n_attn1=sum("attn1" in n for n in names), any_attn2=any("attn2" in n for n in names),
+               n_other_ok=sum(("resnets" in n or "samplers" in n) for n in names if "attn1" not in n), n_params=int(n_par), grads_finite=grads_finite,
                grads_nonzero=grads_nonzero, n_grad_calls=len(cap["grads"]), updates_finite=upd_finite,
                updates_nonzero=upd_nonzero, effect_s1_vs_s0=float((e1 - e0).abs().mean()),
                zeroed_equals_s0=bool(torch.equal(ez, e0)), reload_exact=reload_exact, sign_plus_is_blur=sign_ok,
@@ -139,7 +142,7 @@ def ours(w):
 
 
 def passed(r):
-    return (r["backbone_unchanged"] and r["optimizer_lora_only"] and r["n_modules"] == 64 and r["all_attn1"]
-            and r["n_params"] == 399360 and r["grads_finite"] and r["grads_nonzero"] and r["updates_finite"]
+    return (r["backbone_unchanged"] and r["optimizer_lora_only"] and r["n_modules"] == 150 and r["n_attn1"] == 64
+            and not r["any_attn2"] and r["n_other_ok"] == 86 and r["n_params"] == 2906880 and r["grads_finite"] and r["grads_nonzero"] and r["updates_finite"]
             and r["updates_nonzero"] and r["effect_s1_vs_s0"] > 0 and r["zeroed_equals_s0"] and r["reload_exact"]
             and r["sign_plus_is_blur"] and r["s0_max"] == 0 and r["s1_mean"] > 0)
