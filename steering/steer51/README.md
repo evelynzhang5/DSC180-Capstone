@@ -1223,3 +1223,11 @@ Changes: (1) the λ = 0 smoke check becomes mean |Δ| ≤ 0.5, the tolerance of 
 C_f2 — F2's stored g3 output, scored like the arms; A0 vs C_f2 outcome flips measure run-to-run noise alone and are
 reported next to every arm comparison. Nothing else changes.
 
+### G2 amendment 2 (Nov 29, 21:37 stop at scene 15/21; only reproduction-check values were read, no metric)
+The run stopped on x05 under the rule "A0 vs F2's stored g3 output, mean |Δ| ≤ 0.5". Check values on the 15 scenes
+run: references reproduce exactly (0.0 in all); A0 vs F2 mean |Δ| 0.09–0.41 in 14 scenes and **0.71 on x05** (max
+pixel |Δ| 22–215). This is the run-to-run non-determinism of guided sampling (amendment 1), which varies by scene more
+than the single smoke scene suggested; 0.5 was set from that one scene. Change: the reference check stays a stop rule
+(unguided sampling is deterministic); A0 vs F2 becomes a reported diagnostic, with its effect on outcomes measured by
+the C_f2 control. Scenes s01–x04 are kept; x05 (saved without scores) is regenerated on resume. Nothing else changes.
+

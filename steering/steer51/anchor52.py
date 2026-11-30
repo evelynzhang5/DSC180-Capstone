@@ -166,7 +166,7 @@ def main():
     cases = [(s, c) for s in ("select", "test") for c in E.scenes(s)[0]]
     assert len(cases) == 21, len(cases)
     for i, (split, cid) in enumerate(cases):
-        if cid in res["scenes"]:
+        if "scores" in res["scenes"].get(cid, {}):
             continue
         if L.left("G2") <= 0:
             log("budget reached; remaining scenes recorded as incomplete")
@@ -193,10 +193,10 @@ def main():
         rec = dict(split=split, prompt=man["prompt"], seed=man["seed"],
                    checks=dict(ref_vs_stored=float(np.abs(ref - y).mean()), a0_vs_f2=float(np.abs(a0 - f2).mean()),
                                a0_vs_f2_max=float(np.abs(a0 - f2).max())))
-        if rec["checks"]["a0_vs_f2"] > 0.5 or rec["checks"]["ref_vs_stored"] > 0.5:
+        if rec["checks"]["ref_vs_stored"] > 0.5:          # amendment 2: a0_vs_f2 is reported, not a stop rule
             res["scenes"][cid] = rec
             store.write_text(json.dumps(res, indent=1, default=float))
-            raise SystemExit(f"{cid}: A0 does not reproduce F2's stored g3 output or the stored reference")
+            raise SystemExit(f"{cid}: the unsteered run does not reproduce the stored reference")
         rec["scores"] = {}
         for a, x in list(arms.items()) + [("C_vae", ctrl), ("C_f2", f2)]:
             s = P.score(y, x, R, al)
