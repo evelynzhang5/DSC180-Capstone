@@ -1,0 +1,128 @@
+{
+ "s01": {
+  "A": "A2_restore",
+  "B": "A0_none",
+  "C": "A3_post",
+  "D": "A1_latent"
+ },
+ "s02": {
+  "A": "A2_restore",
+  "B": "A3_post",
+  "C": "A1_latent",
+  "D": "A0_none"
+ },
+ "s03": {
+  "A": "A2_restore",
+  "B": "A0_none",
+  "C": "A1_latent",
+  "D": "A3_post"
+ },
+ "s04": {
+  "A": "A0_none",
+  "B": "A2_restore",
+  "C": "A1_latent",
+  "D": "A3_post"
+ },
+ "s05": {
+  "A": "A1_latent",
+  "B": "A2_restore",
+  "C": "A0_none",
+  "D": "A3_post"
+ },
+ "s06": {
+  "A": "A3_post",
+  "B": "A2_restore",
+  "C": "A0_none",
+  "D": "A1_latent"
+ },
+ "s07": {
+  "A": "A0_none",
+  "B": "A1_latent",
+  "C": "A2_restore",
+  "D": "A3_post"
+ },
+ "s08": {
+  "A": "A2_restore",
+  "B": "A0_none",
+  "C": "A3_post",
+  "D": "A1_latent"
+ },
+ "s09": {
+  "A": "A0_none",
+  "B": "A1_latent",
+  "C": "A3_post",
+  "D": "A2_restore"
+ },
+ "s10": {
+  "A": "A0_none",
+  "B": "A3_post",
+  "C": "A1_latent",
+  "D": "A2_restore"
+ },
+ "x01": {
+  "A": "A1_latent",
+  "B": "A3_post",
+  "C": "A2_restore",
+  "D": "A0_none"
+ },
+ "x02": {
+  "A": "A1_latent",
+  "B": "A3_post",
+  "C": "A0_none",
+  "D": "A2_restore"
+ },
+ "x03": {
+  "A": "A1_latent",
+  "B": "A0_none",
+  "C": "A3_post",
+  "D": "A2_restore"
+ },
+ "x04": {
+  "A": "A3_post",
+  "B": "A1_latent",
+  "C": "A2_restore",
+  "D": "A0_none"
+ },
+ "x05": {
+  "A": "A3_post",
+  "B": "A2_restore",
+  "C": "A1_latent",
+  "D": "A0_none"
+ },
+ "x07": {
+  "A": "A2_restore",
+  "B": "A3_post",
+  "C": "A0_none",
+  "D": "A1_latent"
+ },
+ "x08": {
+  "A": "A2_restore",
+  "B": "A0_none",
+  "C": "A3_post",
+  "D": "A1_latent"
+ },
+ "x09": {
+  "A": "A0_none",
+  "B": "A1_latent",
+  "C": "A2_restore",
+  "D": "A3_post"
+ },
+ "x10": {
+  "A": "A3_post",
+  "B": "A1_latent",
+  "C": "A0_none",
+  "D": "A2_restore"
+ },
+ "x11": {
+  "A": "A0_none",
+  "B": "A3_post",
+  "C": "A2_restore",
+  "D": "A1_latent"
+ },
+ "x12": {
+  "A": "A0_none",
+  "B": "A1_latent",
+  "C": "A2_restore",
+  "D": "A3_post"
+ }
+}

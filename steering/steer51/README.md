@@ -1231,3 +1231,70 @@ than the single smoke scene suggested; 0.5 was set from that one scene. Change: 
 (unguided sampling is deterministic); A0 vs F2 becomes a reported diagnostic, with its effect on outcomes measured by
 the C_f2 control. Scenes s01–x04 are kept; x05 (saved without scores) is regenerated on resume. Nothing else changes.
 
+## G2. Results (A30, Nov 29, 21:26–22:03 in two sessions; 0.28 GPU-h; written after the run): `outputs/steer51/d/anchor/`
+
+Checks: smoke passed (reference 0.0; self-anchoring 0.0; λ = 0 vs target51 mean 0.21, within the run-to-run noise).
+Every reference reproduced exactly. Noise control: A0 (fresh run) vs C_f2 (F2's stored run) — **0/21 outcome flips**,
+median |Δr| 0.003 px, so GPU non-determinism does not move any result below.
+
+### Primary: 3 px reached and subject and background preserved (21 development scenes; Wilson 95%)
+| arm | success | on target | subject OK | background OK | boundary flag | median r |
+|---|---|---|---|---|---|---|
+| A0 guided, no anchoring | 10/21 (28–68%) | 15 | 12 | 17 | 8 | 2.58 |
+| A1 latent anchoring (λ = 1, steps 34–49) | **3/21 (5–35%)** | 15 | **8** | 17 | 1 | 2.36 |
+| A2 guided + subject restored afterwards | 15/21 (50–86%) | 15 | 21 | 19 | 0 | 2.58 |
+| A3 post-processing | **21/21 (85–100%)** | 21 | 21 | 21 | 0 | 3.04 |
+| C VAE round trip of A3 (control) | 19/21 | 20 | 20 | 21 | 0 | 3.11 |
+| C_f2 F2's stored guided output (noise control) | 10/21 | 15 | 13 | 17 | 9 | 2.58 |
+
+Paired (exact McNemar; discordant counts): A1 vs A0 0–7 (p 0.016, **A1 worse**); A1 vs A2 0–12 (p 0.0005); A1 vs A3 0–18;
+A2 vs A3 0–6 (p 0.031).
+
+**Decision rule:** R1 (useful internal mechanism) **no**; R2 (no demonstrated benefit of anchoring during sampling over
+restoring afterwards) **yes**; R3 (subject fixed but background/boundary still changes) no; R4 (post-processing remains
+best) **yes**.
+
+### Why latent anchoring fails the criterion (region metrics, medians)
+| | interior DINO | interior HF log-ratio | interior SSIM | interior \|Δ\| | band \|Δ\| | background structure |
+|---|---|---|---|---|---|---|
+| A0 none | 0.956 | **+0.104** | 0.883 | 7.6 | 9.3 | 0.888 |
+| A1 latent | 0.995 | **−0.120** | 0.981 | 3.6 | 5.2 | 0.890 |
+| A2 restore | 1.000 | 0.000 | 1.000 | 0.0 | 3.6 | 0.895 |
+| A3 post | 1.000 | 0.000 | 1.000 | 0.0 | 4.5 | 1.000 |
+| C VAE | 0.974 | +0.022 | 0.895 | 6.3 | 9.3 | 0.944 |
+- A1 keeps the subject closer to the reference than any other generated image: DINO, SSIM and pixel change are better
+  than the VAE round-trip floor. It fails the subject check through the **softening** side of the high-frequency
+  test (below −0.065 in 13/21 scenes). The size is about half of G1's 1 px interior-softening case (−0.215): the anchored
+  subject latents are decoded next to blurred background latents, and the decoder carries that softness into the
+  subject's outer interior. So anchoring removes A0's texture gain but overshoots into mild softening.
+- A1 also reduces the boundary change (band |Δ| 9.3 → 5.2; boundary flag 8 → 1), and does not change delivered blur
+  materially (on target 15 = 15; median r 2.36 vs 2.58).
+- Matched delivered blur (|Δr| ≤ 0.5 px; secondary): A1–A0 and A1–A2 matched on 18/21 (unmatched: s06 2.31 vs 2.83;
+  s08 and x02 unmeasurable in both). On matched scenes A1 vs A2: interior HF −0.12 [−0.19, −0.03], interior |Δ| +3.3
+  [+1.6, +5.5], band |Δ| +2.3 [+1.2, +3.8]; background structure no difference. A2–A3 matched on only 10/21: the
+  guided arms deliver less blur than post-processing (unmatched list in `g2_report.json`).
+
+### Blinded visual review (512 px + 1:1 subject crops; labels committed before unblinding, `visual.json`)
+| arm | V0 none | V1 subject change | V2 scene change | V3 artifact |
+|---|---|---|---|---|
+| A0 none | 10 | 10 | 2 | 1 |
+| A1 latent | 20 | 0 | 1 | 0 |
+| A2 restore | 20 | 1 | 1 | 0 |
+| A3 post | 19 | 2 | 0 | 0 |
+- **Visual and metric disagree on A1:** 17 A1 images judged unchanged fail the metric (the softening is not visible
+  at this resolution). Visually, anchoring and restoration both remove A0's subject changes (10 → 0 / 1).
+- The reviewer's false-alarm rate is visible in A3, whose subject interior is identical to the reference by
+  construction: 2/21 V1 (s02, x07). A2's V1 (s06) is on pumpkins outside the subject mask.
+
+### Interpretation (scoped: SD 1.5, F3 guidance, λ = 1 anchoring at steps 34–49, these 21 reused scenes)
+- **Answer to G2's question: no.** Preserving the subject during sampling (latent anchoring) did not work better than
+  restoring it afterwards: under the frozen criterion restoration wins 12–0; on the metrics both keep the subject far
+  better than no anchoring, restoration exactly, anchoring with mild measured softening.
+- Anchoring's real advantages are smaller boundary change than unanchored guidance and no visible subject change;
+  restoration has those too (band |Δ| 3.6, the lowest of the generated arms).
+- **Post-processing remains best** (21/21; even after a VAE round trip 19/21). The guided arms' remaining gap is
+  delivered blur: only 15/21 reach 3 px, with median 2.4–2.6 px. Restoration cannot fix that.
+- Not tested: λ < 1 or a shorter anchoring window (which might trade the softening against texture gain), anchoring
+  with a dilated or eroded latent mask, attention injection. Any of these would be a new frozen run; these 21 scenes
+  are development data and a chosen configuration would still need fresh-scene confirmation.
+

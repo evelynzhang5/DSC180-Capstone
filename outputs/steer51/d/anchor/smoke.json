@@ -1,0 +1,7 @@
+{
+ "case": "t01a",
+ "ref_vs_stored": 0.0,
+ "self_anchor_vs_ref": 0.0,
+ "lam0_vs_target51_mean": 0.21167627970377603,
+ "lam0_vs_target51_max": 54.0
+}
