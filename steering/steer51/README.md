@@ -1342,3 +1342,42 @@ restorations; guidance-off reproduction of the reference (21/21 exact); unchange
 - Plug-and-Play attention injection stays deferred until a remaining failure it could plausibly address is
   identified.
 
+## G2b. Results (A30, Nov 30, 07:51–08:15; 0.40 GPU-h; written after the run): `outputs/steer51/d/anchor/grid.json`, `g2b_report.json`
+
+**Implementation controls (t01a, t01b, t02a): all exactly 0.0.** Guidance off and anchoring off reproduces the reference;
+an unsteered run anchored to itself is unchanged; full-image anchoring with g3 guidance reproduces the unsteered
+trajectory (max |Δz| 0) and final image.
+
+| configuration | success /21 | on target | subject OK | background OK | boundary flag | median r |
+|---|---|---|---|---|---|---|
+| A0 none η 0.009 / 0.018 / 0.036 | 10 / 9 / 7 | 15 / 17 / 17 | 12 / 11 / 10 | 17 / 17 / 16 | 8 / 13 / 16 | 2.58 / 2.76 / 2.81 |
+| A1 latent η 0.009 / 0.018 / 0.036 | 3 / 2 / 3 | 15 / 15 / 17 | 8 / 7 / 6 | 17 / 16 / 16 | 1 / 2 / 2 | 2.36 / 2.68 / 2.74 |
+| A2 restore η 0.009 / 0.018 / 0.036 | 15 / **16** / 15 | 15 / 17 / 17 | 21 / 21 / 21 | 19 / 18 / 17 | 0 / 0 / 0 | 2.58 / 2.76 / 2.81 |
+| A3 post-processing | **21** | 21 | 21 | 21 | 0 | 3.04 |
+
+- **Selected for fresh confirmation** (frozen rule, development data): A0 η 0.009, A1 η 0.036 (tie on 3 successes broken
+  by |r − 3|), A2 η 0.018.
+- More guidance raises delivered blur slightly (median 2.58 → 2.81 px; on target 15 → 17) but costs subject and
+  boundary preservation without anchoring (boundary flag 8 → 16).
+- **Matched blur (secondary; 19 matched scenes, s08 and x02 unmeasurable everywhere):**
+  - Q1, anchoring vs unanchored guidance at comparable blur: subject OK 3 vs 7 discordant (p 0.34). **No.**
+  - Q2, anchoring vs restoration: 0 vs 14 (p 0.0001). **No: no demonstrated advantage for this anchoring
+    configuration.**
+- **Reference-assisted** (per scene, the η closest to 3 px; not a practical controller): A0 8, A1 3, A2 15 of 21.
+
+### Disputed subject changes (G2 at g3; blinded 2× crops, labels committed before unblinding: `disputed/labels.txt`)
+13 scenes where A1 looked unchanged but failed the subject metric, each shown next to the reference with A2 (subject
+interior pixel-identical to the reference) as the decoy:
+- A1 called softer and the decoy the same: 2 (s02, s04; metric −0.43, −0.22).
+- Both called softer: 3 (x03, x05, x08). Both the same: 7. Decoy alone called softer: 1 (x10).
+- **Limitation:** the crop windows extended beyond the eroded interior into blurred surroundings, so the decoy was
+  called softer in 5/13 despite an identical interior. The check confirms visible softening only where the metric is
+  strongest; elsewhere the measured softening is not distinguishable by eye at 2×. Thresholds unchanged.
+
+### Reading
+Latent anchoring at λ = 1 (steps 34–49) does not improve subject preservation over unanchored guidance at
+comparable blur, and output restoration is better at every strength tested. A learned or explicit internal
+mechanism has not shown an advantage on this masked-blur task. Repeating this anchoring unchanged is not
+recommended. Fresh-scene confirmation of the selected configurations is optional; the comparison it would confirm
+(restoration ≥ anchoring) is already one-sided on development data.
+

@@ -1,0 +1,54 @@
+{
+ "s01": {
+  "P": "A1_latent",
+  "Q": "A2_restore"
+ },
+ "s02": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ },
+ "s04": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ },
+ "s06": {
+  "P": "A1_latent",
+  "Q": "A2_restore"
+ },
+ "s07": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ },
+ "s08": {
+  "P": "A1_latent",
+  "Q": "A2_restore"
+ },
+ "x03": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ },
+ "x05": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ },
+ "x08": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ },
+ "x09": {
+  "P": "A1_latent",
+  "Q": "A2_restore"
+ },
+ "x10": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ },
+ "x11": {
+  "P": "A1_latent",
+  "Q": "A2_restore"
+ },
+ "x12": {
+  "P": "A2_restore",
+  "Q": "A1_latent"
+ }
+}
