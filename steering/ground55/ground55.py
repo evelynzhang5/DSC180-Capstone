@@ -20,6 +20,7 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "steering" / "steer51"))
 import target51 as T  # noqa: E402
 import pres52 as Pm    # noqa: E402
+import prompts51       # noqa: E402
 import numpy as np     # noqa: E402
 import torch           # noqa: E402
 import torch.nn.functional as F  # noqa: E402
@@ -36,6 +37,8 @@ CAP = float(os.environ.get("G55_CAP", "1.0"))
 N.CAP, N.CAP_TOTAL, N.RESERVE = dict(G55=CAP), CAP, 0.0
 STORE = os.environ.get("G55_STORE", "gpu")
 CHECK1_MEAN = float(os.environ.get("G55_CHECK1_MEAN", "0"))
+# amendment 3 (A5000): regions recomputed on the same-run reference with the round-48 pipeline (metrics48.regions)
+REGEN = os.environ.get("G55_REGIONS", "stored") == "regen"
 WIN = {"W60": set(range(0, 30)), "Wall": set(range(0, 50))}
 MS = (1.0, 2.0)
 ALL = list(range(50))
@@ -189,6 +192,16 @@ def main():
         y = ref  # amendment 1: score against the same-GPU reference (equal to the stored one on the planned A30)
         od = OUT / "img" / cid
         od.mkdir(parents=True, exist_ok=True)
+        if REGEN:
+            noun = {c: n for c, _, n, _ in prompts51.cases(split)}[cid]
+            Ro = R
+            R = E.Mx.regions(ctx.M, ref, noun)
+            E.Mx.save_regions(od / "regions.npz", R)
+            al = torch.from_numpy(E.Mx.feather(R["subject"])[..., 0]).float().to(E.DEV)
+            a, b = Ro["subject"].astype(bool), R["subject"].astype(bool)
+            rec["regions"] = dict(noun=noun, subj_area=float(R["subj_area"]), bg_area=float(R["bg_area"]),
+                                  subj_iou_vs_stored=float((a & b).sum() / max((a | b).sum(), 1)),
+                                  n_tiles=len(R["tiles"]), thr=R["thr"])
         Image.fromarray(ref.astype(np.uint8)).save(od / "reference.jpg", quality=90)
         for (a, m, w), name in zip(arms, names):
             if name in rec["scores"]:

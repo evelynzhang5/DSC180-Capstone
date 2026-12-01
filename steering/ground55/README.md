@@ -150,3 +150,30 @@ Kept from amendment 1: scoring against the same-run reference (identical to the 
 passes exactly), the per-scene reference-vs-stored difference, the GPU name, and the saved reference image. The
 1080 Ti session's 0.44 GPU-h is reported separately and does not count against the A30 budget (separate ledger on
 home storage).
+
+## Amendment 3 (Nov 30, 2026, ~20:45; no scored output exists): RTX A5000 with regenerated references and regions
+
+**A5000 check session (n30, 20:28–20:29, 0.016 GPU-h; set aside as `outputs/ground55_a5000_checks/`):** checks 2–4
+pass (recording max 0; self-grounding mean 0.07 / 0.17 / 0.14, max 3 / 13 / 7; NA-RFM with processors max 0). Check 1
+fails: mean |Δ| to the stored A30 images 2.72 / 3.02 / 0.57, max 212 / 174 / 87. Together with the 1080 Ti session
+this shows the stored scene data reproduces exactly only on an A30; the grounding implementation is correct on both
+other GPUs.
+
+**User decision: run on the A5000 instead of waiting for the cordoned A30s.** Changes (launcher
+`ground55_a5000.sh`):
+1. **GPU:** RTX A5000 (24 GB), medium class, home storage. Reference Q/K stay on the GPU; budget 1.0 GPU-h.
+2. **References:** every scene's reference is the unsteered generation regenerated in the recording run on the
+   A5000 (already the scoring reference since amendment 1).
+3. **Regions:** subject, interior, background and texture tiles are **recomputed on that reference** with the same
+   pipeline study 3 used to make them (`metrics48.regions`, CLIPSeg with the scene's noun + Depth Anything, same
+   thresholds). Saved per scene as `img/<scene>/regions.npz`. Reported per scene: subject IoU against the stored A30
+   regions, subject and background areas, threshold and tile count.
+4. **Check 1** (reference vs stored A30 image) is reported, not a stop rule. Same-GPU exactness is still required by
+   check 2 (two independent unsteered runs, one recording, identical to max 0) and check 4.
+5. **Scenes:** the same 21 eligible scenes as frozen (eligibility was decided on the stored A30 data and is not
+   re-decided). A scene whose regenerated regions fall below the eligibility areas (subject < 0.005 or background <
+   0.02) stays in every denominator and is reported.
+
+**Unchanged:** arms, grid, preservation thresholds (calibrated in study 3 G1 and applied as fixed numbers), the
+3 px target and tolerance, and the decision rule. The preservation thresholds were calibrated on A30 images; applying
+them to A5000 images is an assumption, noted here.
