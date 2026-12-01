@@ -215,9 +215,13 @@ lookup now strips `|None`. No threshold or rule changed.
 - **R2 (grounding suppresses the edit): no, as defined.** Preservation of subject and background together is
   0–3/21, far from the ≥ 15/21 the reading requires, and median r is above 1 px.
 - **R3 (no blur-specific benefit): yes, at every (m, window).** N + G vs R + G: joint success 0 vs 0 (p = 1);
-  on target 2 vs 1, 2 vs 2, 3 vs 1, 5 vs 2 (exact McNemar p ≥ 0.25). Unadjusted; no adjustment could change a null.
-- **Reading: grounding does not rescue NA-RFM in this untrained adaptation**, and the learned direction is not shown
-  to matter given grounding.
+  on target 2 vs 1, 2 vs 2, 3 vs 1, 5 vs 2 (exact McNemar p ≥ 0.25, unadjusted). **We found no statistically
+  significant blur-specific advantage over matched random directions.** With 21 scenes this does not establish that
+  the two are equivalent.
+- **Reading:** grounding substantially preserves background layout, but it does not turn the tested NA-RFM
+  intervention into selective background blur. Subject texture still changes, and no setting meets all three
+  requirements (on target, subject preserved, background preserved). This answers the frozen-model version of the
+  question; it does not establish what Bokeh Diffusion's fine-tuning contributes.
 
 **What the outputs show** (`results/grid55.jpg`, 5 scenes):
 - **Grounding alone is nearly a no-op** (mean |Δ| 0.1–0.2; 21/21 preserved), as the self-grounding check predicted.
@@ -228,11 +232,12 @@ lookup now strips `|None`. No threshold or rule changed.
   The subject check fails mainly on **subject high-frequency detail** (median int_hf −0.14 to −0.24, threshold
   −0.065) while subject DINO (0.97–0.98) and SSIM (0.86–0.91) pass: the subject is softened along with the
   background rather than kept sharp.
-- **The random direction behaves the same** under grounding (R + G Wall: background ok 20/21, subject ok 4/21, r 1.08).
-  Given the learned noise-alignment term (round 48 caveat), the learned activation direction adds nothing measurable.
+- **The random direction gives similar counts** under grounding (R + G Wall: background ok 20/21, subject ok 4/21,
+  r 1.08). We found no statistically significant blur-specific advantage for the learned direction over the matched
+  random direction (which keeps the learned noise-alignment term, round 48 caveat).
 
 **Interpretation (not tested here):** grounding constrains layout, as intended, but what NA-RFM contributes under it
-looks like a mild whole-image softening that the random direction produces equally. That fits the earlier
+looks like a mild whole-image softening, and the random direction produces similar counts. That fits the earlier
 random-control results: the open problem is the blur intervention, not only preservation.
 
 **Scope:**
@@ -243,9 +248,10 @@ random-control results: the open problem is the blur intervention, not only pres
   images.
 - 21 development scenes; no confirmation round is warranted (R1 not met).
 
-**Next (proposal order):** the explicit-target guidance + grounding comparison, to separate "the preservation
-mechanism is insufficient" from "the NA-RFM blur signal is weak". Explicit guidance did add blur in study 3 (10/21
-passing alone on these scenes). This needs its own frozen plan.
+**Status:** development experiment, 21 scenes, untrained adaptation of grounding. No confirmation round (R1 not met).
+
+**Next:** study 6 (`q2-ground56`), explicit-target guidance + grounding, as a diagnostic: does grounding improve a
+blur intervention that already works (explicit guidance passed 10/21 alone on these scenes in study 3)?
 
 **Cost:** 0.38 GPU-h on the A5000 (median 5.4–5.6 s per grounded image vs 4.9 s for N alone, i.e. ~12% for
 grounding). Earlier sessions: 1080 Ti checks 0.44 GPU-h, A5000 checks 0.016 GPU-h.
