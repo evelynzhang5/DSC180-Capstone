@@ -53,6 +53,7 @@ criteria, not one ranking.
 | Explicit-target guidance (guide toward the post-processed image) | Feasible: 15/32 fresh scenes under the repaired criterion (20/32 under the old one); post-processing 32/32 | `q2-steer50` |
 | Keeping the subject during sampling vs restoring it afterwards (21 dev scenes) | Guidance alone 10/21, latent anchoring 3/21, restoring the subject afterwards 15/21, post-processing 21/21 | `q2-steer50` |
 | Learned blur sliders (Concept Sliders LoRA, two training sets) | Almost no joint successes; stronger sliders change the whole image | `q2-slider54` |
+| NA-RFM + grounded self-attention (untrained adaptation of Bokeh Diffusion's grounding on frozen SD 1.5; development experiment, 21 scenes) | Grounding keeps the background layout (background preserved 19–20/21 vs 0/21 without it), but blur stays at about 1.1–1.3 px and the subject softens: 0/21 meet all three requirements in every setting. No statistically significant blur-specific advantage over matched random directions | `q2-ground55` |
 
 Supporting work on *editing existing images* with BokehDiff, not generation-time steering:
 - **Blur calibration:** hitting a requested blur rose from 33% to 73% on 21 fresh scenes. Code in
@@ -62,16 +63,25 @@ Supporting work on *editing existing images* with BokehDiff, not generation-time
 
 ## The open issue
 
-We don't know whether steering fails because **the intervention changes scene structure along with blur**, which
-would mean a preservation mechanism could help, or because **the learned direction is simply a weak blur
-intervention**, which would mean nothing downstream can fix it. The random-direction controls point toward the second.
+Steering could fail because **the intervention changes scene structure along with blur**, which a preservation
+mechanism could fix, or because **the tested NA-RFM direction is simply a weak blur intervention**, which nothing
+downstream can fix.
+
+Study 5 narrowed this. Grounded attention removed most of NA-RFM's scene redraw, but what was left was a mild
+whole-image softening (about 1 px of background blur, subject texture reduced), with similar counts for a random
+direction. So preservation alone did not produce selective background blur. That answers the frozen-model version of
+the question only: it does not show what Bokeh Diffusion's fine-tuning contributes.
 
 ## Next step
 
-**Study 5 (`q2-ground55`, plan frozen, waiting for a GPU):** add Bokeh Diffusion's grounded self-attention to NA-RFM on
-frozen SD 1.5. This is an untrained adaptation of their mechanism.
-- **Arms:** unsteered, grounding only, NA-RFM only, NA-RFM + grounding, random direction + grounding.
-- **Judged on:** target blur plus preservation over all 21 development scenes.
+**Study 6 (`q2-ground56`): explicit-target guidance + grounding, as a diagnostic.** Explicit guidance already adds
+blur (10/21 alone in study 3), so it tests whether grounding improves a blur intervention that works.
+- **Arms:** unguided reference, grounding only, explicit guidance, guidance + grounding, guidance + final subject
+  restoration, direct post-processing.
+- **Judged on:** preservation at matched delivered blur, with unmeasurable scenes kept in the denominator.
+- **Readings:** if grounding helps guidance, the NA-RFM blur intervention is the limiting part; if it reduces blur or
+  softens subjects again, the preservation mechanism needs work; if it can't beat restoring the subject afterwards,
+  internal preservation has shown no benefit for this task.
 
 After that, the open question is how much Bokeh Diffusion's capability depends on fine-tuning. Details are in
 [proposal.md](proposal.md).
@@ -88,7 +98,8 @@ Each branch has its own README with the frozen plan, any amendments, full result
 | `q2-glass49` | Inventory of real glass scenes in RealBokeh for a transparency test | Paused |
 | `q2-steer50` | Round 50 (intervention components) and study 3 (predictor audit, explicit-target guidance, preservation criterion, subject anchoring) | Done |
 | `q2-slider54` | Study 4: learned blur sliders (Concept Sliders) | Done: fails |
-| `q2-ground55` | Study 5: NA-RFM + grounded self-attention | Plan frozen; not yet run |
+| `q2-ground55` | Study 5: NA-RFM + grounded self-attention (untrained adaptation; development experiment) | Done: layout kept, no selective background blur |
+| `q2-ground56` | Study 6: explicit-target guidance + grounding | Plan being frozen |
 
 Earlier rounds, before round 48, live in the previous repository, `dsc180-diffusion-steering`, one branch per round.
 A summary is in [docs/findings.md](docs/findings.md).
