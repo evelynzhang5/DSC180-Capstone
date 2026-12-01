@@ -40,6 +40,35 @@ target of **3 px added background blur**.
 
 These are separate experiments with different inputs and evaluation stages, **not a single numerical ranking**.
 
+### The trade-off we keep hitting
+
+Round 48 (10 development scenes, branch `q2-pareto48`) shows the problem most directly. Every steering configuration
+we tried fell into one of two failures:
+- **Scene kept, too little blur.** Steering only in the last third of the steps preserved the scene (10/10 at
+  NA-RFM m 0.5) but added about 1 px of background blur instead of 3 (0/10 on target).
+- **Blur by redrawing the scene.** Steering on every step reduced background detail, but by generating a different
+  picture: the dog is reframed, the cat changes pose, the old man becomes a different person. 0/10 were preserved,
+  and the blur could not even be measured against the reference.
+
+![Round 48 steering examples](figures/round48_steering_grid.jpg)
+
+*Each row is one prompt and seed. Columns: the unsteered image; NA-RFM and TFG guidance in the last third of the
+steps; NA-RFM and TFG on all steps; SD + BokehDiff, which edits the finished image. Under each image, `r` is the
+added background blur in px (target 3), `sc` is scene change against the reference, and `P` marks an image that
+passed the preservation check.*
+
+![Blur accuracy and background detail vs scene change](figures/round48_tradeoff.png)
+
+*Each point is one configuration; lower-left is better. Late-step configurations stay low (scene change about
+0.05–0.12) but miss the target by about 2 px. Early and all-step configurations remove background detail only with
+scene change of 0.4–0.57. No steering configuration approaches BokehDiff (green). Post-hoc blur (black) has zero scene
+change by construction, because it is built from the same reference the measure compares against, so it is an upper
+anchor rather than a competitor.*
+
+At the all-steps setting, a random direction of the same size responded as often as the learned one (8/10 vs 7/10)
+with less scene change. That random arm kept the learned noise-alignment term, so it shows only that the learned
+direction added nothing given that term.
+
 We also improved BokehDiff's blur calibration and investigated transparent-layer separation. That is supporting work
 on editing existing images, not evidence about generation-time steering.
 
