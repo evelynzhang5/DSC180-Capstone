@@ -121,3 +121,39 @@ checked before launch.
   for the latent probes (study 10's latent code, which never ran, had the same pattern); every Jacobian product is
   checked to be finite (non-finite values stop the run with a named error); singular-value ordering uses a float64
   eigendecomposition of the small p × p Gram matrix instead of an SVD of the tall matrix (same right singular vectors).
+
+## Results (A5000, 0.30 GPU-h; `outputs/proj511/proj511.json`): stopped at the pilot, D2 failed
+
+**Checks passed:** v = 0 reproduces the reference exactly; per-step and constant application of d agree exactly;
+UNet and VAE frozen after a decoded backward pass; projection exact (max |Uᵀ P d| ≤ 1.1e-8) and norm matching exact
+(≤ 6e-8).
+
+**Pilot decisions (t03a–t06a), made mechanically as frozen:**
+- **D1 → latent-region basis.** One decoded-subject basis step took 35 s, so the decoded basis for 12 scenes × 33 steps
+  would need ≈ 3.9 GPU-h (+ 0.18 h of samples) against 1.70 h left. The latent-region basis took ≈ 255 s per scene.
+- **D2 failed.** Immediate decoded subject response of the projected direction relative to the original,
+  ‖J_dec P d‖ / ‖J_dec d‖, median over steps 17–49 (min–max across steps):
+
+| Scene | rank 8 | rank 32 | retained norm ‖P₃₂ d‖ |
+|---|---|---|---|
+| t03a | 0.85 (0.49–1.16) | **0.74** (0.34–0.96) | 0.999 |
+| t04a | 0.91 (0.80–0.98) | **0.73** (0.63–0.99) | 0.998 |
+| t05a | 0.92 (0.69–1.17) | **0.82** (0.67–1.04) | 0.999 |
+| t06a | 0.93 (0.80–0.99) | **0.87** (0.72–0.99) | 0.999 |
+
+  Criterion: median ≤ 0.5 at rank 32 in ≥ 3/4 scenes; 0/4 met it. **D3** (fit) would have passed (0.75 h needed).
+- **Evaluation (t07a–t14a) was not run.** No full-sampling blur or preservation result exists for this study.
+
+### Reading (bounded to the tested configuration)
+- **A latent-region projection of rank ≤ 32 does not protect the decoded subject even locally:** it removes 13–27 % of
+  the RFM direction's immediate effect on decoded subject pixels at rank 32 (7–15 % at rank 8), while keeping 99.8–99.9 %
+  of the direction's norm. The part removed is a small, high-gain component; most of the direction's subject effect lies
+  outside the top-32 latent subject-sensitive directions, or reaches decoded subject pixels through latent locations
+  outside the latent subject mask (the decoder mixes neighbouring latents).
+- So in this configuration the question "does blur survive protection?" could not be reached: the protection itself did
+  not hold. Per the frozen plan this is the "local protection fails" outcome, not evidence about blur retention or RFM
+  specificity.
+- **Not tested:** a decoded-pixel basis (≈ 3.9 GPU-h at this resolution, over the cap), ranks above 32, other hooks.
+- A reporting limitation: the projected-random ratios are relative to the original RFM direction's response (0.53–0.77
+  at rank 32), not to the unprojected random direction's, so they are not a measure of how much protection removes
+  from the random direction; they are reported but not interpreted.
