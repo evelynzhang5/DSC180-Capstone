@@ -30,7 +30,8 @@ E, N = T.E, T.N
 C = N.C
 OUT = REPO / "outputs" / "ground55"
 N.OUT = OUT
-N.CAP, N.CAP_TOTAL, N.RESERVE = dict(G55=1.0), 1.0, 0.0
+N.CAP, N.CAP_TOTAL, N.RESERVE = dict(G55=2.0), 2.0, 0.0   # amendment 1: 1.0 -> 2.0 GPU-h (1080 Ti)
+STORE = os.environ.get("G55_STORE", "cpu")  # amendment 1: reference Q/K kept in pinned CPU memory
 WIN = {"W60": set(range(0, 30)), "Wall": set(range(0, 50))}
 MS = (1.0, 2.0)
 ALL = list(range(50))
@@ -57,12 +58,15 @@ class GroundProc(AttnProcessor2_0):
         c = self.ctl
         if c.mode == "record" and hidden_states.shape[0] == 2:
             h = hidden_states[1:2]
-            c.store[(c.k, self.name)] = (attn.to_q(h), attn.to_k(h))
+            q, k = attn.to_q(h), attn.to_k(h)
+            if STORE == "cpu":
+                q, k = q.cpu().pin_memory(), k.cpu().pin_memory()
+            c.store[(c.k, self.name)] = (q, k)
         elif c.mode == "ground" and c.k in c.window:
             out = out.clone()
             for r in c.rows:
                 h = hidden_states[r:r + 1]
-                q, kref = c.store[(c.k, self.name)]
+                q, kref = (x.to(h.device, non_blocking=True) for x in c.store[(c.k, self.name)])
                 ke, ve = attn.to_k(h), attn.to_v(h)
                 kk, vv = torch.cat([ke, kref], 1), torch.cat([ve, ve], 1)
                 hd = kk.shape[-1] // attn.heads
@@ -119,7 +123,7 @@ def checks(ctx, ctl):
         c = gen(ctx, ctl, m["prompt"], m["seed"], mode="ground", window=ALL)
         nf = narfm_cfg(ctx, 1.0, "learned")
         n1 = gen(ctx, ctl, m["prompt"], m["seed"], nf)
-        out.append(dict(case=cid, off_vs_stored_max=float(np.abs(a - y).max()), record_vs_off_max=float(np.abs(b - a).max()),
+        out.append(dict(case=cid, off_vs_stored_max=float(np.abs(a - y).max()), off_vs_stored_mean=float(np.abs(a - y).mean()), record_vs_off_max=float(np.abs(b - a).max()),
                         self_ground_mean=float(np.abs(c - a).mean()), self_ground_max=float(np.abs(c - a).max()),
                         narfm_with_procs=n1))
     return out
@@ -146,7 +150,8 @@ def main():
         ch = checks(ctx, ctl)
         for c in ch:
             c["narfm_procs_vs_plain_max"] = float(np.abs(c.pop("narfm_with_procs") - ref_n[c["case"]]).max())
-        ok = all(c["off_vs_stored_max"] == 0 and c["record_vs_off_max"] == 0 and c["self_ground_mean"] <= 0.5
+        # amendment 1: check 1 is cross-GPU (stored refs from an A30): mean |delta| <= 2.0, max reported
+        ok = all(c["off_vs_stored_mean"] <= 2.0 and c["record_vs_off_max"] == 0 and c["self_ground_mean"] <= 0.5
                  and c["narfm_procs_vs_plain_max"] == 0 for c in ch)
         res["checks"], res["checks_passed"] = ch, ok
         store.write_text(json.dumps(res, indent=1, default=float))
@@ -175,8 +180,12 @@ def main():
         y = np.asarray(Image.open(d / "final.png").convert("RGB")).astype(np.float64)
         ref = gen(ctx, ctl, man["prompt"], man["seed"], mode="record")
         rec["ref_vs_stored_max"] = float(np.abs(ref - y).max())
+        rec["ref_vs_stored_mean"] = float(np.abs(ref - y).mean())
+        rec["gpu"] = torch.cuda.get_device_name(0)
+        y = ref  # amendment 1: score against the same-GPU reference (equal to the stored one on the planned A30)
         od = OUT / "img" / cid
         od.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(ref.astype(np.uint8)).save(od / "reference.jpg", quality=90)
         for (a, m, w), name in zip(arms, names):
             if name in rec["scores"]:
                 continue

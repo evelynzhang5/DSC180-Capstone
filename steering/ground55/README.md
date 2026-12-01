@@ -99,3 +99,29 @@ Also reported:
   (estimate ≈ 0.65). Incomplete configurations are recorded.
 - Inference cost per image is reported: grounding adds Q/K storage, about 2.3 GB of GPU memory per scene, and the
   extra attention.
+
+## Amendment 1 (Nov 30, 2026, ~20:10, before any output): GTX 1080 Ti
+
+**Why.** The A30 pod (`-v a30 -l gpu-class=medium`) sat Pending for about 7.5 h: "0/39 nodes are available" on every
+scheduling attempt. The user chose to run on a GTX 1080 Ti (11 GB) instead. Nothing had run, so no output informs any
+change below.
+
+**Changes.**
+1. **GPU and storage:** GTX 1080 Ti, course workspace (`-W DSC180A_FA26_001 -v 1080ti`). Code, `outputs/steer51/d`
+   and `outputs/pareto48L` are copied from home storage to the workspace; the workspace model cache already holds SD
+   1.5, DINOv2, CLIPSeg and Depth Anything. The GPU name is recorded per scene.
+2. **Reference Q/K storage:** kept in pinned CPU memory and copied to the GPU at each grounded call (`G55_STORE=cpu`),
+   because ~2.3 GB per scene on top of NA-RFM may not fit in 11 GB. A device copy is exact, so the arithmetic is
+   unchanged. Cost: ~140 MB per step of host-to-device transfer, about a second per image.
+3. **Scoring reference:** every output is scored against the reference regenerated **on the same GPU in the same run**
+   (the recording run), not the stored A30 image. On the planned A30 the two were required to be identical, so this
+   keeps the plan's intent (scene change caused by the intervention, not by the GPU). Scene regions and alignment still
+   come from the stored scene data.
+4. **Check 1 becomes cross-GPU:** the reference regenerated on the 1080 Ti must match the stored A30 image within
+   mean |Δ| ≤ 2.0 grey levels (max reported); exact equality is not expected across GPU architectures. Above 2.0 the
+   run stops before any scored generation (the stored regions may no longer fit). Every dev scene's mean and max
+   |Δ| to its stored image is reported. Checks 2–4 are unchanged (all same-GPU and exact, self-grounding ≤ 0.5).
+5. **Budget:** 1.0 → 2.0 GPU-h (the 1080 Ti is slower; the transfer adds a little). Incomplete configurations are
+   still recorded.
+
+Arms, grid, thresholds and the decision rule are unchanged.

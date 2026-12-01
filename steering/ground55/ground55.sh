@@ -1,5 +1,5 @@
 #!/bin/bash
-# Study 4 Stages A + B in one A30 pod session (repo root, home storage).
+# Study 5 in one pod session (repo root). Amendment 1: GTX 1080 Ti, course-workspace storage.
 stamp() { echo "== [$(date '+%F %T')] $*"; }
 export HF_HOME=$HOME/hf-cache HF_HUB_OFFLINE=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8
 export USE_TF=0 USE_TORCH=1 TRANSFORMERS_NO_TF=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
