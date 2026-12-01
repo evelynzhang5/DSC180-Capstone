@@ -79,17 +79,23 @@ None of this tests Bokeh Diffusion's trained model: grounding here is an untrain
 
 ## Next step
 
-**Larger training runs and learning-rate sweeps are paused.** Gradients reaching the direction show connectivity, not
-that they encourage the intended edit. Two small audits come first (plans to be frozen on their own branch):
+**Next milestone (deliberately small): on a few training scenes, produce actual whole-image blur through a learned
+intervention, without redrawing the scene.** Until that works, adding masks, grounding or more training data combines
+unresolved problems. Larger training runs and learning-rate sweeps are paused.
 
-1. **Objective audit** (tiny set, no training):
-   - score known outputs with the training loss: unchanged reference, exact blur target, partially blurred target,
-     damaged image; the exact target should score best, and its margin over doing nothing is measured;
-   - separate the background and subject losses (values and gradient magnitudes);
-   - take one small step along and against the gradient, finish sampling, and measure loss and actual blur;
-   - compare the short training continuation with full sampling for the same direction (training–inference mismatch).
-2. **Grounding audit:** normal attention, self-grounding and reference grounding on identical saved states, to locate
-   whether subject detail changes immediately through the attention modification or accumulates afterwards.
+| Stage | Goal | Work | Starts when |
+|---|---|---|---|
+| 1. Effective blur control | Whole-image blur from a learned activation intervention on a few training scenes, scene not redrawn | Audit the objective and the training–sampling mismatch (study 8, `q2-audit58`, running); then test checkpoints and timestep schedules separately. Activation steering is the main method; sliders are a parallel diagnostic only | now |
+| 2. Selective control | Background-only blur with the subject preserved | Add spatial restriction and test subject preservation; only then revisit grounding or a finer-resolution intervention | stage 1 works |
+| 3. Useful generalisation | Control on fresh scenes and at several requested blur levels | Confirmation against NA-RFM, matched random directions, explicit guidance, final subject restoration and post-processing | stage 2 works |
+
+**Study 8 (running):**
+1. **Objective audit** (tiny set, no training): score known outputs with the training loss; separate the background
+   and subject losses and their gradients; take one step along and against the gradient and finish sampling; compare
+   the training continuation with full sampling.
+2. **Grounding audit:** normal attention, self-grounding and reference grounding on identical saved states, to
+   locate whether subject detail changes immediately or accumulates (diagnostic for stage 2; grounding is not
+   revisited before then).
 
 Restoring the subject after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
 
