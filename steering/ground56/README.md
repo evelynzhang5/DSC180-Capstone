@@ -146,10 +146,12 @@ Selected (development rule): A0 η 0.009, AG η 0.018, A2 η 0.036.
 - **x03 sensitivity:** no reading changes without x03.
 
 **What this shows:**
-- **The preservation mechanism itself is a problem in this untrained adaptation.** On its own, grounding is a no-op
-  (21/21 preserved). Combined with an intervention that does deliver blur, it *softens the subject* (interior HF
+- **The tested grounding adaptation harms preservation even with a working blur intervention.** On its own,
+  grounding is a no-op (21/21 preserved). Combined with explicit guidance, it *softens the subject* **in the tested
+  configurations** (interior HF
   −0.36 to −0.62, against +0.08 to +0.10 for guidance alone) and damages the subject boundary (boundary flag 15–21/21).
-  Study 5 showed the same subject softening with NA-RFM. So that softening is not specific to the NA-RFM direction.
+  Study 5 showed the same subject softening with NA-RFM, so in these configurations it is not specific to the
+  NA-RFM direction: **NA-RFM is not the only bottleneck.**
 - In the images (`results/grid56.jpg`, 3 scenes; with queue 1's guidance-window variant), grounded outputs keep layout
   and look plausible, but the crab and meerkat are visibly softer than with guidance alone.
 - Guidance alone does not soften: its subject failures come from **added** high-frequency detail (median +0.10), as in
@@ -158,7 +160,9 @@ Selected (development rule): A0 η 0.009, AG η 0.018, A2 η 0.036.
 
 **Interpretation (not tested):** Eq. 11 takes queries from the reference but values from the edited run. When the
 edited run's background changes, reference queries can draw edited (blurred) values into subject positions, which
-would soften the subject. A trained model can learn to avoid this; this frozen adaptation cannot.
+would soften the subject. Whether the change arises immediately in the modified attention or accumulates over later
+steps is not tested here (next: grounding audit on identical saved states). A trained model might learn to avoid it;
+this run does not test that.
 
 **Scope:** untrained adaptation of Bokeh Diffusion's grounding on frozen SD 1.5 (all attn1 layers, conditional branch,
 Wall window); development scenes only. It does not test the trained Bokeh Diffusion model. Study 7 queue 1 adds
