@@ -89,6 +89,13 @@ unresolved problems. Larger training runs and learning-rate sweeps are paused.
 | 2. Selective control | Background-only blur with the subject preserved | Add spatial restriction and test subject preservation; only then revisit grounding or a finer-resolution intervention | stage 1 works |
 | 3. Useful generalisation | Control on fresh scenes and at several requested blur levels | Confirmation against NA-RFM, matched random directions, explicit guidance, final subject restoration and post-processing | stage 2 works |
 
+**Stopping rule for stage 1.** The audit is bounded: study 8, then **one** follow-up study on the training scenes
+(revised objective, checkpoints and timestep schedules tested separately), with its plan, grid and GPU cap (≤ 3 GPU-h)
+frozen before it runs. If that still cannot produce whole-image blur on the training scenes, **stop scaling this
+activation intervention.** The project then contributes by explaining the failure (what the objective, the sampling
+path and the hook do and do not allow) and by improving the BokehDiff applications (blur calibration, transparent-layer
+separation).
+
 **Study 8 (running):**
 1. **Objective audit** (tiny set, no training): score known outputs with the training loss; separate the background
    and subject losses and their gradients; take one step along and against the gradient and finish sampling; compare
