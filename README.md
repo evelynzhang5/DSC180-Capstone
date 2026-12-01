@@ -58,7 +58,7 @@ criteria, not one ranking.
 | Training the activation direction directly on image targets (4 train scenes, frozen generator) | Gate not passed: training loss fell while delivered blur also fell (1.4 → 0.4–1.0 px); the direction learned to change the scene less | `q2-steer57` |
 | Existing direction with a background mask in the hook, matched random controls (21 scenes) | At most 1/21 joint success; masking did not keep the change out of the subject; no strength had any validation success, so the selected strengths are not validated operating points | `q2-steer57` |
 | Final feasibility test: whole-image blur learned through the same activation parameterisation (4 training scenes; whole-image target matching, checked small steps, two initialisations, three timestep schedules; ≤ 3 GPU-h) | No arm met the frozen criterion (median delivered blur ≥ 2 px with ≥ 3/4 scenes measurable and preserved). Training loss fell below doing nothing, but delivered blur reached at most 1.08 px with ≥ 3/4 scenes measurable (1.66 px on 2/4, with 0/4 preserved, when steering from step 0). Stopping rule applied | `q2-blur59` |
-| Output-constrained RFM steering, step 1: validated preservation measure, then a free per-scene edit at the same hook as a feasibility upper bound (selective background blur, 4 training scenes) | Preservation measure validated (reference 12/12 preserved; background-only blur 1–5 px 60/60; whole-image blur and different-seed images 0/12). No per-scene edit succeeded (0/4; at most 1.20 px delivered while the loss fell below doing nothing), so the RFM-constrained parts (Jacobian protection, RFM subspace) were not run | `q2-rfm510` |
+| Output-constrained RFM steering, step 1: validated preservation measure, then a free per-scene edit at the same hook as a feasibility upper bound (selective background blur, 4 training scenes) | Preservation measure validated (reference 12/12 preserved; background-only blur 1–5 px 60/60; whole-image blur and different-seed images 0/12). No per-scene edit succeeded (0/4; at most 1.20 px delivered while the loss fell below doing nothing), so the RFM-constrained parts (Jacobian protection, RFM subspace) were not run under the frozen gate; a finite local search, not an exhaustive bound | `q2-rfm510` |
 
 Supporting work on *editing existing images* with BokehDiff, not generation-time steering:
 - **Blur calibration:** hitting a requested blur rose from 33% to 73% on 21 fresh scenes. Code in
@@ -139,8 +139,9 @@ via the model's Jacobian; scene-specific combinations of RFM eigenvectors).
 - **Part B (the gate) failed:** a free edit chosen separately for each training scene, at the same `mid_block` hook,
   succeeded on 0/4 scenes. Training loss fell to 0.5–0.8× doing nothing, but delivered blur stayed ≤ 1.2 px; late
   steps (34–49) kept the scene with about 1 px, earlier steps (17–49) softened the subject.
-- **Part C was not run:** the RFM-constrained edits are restricted cases of that free edit. The search was local
-  (edits moved ≤ 2 units from the starting direction); other objectives, hooks and larger budgets were not tested.
+- **Part C was not run** (frozen gate). Part B was a finite local search (edits moved ≤ 2 units from the starting
+  direction), not an exhaustive upper bound, so it does not show that a fixed subject-protected RFM direction would
+  fail; other objectives, hooks and larger budgets were also not tested.
 
 Restoring the subject after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
 
