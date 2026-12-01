@@ -177,9 +177,10 @@ t05a 34–49: −0.0012 to −0.0023 vs −0.0022).
   Steps 34–49 kept the scene (subject kept 4/4, background 3/4) but delivered 0.95–1.06 px where measurable; steps
   17–49 softened the subject in 3/4 scenes (interior HF −0.075 to −0.099, below the −0.065 limit) with ≤ 1.2 px.
 - This repeats studies 7 and 9 with the shared edit replaced by a per-scene one: **lowering whole-image MSE to the target
-  through this hook does not translate into delivered blur.** Because projected and subspace edits are restricted
-  cases of the free edit at the same hook, schedule and budget, Part C could not do better here, which is why it was
-  not run.
+  through this hook does not translate into delivered blur.** Part C was not run because the frozen gate failed. The
+  gate's rationale (projected and subspace edits are special cases of the free edit) only bounds what *this finite,
+  local, MSE-driven search* found; it does not show that a fixed projected RFM direction would fail, since that
+  direction is not obtained by the same optimisation. Part B was therefore not an exhaustive upper bound.
 - **What this does not establish:** that no blurring edit exists at this hook. The search was local: edits moved at most
   0.3–0.7 (17–49, where the steps shrank to ≤ 1e-5 and two arms stopped with no descent) or 1.3–2.0 (34–49) units from
   d0. Other objectives (e.g. a blur-sensitive loss rather than MSE), other hooks or resolutions, and larger budgets
