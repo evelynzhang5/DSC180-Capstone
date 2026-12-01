@@ -104,3 +104,13 @@ norm; the original arm is reported against both projected arms at matched blur a
    output. 3. **Evaluation:** bases for 8 scenes (latent ≈ 0.75) + 120 samples (≈ 0.3) + immediate ratios (≈ 0.05).
 Total ≈ 1.6 GPU-h. A part cut by the cap is recorded as incomplete; parts before it stand. Home quota headroom
 checked before launch.
+
+## Implementation notes (recorded before launch; no design change)
+- The decoded-basis step used to time D1 is computed at step 17 of t03a during the checks; if it runs out of GPU
+  memory, the decoded basis is recorded as infeasible on this GPU (D1 → latent-region) and a single decoded backward
+  pass is used for check 4 instead.
+- D1/D3 runtime estimates use the measured per-scene latent-basis time, the measured decoded-basis step time × 33 steps
+  × (8 evaluation + 4 development scenes, since a decoded choice also recomputes D2 with the decoded basis), and the
+  measured sample time × 1.15 × 15 samples × 8 scenes.
+- Immediate decoded ratios for the norm-matched arms equal the retained norm s_k exactly (the response is linear in v),
+  so they are recorded as s_k rather than recomputed.
