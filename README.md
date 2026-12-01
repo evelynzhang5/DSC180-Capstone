@@ -59,6 +59,7 @@ criteria, not one ranking.
 | Existing direction with a background mask in the hook, matched random controls (21 scenes) | At most 1/21 joint success; masking did not keep the change out of the subject; no strength had any validation success, so the selected strengths are not validated operating points | `q2-steer57` |
 | Final feasibility test: whole-image blur learned through the same activation parameterisation (4 training scenes; whole-image target matching, checked small steps, two initialisations, three timestep schedules; ≤ 3 GPU-h) | No arm met the frozen criterion (median delivered blur ≥ 2 px with ≥ 3/4 scenes measurable and preserved). Training loss fell below doing nothing, but delivered blur reached at most 1.08 px with ≥ 3/4 scenes measurable (1.66 px on 2/4, with 0/4 preserved, when steering from step 0). Stopping rule applied | `q2-blur59` |
 | Output-constrained RFM steering, step 1: validated preservation measure, then a free per-scene edit at the same hook as a feasibility upper bound (selective background blur, 4 training scenes) | Preservation measure validated (reference 12/12 preserved; background-only blur 1–5 px 60/60; whole-image blur and different-seed images 0/12). No per-scene edit succeeded (0/4; at most 1.20 px delivered while the loss fell below doing nothing), so the RFM-constrained parts (Jacobian protection, RFM subspace) were not run under the frozen gate; a finite local search, not an exhaustive bound | `q2-rfm510` |
+| Subject-protected projection of the existing RFM direction (remove the directions that most change the subject; steps 17–49; gated pilot on 4 scenes) | Stopped at the pilot: the latent-region projection (rank 32) kept 99.9% of the direction but removed only 13–27% of its immediate effect on decoded subject pixels (needed ≥ 50%). The decoded-pixel version was too costly (≈ 3.9 GPU-h). Blur under protection was not evaluated | `q2-proj511` |
 
 Supporting work on *editing existing images* with BokehDiff, not generation-time steering:
 - **Blur calibration:** hitting a requested blur rose from 33% to 73% on 21 fresh scenes. Code in
@@ -68,7 +69,7 @@ Supporting work on *editing existing images* with BokehDiff, not generation-time
 
 ## The open issue
 
-**NA-RFM is not the only bottleneck.** Studies 5–10 (development experiments; bounded to the tested configurations):
+**NA-RFM is not the only bottleneck.** Studies 5–11 (development experiments; bounded to the tested configurations):
 
 | Finding | What it establishes |
 |---|---|
@@ -77,6 +78,7 @@ Supporting work on *editing existing images* with BokehDiff, not generation-time
 | Background-masked steering still changes subjects | Masking at this hook does not provide effective spatial isolation (the coarse 8×8 hook and downstream mixing may explain this; not isolated) |
 | Strength selection has no successful candidates | The selected strength is not a validated operating point |
 | Study 10: a separate edit per scene, on the selective task, also lowers the loss without delivering blur | The failure is not specific to sharing one edit across scenes; local search at this hook with this objective stays at ≤ 1.2 px |
+| Study 11: low-rank subject protection at this hook does not hold even locally | The RFM direction's effect on the decoded subject is not concentrated in a few latent subject-sensitive directions (tested: latent region, rank ≤ 32) |
 | Study 9: checked descent on whole-image target matching still does not deliver blur | Lowering this training loss through this hook mostly reduces unwanted scene change rather than adding blur (tested parameterisation and schedules only) |
 
 None of this tests Bokeh Diffusion's trained model: grounding here is an untrained adaptation on frozen SD 1.5.
@@ -143,6 +145,16 @@ via the model's Jacobian; scene-specific combinations of RFM eigenvectors).
   direction), not an exhaustive upper bound, so it does not show that a fixed subject-protected RFM direction would
   fail; other objectives, hooks and larger budgets were also not tested.
 
+**Study 11 (`q2-proj511`, done; 0.3 GPU-h): subject-protected projection of the existing RFM direction.** Question:
+does removing subject-sensitive components improve the blur–preservation trade-off beyond simply weakening the edit?
+Paired controls (norm-matched original, projected random) were frozen per rank, with comparable blur defined in
+advance and fresh evaluation scenes.
+- **Stopped at the pilot (frozen prerequisite failed):** the latent-region projection kept 99.8–99.9% of the
+  direction's norm but removed only 13–27% of its immediate effect on decoded subject pixels at rank 32 (7–15% at
+  rank 8); ≥ 50% was required in 3/4 scenes (0/4). A decoded-pixel basis would have cost ≈ 3.9 GPU-h (cap 2.0).
+- **Reading:** in this configuration the protection itself did not hold, so blur retention and RFM specificity were
+  not evaluated. Not tested: a decoded-pixel basis, higher ranks, other hooks.
+
 Restoring the subject after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
 
 ## Branches
@@ -163,6 +175,7 @@ Each branch has its own README with the frozen plan, any amendments, full result
 | `q2-audit58` | Study 8: objective audit and grounding audit (no training) | Done: objective dominated by subject term and scene change; no sampling mismatch; grounding softening accumulates |
 | `q2-blur59` | Study 9: final stage-1 feasibility test (whole-image target matching, checked descent, schedules) | Done: no arm met the criterion; stopping rule applied |
 | `q2-rfm510` | Study 10: output-constrained RFM steering (preservation validation, per-scene feasibility gate, RFM-constrained edits) | Done: measure validated; gate failed (0/4); RFM-constrained parts not run |
+| `q2-proj511` | Study 11: subject-protected projection of the RFM direction (gated pilot, paired controls) | Done: stopped at the pilot; latent-region protection did not hold for the decoded subject |
 
 Earlier rounds, before round 48, live in the previous repository, `dsc180-diffusion-steering`, one branch per round.
 A summary is in [docs/findings.md](docs/findings.md).
