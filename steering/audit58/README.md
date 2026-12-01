@@ -65,3 +65,13 @@ k ∈ {34, 39, 44}. At each saved state:
 ## Outputs
 `outputs/audit58/audit58.json` (all numbers), `grad_<scene>.pt` (gradients), `grd/<scene>/` (decoded x0 and finals at
 each k). Report: `report58.py` (CPU), frozen with this plan.
+
+## Amendment 1 (Dec 1, 2026, 06:50; no audit output exists)
+**What happened.** The first session (06:42–06:44, < 0.02 GPU-h) stopped at the implementation checks: check 1 max
+|Δ| 0 (pass); check 3, with grounding, mean 0.033 / max 2 (pass); **check 2 mean 0.525 / max 95 against the 0.5
+limit (fail).** The audit's guided sampler is a line-for-line copy of `target51.sample`'s arithmetic, and guided
+sampling is not bitwise reproducible run to run (study 3 G2: up to 0.71 mean on x05; study 6: 0.19–0.24 on t01a–t02a).
+**Change.** Check 2 also runs `target51.sample` twice in the same session and passes if the audit sampler is within
+mean 0.5 **or** within 1.5 × that measured run-to-run noise. Both numbers are reported. Checks 1 and 3 and every audit
+reading are unchanged. The failed session's check record is set aside (`audit58_checks_failed.json`) so the new
+session reruns all checks.

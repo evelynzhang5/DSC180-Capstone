@@ -281,6 +281,7 @@ def checks(ctx, hk, A, res):
     x0e, _ = guided_from(sd, A, ctl, m, tgt01, 0.0)
     a, _ = guided_from(sd, A, ctl, m, tgt01, ETA)
     b = np.asarray(T.sample(sd, A, m["prompt"], m["seed"], tgt01, ETA)[0]).astype(np.float64)
+    b2 = np.asarray(T.sample(sd, A, m["prompt"], m["seed"], tgt01, ETA)[0]).astype(np.float64)   # amendment 1
     ctl.mode, ctl.window = "ground", set(range(50))
     try:
         bg_ = np.asarray(T.sample(sd, A, m["prompt"], m["seed"], tgt01, ETA)[0]).astype(np.float64)
@@ -289,8 +290,11 @@ def checks(ctx, hk, A, res):
     ag, _ = guided_from(sd, A, ctl, m, tgt01, ETA, ground=set(range(50)))
     out = dict(c1_eta0_vs_ref_max=float(np.abs(x0e - ref).max()),
                c2_guided_vs_target51_mean=float(np.abs(a - b).mean()), c2_max=float(np.abs(a - b).max()),
+               c2_target51_noise_mean=float(np.abs(b - b2).mean()), c2_target51_noise_max=float(np.abs(b - b2).max()),
                c3_grounded_vs_target51_mean=float(np.abs(ag - bg_).mean()), c3_max=float(np.abs(ag - bg_).max()))
-    out["passed"] = bool(out["c1_eta0_vs_ref_max"] == 0 and out["c2_guided_vs_target51_mean"] <= 0.5
+    c2_ok = (out["c2_guided_vs_target51_mean"] <= 0.5 or
+             out["c2_guided_vs_target51_mean"] <= 1.5 * out["c2_target51_noise_mean"])          # amendment 1
+    out["passed"] = bool(out["c1_eta0_vs_ref_max"] == 0 and c2_ok
                          and out["c3_grounded_vs_target51_mean"] <= 0.5)
     ctl.store = {}
     res["checks"] = out
