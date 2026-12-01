@@ -125,3 +125,28 @@ change below.
    still recorded.
 
 Arms, grid, thresholds and the decision rule are unchanged.
+
+## Amendment 1 outcome and amendment 2 (Nov 30, 2026, 20:40; no scored output exists)
+
+**1080 Ti session (19:58–20:25, 0.44 GPU-h, workspace `outputs/ground55/`):** stopped at the implementation checks,
+before any scored generation, as the rule requires.
+
+| check | t01a | t01b | t02a | rule | result |
+|---|---|---|---|---|---|
+| 1. 1080 Ti reference vs stored A30 image, mean (max) \|Δ\| | **2.63** (202) | 1.71 (149) | 0.60 (54) | mean ≤ 2.0 | **fail** |
+| 2. recording changes nothing (max) | 0 | 0 | 0 | exact | pass |
+| 3. self-grounding, mean (max) | 0.07 (4) | 0.08 (2) | 0.08 (4) | mean ≤ 0.5 | pass |
+| 4. NA-RFM with processors vs plain (max) | 0 | 0 | 0 | exact | pass |
+
+- The grounding implementation behaves as intended (checks 2–4). The 1080 Ti redraws parts of some scenes relative
+  to the A30 (max |Δ| up to 202), so the stored regions cannot be assumed to fit its images.
+- The 1080 Ti was also far slower than estimated: about 80 s per generation including model loading, so the full
+  grid would need about 5 GPU-h.
+
+**Amendment 2 (user decision: wait for an A30).** The run goes back to the frozen plan on an A30 with home storage:
+budget 1.0 GPU-h, reference Q/K on the GPU, check 1 exact. These are now the driver's defaults; amendment 1's
+settings remain available as environment variables (`G55_CAP`, `G55_STORE`, `G55_CHECK1_MEAN`) and are not used.
+Kept from amendment 1: scoring against the same-run reference (identical to the stored image whenever check 1
+passes exactly), the per-scene reference-vs-stored difference, the GPU name, and the saved reference image. The
+1080 Ti session's 0.44 GPU-h is reported separately and does not count against the A30 budget (separate ledger on
+home storage).

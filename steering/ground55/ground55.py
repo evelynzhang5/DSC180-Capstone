@@ -30,8 +30,12 @@ E, N = T.E, T.N
 C = N.C
 OUT = REPO / "outputs" / "ground55"
 N.OUT = OUT
-N.CAP, N.CAP_TOTAL, N.RESERVE = dict(G55=2.0), 2.0, 0.0   # amendment 1: 1.0 -> 2.0 GPU-h (1080 Ti)
-STORE = os.environ.get("G55_STORE", "cpu")  # amendment 1: reference Q/K kept in pinned CPU memory
+# amendment 2: A30 defaults are the frozen plan (cap 1.0, Q/K on GPU, exact check 1); amendment 1's 1080 Ti
+# settings were G55_CAP=2.0 G55_STORE=cpu G55_CHECK1_MEAN=2.0
+CAP = float(os.environ.get("G55_CAP", "1.0"))
+N.CAP, N.CAP_TOTAL, N.RESERVE = dict(G55=CAP), CAP, 0.0
+STORE = os.environ.get("G55_STORE", "gpu")
+CHECK1_MEAN = float(os.environ.get("G55_CHECK1_MEAN", "0"))
 WIN = {"W60": set(range(0, 30)), "Wall": set(range(0, 50))}
 MS = (1.0, 2.0)
 ALL = list(range(50))
@@ -150,8 +154,8 @@ def main():
         ch = checks(ctx, ctl)
         for c in ch:
             c["narfm_procs_vs_plain_max"] = float(np.abs(c.pop("narfm_with_procs") - ref_n[c["case"]]).max())
-        # amendment 1: check 1 is cross-GPU (stored refs from an A30): mean |delta| <= 2.0, max reported
-        ok = all(c["off_vs_stored_mean"] <= 2.0 and c["record_vs_off_max"] == 0 and c["self_ground_mean"] <= 0.5
+        c1 = (lambda c: c["off_vs_stored_max"] == 0) if CHECK1_MEAN == 0 else (lambda c: c["off_vs_stored_mean"] <= CHECK1_MEAN)
+        ok = all(c1(c) and c["record_vs_off_max"] == 0 and c["self_ground_mean"] <= 0.5
                  and c["narfm_procs_vs_plain_max"] == 0 for c in ch)
         res["checks"], res["checks_passed"] = ch, ok
         store.write_text(json.dumps(res, indent=1, default=float))
