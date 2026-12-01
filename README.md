@@ -16,6 +16,30 @@ recognise blur accurately, but their gradients can be satisfied by texture chang
 toward an explicit blurred target works sometimes, but still changes the subject. Nothing tested so far beats
 post-processing.
 
+### The dilemma in pictures
+
+Round 48 (10 development scenes, `q2-pareto48`) shows it most clearly. Every steering setting failed in one of two
+ways:
+- **Scene kept, too little blur.** Steering only in the last third of the steps kept the scene (10/10 for the best
+  NA-RFM setting) but added about 1 px of background blur instead of 3 (0/10 on target).
+- **Blur only by redrawing the scene.** Steering on every step removed background detail by generating a different
+  picture: the dog is reframed, the cat changes pose, the old man becomes a different person (0/10 preserved).
+
+![Round 48 steering examples](figures/round48_steering_grid.jpg)
+
+*Each row is one prompt and seed. Columns, left to right: the unsteered image; NA-RFM and TFG guidance in the last
+third of the steps; NA-RFM and TFG on all steps; SD + BokehDiff, which edits the finished image. Under each image,
+`r` is the added background blur in px (target 3, `n/a` = could not be measured against the reference), `sc` is scene
+change against the reference, and `P` marks an image that passed the preservation check.*
+
+![Blur accuracy and background detail vs scene change](figures/round48_tradeoff.png)
+
+*Each point is one configuration; lower-left is better. Late-step steering stays low on scene change (about
+0.05–0.12) but misses the target by about 2 px. Early and all-step steering removes background detail only with scene
+change of 0.4–0.57. No steering setting approaches BokehDiff (green). Post-hoc blur (black) scores zero scene change by
+construction, because the measure compares against the same reference it was made from, so it is an upper anchor
+rather than a competitor.*
+
 ## What we have tested
 
 All on SD 1.5, 512 px, DDIM 50, fixed prompts and seeds. These are separate experiments with different scenes and
