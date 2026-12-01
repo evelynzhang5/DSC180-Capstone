@@ -83,3 +83,6 @@ stopped updating at 08:46; results file and images intact). The same driver is r
 resumes from `blur59.json`, skips finished arms, and runs phase 2 (34–49, 0–49) and transfer within the remaining
 ledger budget (1.08 of 3.0 GPU-h; an arm or transfer cut off by the cap is recorded as such). The resumed session
 logs to a separate file.
+Cause found at relaunch: the DSMLP home directory was over its 10 GB user quota (writes failed with "Disk quota
+exceeded"), consistent with the session log no longer being written. Freed space by deleting an old VS Code server
+copy (no study data touched); the session-1 results were backed up to `blur59_session1.json` before resuming.
