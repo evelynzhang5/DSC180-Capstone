@@ -97,16 +97,21 @@ path and the hook do and do not allow) and by improving the BokehDiff applicatio
 separation).
 
 **Study 8 (`q2-audit58`, done; 4 training scenes for the objective, 21 development scenes for grounding):**
-- **No training–inference mismatch:** the training continuation and full sampling give identical images.
-- **The objective is the problem for the trained direction:** the subject term dominates the update (gradient 2.6–6.3×
-  the background term's in 4/4 scenes), and every steered output scores worse than doing nothing, because scene change
-  outweighs the small blur term. Descent therefore favours changing less, not blurring. Steps of 0.1–0.3·‖v‖ along the
-  negative gradient raised the loss, so the gradient is not predictive at those sizes.
-- **Grounding's subject softening accumulates** over repeated grounded steps; a single grounded step changes the
-  prediction but the sampler recovers (stage-2 diagnostic only).
+- **No training–inference mismatch here:** for these four scenes and this continuation, training and full sampling
+  give identical images (this does not address the separate LoRA slider failure).
+- **The objective rewards retreating from a damaging start:** the subject term dominates the update (gradient
+  2.6–6.3× the background term's in 4/4 scenes), and the starting direction adds more unwanted change than useful
+  blur, so every steered output scores worse than doing nothing. This may also reflect the limits of the direction
+  being optimised, not only the objective. Steps of 0.1–0.3·‖v‖ against the gradient raised the loss; smaller steps
+  and the directional derivative were not tested.
+- **Repeated grounding accumulates damage in the tested setup:** a single grounded step changes the prediction but
+  the sampler recovers; grounding every later step softens the subject. Grounding stays out of stage 1.
 
-**Next: the one stage-1 follow-up** (whole-image task, training scenes, ≤ 3 GPU-h, frozen before it runs): an objective
-on the change from the reference, smaller steps checked to lower the loss, and timestep schedules tested separately.
+**Next: the one stage-1 follow-up (study 9), the final feasibility test of this activation parameterisation:** can it
+learn whole-image blur once the competing subject term and oversized updates are removed? Whole-image target matching
+(no separate subject term), the existing direction vs a zero-initialised additive intervention, small backtracked
+updates accepted only if the training loss falls, one fixed schedule first and then three schedules at equal budgets,
+success defined under full sampling. Frozen before launch, ≤ 3 GPU-h. If it fails, this intervention stops scaling.
 
 Restoring the subject after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
 
