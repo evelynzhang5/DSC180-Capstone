@@ -57,6 +57,7 @@ criteria, not one ranking.
 | Explicit-target guidance + grounding (same untrained grounding adaptation; development experiment, 21 scenes, A5000) | Grounding makes guidance worse in the tested configurations: guidance alone 9–11/21, with grounding 0/21 at every strength (all steps, or guidance steps only). At matched blur the subject is preserved less often (0 vs 10 discordant scenes, p = 0.002) and its fine detail drops. Restoring the subject afterwards stays best among guided methods (16/21) | `q2-ground56`, `q2-steer57` |
 | Training the activation direction directly on image targets (4 train scenes, frozen generator) | Gate not passed: training loss fell while delivered blur also fell (1.4 → 0.4–1.0 px); the direction learned to change the scene less | `q2-steer57` |
 | Existing direction with a background mask in the hook, matched random controls (21 scenes) | At most 1/21 joint success; masking did not keep the change out of the subject; no strength had any validation success, so the selected strengths are not validated operating points | `q2-steer57` |
+| Final feasibility test: whole-image blur learned through the same activation parameterisation (4 training scenes; whole-image target matching, checked small steps, two initialisations, three timestep schedules; ≤ 3 GPU-h) | No arm met the frozen criterion (median delivered blur ≥ 2 px with ≥ 3/4 scenes measurable and preserved). Training loss fell below doing nothing, but delivered blur reached at most 1.08 px with ≥ 3/4 scenes measurable (1.66 px on 2/4, with 0/4 preserved, when steering from step 0). Stopping rule applied | `q2-blur59` |
 
 Supporting work on *editing existing images* with BokehDiff, not generation-time steering:
 - **Blur calibration:** hitting a requested blur rose from 33% to 73% on 21 fresh scenes. Code in
@@ -66,7 +67,7 @@ Supporting work on *editing existing images* with BokehDiff, not generation-time
 
 ## The open issue
 
-**NA-RFM is not the only bottleneck.** Studies 5–7 (development experiments; bounded to the tested configurations):
+**NA-RFM is not the only bottleneck.** Studies 5–9 (development experiments; bounded to the tested configurations):
 
 | Finding | What it establishes |
 |---|---|
@@ -74,6 +75,7 @@ Supporting work on *editing existing images* with BokehDiff, not generation-time
 | Training loss falls while delivered blur falls | The training objective is not a reliable indicator of successful blur control |
 | Background-masked steering still changes subjects | Masking at this hook does not provide effective spatial isolation (the coarse 8×8 hook and downstream mixing may explain this; not isolated) |
 | Strength selection has no successful candidates | The selected strength is not a validated operating point |
+| Study 9: checked descent on whole-image target matching still does not deliver blur | Lowering this training loss through this hook mostly reduces unwanted scene change rather than adding blur (tested parameterisation and schedules only) |
 
 None of this tests Bokeh Diffusion's trained model: grounding here is an untrained adaptation on frozen SD 1.5.
 
@@ -85,7 +87,7 @@ unresolved problems. Larger training runs and learning-rate sweeps are paused.
 
 | Stage | Goal | Work | Starts when |
 |---|---|---|---|
-| 1. Effective blur control | Whole-image blur from a learned activation intervention on a few training scenes, scene not redrawn | Audit the objective and the training–sampling mismatch (study 8, `q2-audit58`, running); then test checkpoints and timestep schedules separately. Activation steering is the main method; sliders are a parallel diagnostic only | now |
+| 1. Effective blur control | Whole-image blur from a learned activation intervention on a few training scenes, scene not redrawn | Objective and sampling audit (study 8, `q2-audit58`) and the one bounded follow-up (study 9, `q2-blur59`): **not achieved; stopping rule applied** | done |
 | 2. Selective control | Background-only blur with the subject preserved | Add spatial restriction and test subject preservation; only then revisit grounding or a finer-resolution intervention | stage 1 works |
 | 3. Useful generalisation | Control on fresh scenes and at several requested blur levels | Confirmation against NA-RFM, matched random directions, explicit guidance, final subject restoration and post-processing | stage 2 works |
 
@@ -107,11 +109,25 @@ separation).
 - **Repeated grounding accumulates damage in the tested setup:** a single grounded step changes the prediction but
   the sampler recovers; grounding every later step softens the subject. Grounding stays out of stage 1.
 
-**Next: the one stage-1 follow-up (study 9), the final feasibility test of this activation parameterisation:** can it
-learn whole-image blur once the competing subject term and oversized updates are removed? Whole-image target matching
-(no separate subject term), the existing direction vs a zero-initialised additive intervention, small backtracked
-updates accepted only if the training loss falls, one fixed schedule first and then three schedules at equal budgets,
-success defined under full sampling. Frozen before launch, ≤ 3 GPU-h. If it fails, this intervention stops scaling.
+**Study 9 (`q2-blur59`, done; 4 training scenes, A5000, 3.0 GPU-h): the final feasibility test of this activation
+parameterisation.** Whole-image target matching (no separate subject term), the existing direction vs a
+zero-initialised intervention, backtracked updates accepted only if the training loss falls, success judged under full
+sampling.
+- **No arm met the frozen criterion** (median delivered blur ≥ 2 px, ≥ 3/4 scenes measurable and preserved).
+- **Descent worked; blur did not follow.** Directional-derivative checks agreed with the gradient for the existing
+  direction, and the training loss fell below doing nothing, yet delivered blur reached at most 1.08 px (steps 34–49)
+  and *fell* from 1.43 to 0.61 px in the 17–49 arm. Steering from step 0 reached 1.66 px on the 2 measurable scenes
+  with 0/4 preserved, and was cut off by the GPU cap after 18 updates.
+- **The zero-initialised arm barely moved:** at v = 0 the measured slope disagreed in sign with the gradient, so only
+  tiny steps were accepted (final size 1.5% of the existing direction). It shows step-size limits, not the ceiling of
+  a zero start.
+- Transfer to separate scenes was not run (GPU cap reached).
+
+**Outcome: the stopping rule applies.** We stop scaling this activation intervention (mid_block hook, this
+parameterisation and objective, the tested schedules and budgets). This does not rule out activation steering at other
+hooks or resolutions, other objectives, or larger budgets. The project now contributes by explaining the failure
+(studies 5–9: what the objective, the sampling path and the hook do and do not allow) and by improving the BokehDiff
+applications (blur calibration, transparent-layer separation).
 
 Restoring the subject after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
 
@@ -131,6 +147,7 @@ Each branch has its own README with the frozen plan, any amendments, full result
 | `q2-ground56` | Study 6: explicit-target guidance + grounding (development experiment) | Done: grounding worsens guidance in the tested configurations |
 | `q2-steer57` | Study 7: overnight queue: guidance-window grounding, tiny training gate, masked steering, random controls | Done: training gate failed; masking did not isolate; training paused |
 | `q2-audit58` | Study 8: objective audit and grounding audit (no training) | Done: objective dominated by subject term and scene change; no sampling mismatch; grounding softening accumulates |
+| `q2-blur59` | Study 9: final stage-1 feasibility test (whole-image target matching, checked descent, schedules) | Done: no arm met the criterion; stopping rule applied |
 
 Earlier rounds, before round 48, live in the previous repository, `dsc180-diffusion-steering`, one branch per round.
 A summary is in [docs/findings.md](docs/findings.md).
