@@ -110,3 +110,84 @@ or stopped stage with its reason; x03 within the full set and as a sensitivity a
 ## Pods
 Two sequential pod sessions on the same A5000 class (each under the 6 h pod limit): **A** = queues 0, 1, 2; **B** =
 queues 3, 4. A shared ledger enforces every cap. Priority if time runs short: queue 1 and the queue 2 gate.
+
+## Results (RTX A5000, Nov 30 22:45 – Dec 1 00:44, two pods; 1.57 GPU-h of the 8.0 cap; written after the run): `results/`
+
+**Run record.** Pod A: queues 0, 1, 2 (q0 0.02, q1 0.40, q2 0.63 GPU-h). Pod B: queue 3 **skipped (queue 2 gate not
+passed)**, queue 4 0.52 GPU-h. No stage crashed; nothing was expanded. Peak memory 11.0 GB.
+
+### Queue 0 — all checks pass
+Strength 0 reproduces the reference (max 0); the trainable hook reproduces round 48's SteerHook (max 0) and full
+NA-RFM with its noise term (max 0); study 6's A5000 controls kept the A30 thresholds; UNet and VAE frozen (checksums
+unchanged, no `requires_grad`); gradients reach v (finite, norm 0.74, all elements nonzero); an update changes v;
+9.0 s per training iteration, 8.9 GB peak.
+
+### Queue 1 — grounding during guidance only (steps 34–44) is worse than grounding on all steps
+| configuration (21 scenes) | joint success | coverage | on target | subject OK | background OK | median r | median interior HF |
+|---|---|---|---|---|---|---|---|
+| guidance alone η 0.009 / 0.018 / 0.036 | 11 / 10 / 9 | 19 | 15 / 17 / 17 | 13 / 12 / 13 | 16 / 17 / 16 | 2.55 / 2.78 / 2.81 | +0.10 / +0.10 / +0.08 |
+| + grounding, all steps | 0 / 0 / 0 | 21 / 17 / 5 | 4 / 15 / 5 | 1 / 1 / 0 | 21 / 12 / 0 | 1.25 / 2.56 / 3.65 | −0.36 / −0.62 / −0.57 |
+| + grounding, steps 34–44 | 0 / 0 / 0 | 15 / 4 / 0 | 9 / 3 / 0 | 1 / 0 / 0 | 13 / 0 / 0 | 1.97 / 3.85 / — | −0.30 / −0.56 / −0.26 |
+| guidance + restoration | 14 / 16 / 16 | 19 | 15 / 17 / 17 | 21 | 17 / 18 / 18 | as guidance | 0.00 |
+| post-processing | 21 | 21 | 21 | 21 | 21 | 3.04 | 0.00 |
+
+Study 6's readings with the guidance-window version as AG: H no, S yes, R no (matched blur, 12 scenes: subject OK
+1 vs 8, p = 0.04, against grounding). x03 changes no reading. Decoded x0 at steps 34 / 39 / 44 for s02, s06, x04, x07,
+s10 are saved on DSMLP (`outputs/steer57/q1/<scene>/*_states.npz`) for diagnosis.
+
+### Queue 2 — tiny training gate: **not passed for either task**
+Four train scenes (t03a–t06a), 113 iterations per task (set by the measured 9.0 s per iteration), no non-finite steps.
+| checkpoint (full 50-step sampling, 4 scenes) | 0 (start) | 22 | 44 | 66 | 88 | 113 |
+|---|---|---|---|---|---|---|
+| whole-image task: median r (measurable /4) | 1.42 (2) | 1.82 (2) | 1.24 (3) | 0.69 (4) | 0.62 (4) | 0.41 (4) |
+| whole-image task: median mean \|Δ\| to reference | 12.0 | 9.8 | 9.8 | 9.7 | 9.9 | 10.3 |
+| background task: median r (measurable /4) | 1.42 (2) | 1.67 (2) | 1.32 (2) | 1.27 (2) | 1.11 (3) | 1.02 (3) |
+| background task: median mean \|Δ\| | 12.0 | 9.2 | 8.7 | 8.5 | 8.2 | 7.9 |
+
+- The gate needed ≥ 3/4 measurable and median r ≥ start + 1.0 px. The best checkpoint gained 0.4 px with 2/4
+  measurable; by the end delivered blur had **fallen** below the start in both tasks.
+- What training did learn: **less scene change** (mean |Δ| 12.0 → 7.9–10.3) and more measurable outputs, while the
+  training loss fell (noisy, per scene). The direction's norm stayed at 0.995–1.009.
+- Per the plan, training was not scaled and queue 3 was skipped. Decision tree: *tiny-pair training fails → diagnose
+  the objective or gradient path.*
+- **Interpretation (not tested):** the loss is dominated by the scene-matching part (most pixels are background whose
+  target differs from the reference only by 3 px blur), so the cheapest descent direction is to change the scene
+  less, not to blur. The trajectory before step 17 is fixed, and 113 iterations at lr 5e-5 moved v little.
+
+### Queue 4 — development evaluation of the existing direction, masked and random controls, round-48 NA-RFM
+No learned direction (queue 3 skipped), so the optional grounded arm did not run.
+
+**Strength selection was degenerate:** every multiplier had 0/8 validation successes, so selection fell to the
+|median r − 3| tie-break over 2–3 measurable validation scenes (E: c* = 2; EM: c* = 4). Reported as such; it does
+not reflect a controllable setting.
+
+| intervention (steps 17–49 unless noted; 21 scenes) | joint success | coverage | on target | subject OK | background OK | median r | median mean \|Δ\| |
+|---|---|---|---|---|---|---|---|
+| E existing direction c 1 / 2 / 4 | 0 / 0 / 0 | 7 / 3 / 1 | 1 / 2 / 0 | 6 / 0 / 0 | 2 / 0 / 0 | 1.05 / 2.45 / 4.92 | 13.0 / 18.7 / 21.7 |
+| RE random, same norm, c 1 / 2 / 4 | 0 / 0 / 0 | 18 / 11 / 3 | 0 / 2 / 0 | 16 / 8 / 2 | 18 / 7 / 0 | 0.25 / 0.25 / 1.21 | 5.5 / 11.6 / 19.4 |
+| EM existing, background-masked, c 2 / 4 / 8 | 1 / 0 / 0 | 9 / 1 / 0 | 3 / 0 / 0 | 7 / 4 / 2 | 3 / 0 / 0 | 0.25 / 1.36 / — | 13.3 / 19.4 / 21.1 |
+| REM random, masked, c 2 / 4 / 8 | 0 / 0 / 0 | 13 / 5 / 2 | 1 / 2 / 0 | 14 / 8 / 2 | 10 / 1 / 0 | 0.25 / 0.94 / 2.87 | 7.1 / 13.6 / 20.3 |
+| NA-RFM round 48 (all steps, noise term) m 1 / 2 | 0 / 0 | 3 / 0 | 2 / 0 | 0 / 0 | 0 / 0 | 4.28 / — | 29.7 / 39.2 |
+| NA-RFM masked m 1 / 2 | 0 / 0 | 2 / 0 | 1 / 0 | 1 / 0 | 1 / 0 | 4.01 / — | 24.2 / 33.3 |
+
+- **No intervention reaches joint success** beyond 1/21 (EM c 2).
+- At equal strength the learned direction changes the image more than the norm-matched random one (mean |Δ| 13.0 vs
+  5.5 at c 1) and, where measurable, adds more blur; but it does so by redrawing content (`results/grid57_q4.jpg`:
+  rock texture, the snowman's scarf, a mailbox appearing in s10), so coverage collapses. At matched *scene change*
+  (E c 1 vs RE c 2, |Δ| 13.0 vs 11.6) neither delivers measurable selective blur.
+- **Masking the intervention does not localise it.** EM changes the subject about as much as E (interior |Δ| 11.7 vs
+  13.5 at similar total change); the 8×8 mid_block mask is coarse and the change propagates through later layers.
+- x03: inside the full set above; the sensitivity analysis without it is in `results/report57.json`.
+
+### Reading
+- **Explicit guidance does not benefit from grounding** (study 6 and queue 1), and neither does NA-RFM (study 5): in
+  this untrained adaptation the preservation mechanism softens the subject whenever an intervention actually changes
+  the image. So the decision-tree row "guidance benefits, NA-RFM does not" did **not** occur; the grounding mechanism
+  needs investigation in its own right.
+- **Directly training the activation direction on image targets did not learn blur** on four scenes in 113
+  iterations; it learned to change the scene less. Next: diagnose the objective (blur-specific loss weighting or a
+  loss on the background difference from the reference) and the gradient path (steps 0–16 fixed; earlier steps;
+  learning rate) on the tiny set before any scaling.
+- **The existing direction and its masked variant remain redraw interventions**; learned vs random differ in how much
+  they change the image, not in selective blur.
+- Restoration after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
