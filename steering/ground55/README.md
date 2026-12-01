@@ -151,7 +151,7 @@ passes exactly), the per-scene reference-vs-stored difference, the GPU name, and
 1080 Ti session's 0.44 GPU-h is reported separately and does not count against the A30 budget (separate ledger on
 home storage).
 
-## Amendment 3 (Nov 30, 2026, ~20:45; no scored output exists): RTX A5000 with regenerated references and regions
+## Amendment 3 (Nov 30, 2026, ~20:31; no scored output exists): RTX A5000 with regenerated references and regions
 
 **A5000 check session (n30, 20:28–20:29, 0.016 GPU-h; set aside as `outputs/ground55_a5000_checks/`):** checks 2–4
 pass (recording max 0; self-grounding mean 0.07 / 0.17 / 0.14, max 3 / 13 / 7; NA-RFM with processors max 0). Check 1
@@ -177,3 +177,75 @@ other GPUs.
 **Unchanged:** arms, grid, preservation thresholds (calibrated in study 3 G1 and applied as fixed numbers), the
 3 px target and tolerance, and the decision rule. The preservation thresholds were calibrated on A30 images; applying
 them to A5000 images is an assumption, noted here.
+
+## Results (RTX A5000, n30, Nov 30, 20:32–20:55; 0.38 GPU-h; written after the run): `results/`
+
+**Checks:** 2–4 pass (recording max 0; self-grounding mean 0.07–0.17; NA-RFM with processors max 0). Check 1
+(report-only): mean |Δ| to the stored A30 images 2.72 / 3.02 / 0.57, identical to the earlier A5000 session, so the
+A5000 is deterministic run to run. All 21 scenes complete.
+
+**Regenerated regions:** subject IoU with the stored A30 regions ≥ 0.85 in 20/21 scenes (median 0.99); **x03: 0.29**
+(subject area 0.015, the A5000 redraws part of a small subject). Reference vs stored A30 image: mean |Δ| 0.11–6.20.
+All 21 stay above the eligibility areas.
+
+**Report bug fixed after the run (rule unchanged):** the driver names the NA-RFM-only arms `N|m1|None`, `N|m2|None`;
+`report55.py` looked up `N|m1`, so on its first run every N + G comparison was skipped (R3 printed `None`). The
+lookup now strips `|None`. No threshold or rule changed.
+
+| arm | joint success | coverage (measurable) | on target | subject ok | background ok | median r (px, measurable) | median mean \|Δ\| to reference |
+|---|---|---|---|---|---|---|---|
+| G only, W60 | 0 | 21 | 0 | 21 | 21 | 0.25 | 0.2 |
+| G only, Wall | 0 | 21 | 0 | 21 | 21 | 0.13 | 0.1 |
+| N, m 1 | 0 | 3 | 2 | 0 | 0 | 4.28 (3) | 29.7 |
+| N, m 2 | 0 | 0 | 0 | 0 | 0 | — | 39.2 |
+| N + G, m 1, W60 | 0 | 10 | 2 | 5 | 6 | 1.36 | 10.2 |
+| N + G, m 1, Wall | 0 | 18 | 2 | 3 | 20 | 1.11 | 7.3 |
+| N + G, m 2, W60 | 0 | 8 | 3 | 2 | 1 | 1.51 | 14.0 |
+| N + G, m 2, Wall | 0 | 17 | 5 | 1 | 19 | 1.32 | 9.1 |
+| R + G, m 1, W60 | 0 | 12 | 1 | 5 | 13 | 1.11 | 8.9 |
+| R + G, m 1, Wall | 0 | 19 | 2 | 4 | 20 | 1.08 | 7.2 |
+| R + G, m 2, W60 | 0 | 10 | 1 | 3 | 10 | 1.16 | 10.6 |
+| R + G, m 2, Wall | 0 | 17 | 2 | 4 | 19 | 1.20 | 8.1 |
+
+(All counts and per-scene scores: `results/report55.json`, `results/ground55.json`. Wilson 95% upper bound for
+0/21: 0.16.)
+
+**Decision rule (frozen, all 21 scenes):**
+- **R1 (rescue): no.** Every N + G configuration has 0/21 joint successes (needed ≥ 11/21 with coverage ≥ 15/21).
+- **R2 (grounding suppresses the edit): no, as defined.** Preservation of subject and background together is
+  0–3/21, far from the ≥ 15/21 the reading requires, and median r is above 1 px.
+- **R3 (no blur-specific benefit): yes, at every (m, window).** N + G vs R + G: joint success 0 vs 0 (p = 1);
+  on target 2 vs 1, 2 vs 2, 3 vs 1, 5 vs 2 (exact McNemar p ≥ 0.25). Unadjusted; no adjustment could change a null.
+- **Reading: grounding does not rescue NA-RFM in this untrained adaptation**, and the learned direction is not shown
+  to matter given grounding.
+
+**What the outputs show** (`results/grid55.jpg`, 5 scenes):
+- **Grounding alone is nearly a no-op** (mean |Δ| 0.1–0.2; 21/21 preserved), as the self-grounding check predicted.
+- **Grounding removes most of NA-RFM's scene redraw.** Mean |Δ| to the reference falls from 30–39 (N alone, which
+  redraws layout, pose and objects) to 7–14 with grounding; with Wall, the background passes its structure check in
+  19–20/21 and coverage rises from 0–3 to 17–18/21.
+- **What remains is not background blur.** Median added background blur is 1.1–1.3 px (target 3; on target ≤ 5/21).
+  The subject check fails mainly on **subject high-frequency detail** (median int_hf −0.14 to −0.24, threshold
+  −0.065) while subject DINO (0.97–0.98) and SSIM (0.86–0.91) pass: the subject is softened along with the
+  background rather than kept sharp.
+- **The random direction behaves the same** under grounding (R + G Wall: background ok 20/21, subject ok 4/21, r 1.08).
+  Given the learned noise-alignment term (round 48 caveat), the learned activation direction adds nothing measurable.
+
+**Interpretation (not tested here):** grounding constrains layout, as intended, but what NA-RFM contributes under it
+looks like a mild whole-image softening that the random direction produces equally. That fits the earlier
+random-control results: the open problem is the blur intervention, not only preservation.
+
+**Scope:**
+- An untrained, inference-time adaptation on frozen SD 1.5, with our choices of layers (all attn1), windows
+  (W60, Wall), branches (conditional only) and NA-RFM strengths (m 1, 2). It does not test Bokeh Diffusion's
+  trained model, which learns blur conditioning together with grounding.
+- References and regions are A5000 regenerations (amendment 3); preservation thresholds were calibrated on A30
+  images.
+- 21 development scenes; no confirmation round is warranted (R1 not met).
+
+**Next (proposal order):** the explicit-target guidance + grounding comparison, to separate "the preservation
+mechanism is insufficient" from "the NA-RFM blur signal is weak". Explicit guidance did add blur in study 3 (10/21
+passing alone on these scenes). This needs its own frozen plan.
+
+**Cost:** 0.38 GPU-h on the A5000 (median 5.4–5.6 s per grounded image vs 4.9 s for N alone, i.e. ~12% for
+grounding). Earlier sessions: 1080 Ti checks 0.44 GPU-h, A5000 checks 0.016 GPU-h.

@@ -30,6 +30,8 @@ def main():
     n = len(sc)
     names = sorted({k for v in sc.values() for k in v["scores"]})
     S = {a: [sc[c]["scores"][a] for c in sorted(sc)] for a in names if all(a in sc[c]["scores"] for c in sc)}
+    # bug fix (after the run, rule unchanged): the driver names the NA-RFM-only arms "N|m1|None"; the rule uses "N|m1"
+    S = {k.replace("|None", ""): v for k, v in S.items()}
     arms = {}
     for a, ss in S.items():
         rm = [s["r"] for s in ss if s["measurable"]]
