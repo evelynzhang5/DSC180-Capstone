@@ -105,3 +105,61 @@ side; any reading that changes is flagged.
 ## Budget and cost
 ≤ 1.5 GPU-h (ledger `outputs/ground56/ledger.json`): stages 1–2 ≤ 0.5, stage 3 ≤ 1.0. Incomplete configurations are
 recorded. Per-image time is reported per arm.
+
+## Results (RTX A5000, n30, Nov 30, 21:26–22:19; 0.60 GPU-h; written after the run): `results/`
+
+**Implementation checks: all pass.** Unguided determinism max 0; η = 0 through the guided sampler equals the
+reference (max 0); self-grounding mean 0.07–0.17; guided sampling with processors vs without: mean 0.15–0.24, the same
+as guided run-to-run noise (mean 0.19–0.24, max 45–119).
+
+**Threshold validation on A5000 controls: passed; the A30 thresholds are used unchanged.** Check-scene rates (A5000 |
+G1 A30), subject OK / background OK: identity 1.00 / 1.00 | 1.00 / 1.00; post-processing blur 1.5 / 3 / 4.5 px all
+1.00 / 1.00 | 1.00 / 0.97–1.00; JPEG 0.94 / 1.00 | 0.97 / 1.00; VAE round trip of the reference 0.94 / 0.94 | 0.97 /
+0.97 and of the blurred image 0.78 / 1.00 | 0.88 / 1.00; subject softened r 1 / 2 and subject swap detected 100% (0.00
+subject OK) | 100%; background tiles detected 39% (0.61 background OK) | 29%. Every kind is within the 0.10 band.
+
+| configuration (21 scenes) | joint success | coverage | on target | subject OK | background OK | boundary flag | median r | median interior HF |
+|---|---|---|---|---|---|---|---|---|
+| G only (Wall) | 0 | 21 | 0 | 21 | 21 | 0 | 0.13 | 0.00 |
+| A0 guidance η 0.009 / 0.018 / 0.036 | **11** / 10 / 9 | 19 | 15 / 17 / 17 | 13 / 12 / 13 | 16 / 17 / 16 | 10 / 14 / 17 | 2.55 / 2.78 / 2.81 | +0.10 / +0.10 / +0.08 |
+| **AG guidance + grounding** η 0.009 / 0.018 / 0.036 | **0 / 0 / 0** | 21 / 17 / 5 | 4 / 15 / 5 | 1 / 1 / 0 | 21 / 12 / 0 | 15 / 21 / 21 | 1.25 / 2.56 / 3.65 | −0.36 / −0.62 / −0.57 |
+| A2 guidance + restoration | 14 / **16** / 16 | 19 | 15 / 17 / 17 | 21 | 17 / 18 / 18 | 0 | 2.55 / 2.78 / 2.81 | 0.00 |
+| A3 post-processing | **21** | 21 | 21 | 21 | 21 | 0 | 3.04 | 0.00 |
+
+Selected (development rule): A0 η 0.009, AG η 0.018, A2 η 0.036.
+
+**Matched delivered blur** (15 of 21 scenes matched within 0.5 px; 6 unmatched, failures in every count):
+- AG vs A0: subject OK 0 vs 10 discordant (p = 0.002, **in A0's favour**); background OK 0 vs 3 (p = 0.25); joint
+  success 0 vs 10 (p = 0.002). Paired median differences AG − A0: interior HF −0.60 [−0.76, −0.51], interior SSIM
+  −0.18 [−0.23, −0.06], interior |Δ| +9.8 [6.6, 12.0], band |Δ| +7.4 [4.4, 8.4].
+- AG vs A2: joint success 0 vs 14 (p = 0.0001); band |Δ| +12.5 [8.7, 15.2].
+
+**Readings (frozen rule; 3 unadjusted McNemar tests, all p ≤ 0.002 against grounding):**
+- **H (grounding helps a working blur intervention): no.** At matched blur, grounding makes subject preservation
+  significantly worse, not better.
+- **S (grounding reduces blur or softens the subject again): yes**, through subject softening: the matched interior-HF
+  difference is −0.60 (CI upper −0.51 < 0) and grounded guidance's median interior HF (−0.57) is far below the lower
+  threshold (−0.065). Delivered blur drops by ≥ 0.5 px at one η of three (η 0.009: 1.25 vs 2.55), so the blur-reduction
+  limb alone does not hold.
+- **R (internal preservation beats final restoration): no.** No demonstrated benefit from this internal preservation
+  over restoring the subject afterwards.
+- **x03 sensitivity:** no reading changes without x03.
+
+**What this shows:**
+- **The preservation mechanism itself is a problem in this untrained adaptation.** On its own, grounding is a no-op
+  (21/21 preserved). Combined with an intervention that does deliver blur, it *softens the subject* (interior HF
+  −0.36 to −0.62, against +0.08 to +0.10 for guidance alone) and damages the subject boundary (boundary flag 15–21/21).
+  Study 5 showed the same subject softening with NA-RFM. So that softening is not specific to the NA-RFM direction.
+- In the images (`results/grid56.jpg`, 3 scenes; with queue 1's guidance-window variant), grounded outputs keep layout
+  and look plausible, but the crab and meerkat are visibly softer than with guidance alone.
+- Guidance alone does not soften: its subject failures come from **added** high-frequency detail (median +0.10), as in
+  study 3.
+- Restoration after guidance (16/21) and post-processing (21/21) remain the best configurations on this task.
+
+**Interpretation (not tested):** Eq. 11 takes queries from the reference but values from the edited run. When the
+edited run's background changes, reference queries can draw edited (blurred) values into subject positions, which
+would soften the subject. A trained model can learn to avoid this; this frozen adaptation cannot.
+
+**Scope:** untrained adaptation of Bokeh Diffusion's grounding on frozen SD 1.5 (all attn1 layers, conditional branch,
+Wall window); development scenes only. It does not test the trained Bokeh Diffusion model. Study 7 queue 1 adds
+grounding during the guidance steps only; it is worse still (0/21 at every η; reported there).
