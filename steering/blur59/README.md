@@ -86,3 +86,53 @@ logs to a separate file.
 Cause found at relaunch: the DSMLP home directory was over its 10 GB user quota (writes failed with "Disk quota
 exceeded"), consistent with the session log no longer being written. Freed space by deleting an old VS Code server
 copy (no study data touched); the session-1 results were backed up to `blur59_session1.json` before resuming.
+
+## Results (A5000; two sessions, 3.02 GPU-h; `outputs/blur59/blur59.json`)
+
+**Checks.** All four passed: v = 0 reproduces the reference exactly (max |Δ| 0); the differentiable run and full
+sampling agree exactly (max |Δ| 0); the gradient at v = 0 is finite and nonzero (norm 0.26); UNet frozen.
+**Controls (4 training scenes).** The exact 3 px target: coverage 4/4, median r 3.05, preserved 4/4, success 4/4, so
+the criterion is attainable by the target image. The unchanged reference: r = 0, and preserved only 2/4: the subject
+check against the blurred target (DINO ≥ 0.890) fails for the sharp reference in t03a (0.853) and t05a (0.780). The
+preservation measure is therefore partly sensitive to the amount of blur; this does not affect the verdict, which
+fails on delivered blur in every arm.
+
+**Every arm, judged on its final intervention under full sampling** (do-nothing loss 0.00521):
+
+| Arm | Accepted updates | Training loss | Median delivered r (it 0 → 10 → 20 → 30 → 40) | Coverage | Preserved | Meets criterion |
+|---|---|---|---|---|---|---|
+| d0, steps 17–49 | 40/40 | 0.00744 → 0.00401 | 1.43 → 1.24 → 0.78 → 0.60 → **0.61** | 4/4 | 2/4 | **No** |
+| zero, steps 17–49 | 40/40 | 0.00521 → 0.00489 | 0 → 0.13 → 0.13 → 0.13 → **0.25** | 4/4 | 2/4 | **No** |
+| d0, steps 34–49 | 40/40 | 0.00554 → 0.00343 | 0.06 → 0.34 → 0.66 → 1.08 → **1.08** | 3/4 | 1/4 | **No** |
+| d0, steps 0–49 (stopped by the GPU cap after 18 updates) | 18/18 | 0.01793 → 0.00516 | unmeasurable → 2.26 (1 scene) → **1.66** (final) | 2/4 | 0/4 | **No** |
+
+The phase-2 gate passed (d0: 40 accepted updates, final loss 0.54× the start). **Transfer was not run:** the ledger
+cap (3.0 GPU-h) was reached during the 0–49 arm (`transfer_incomplete`), so no transfer result is reported.
+
+**Directional-derivative checks** (finite-difference slope along −ĝ at α = 0.03, 0.01, 0.003, 0.001 vs predicted):
+- d0, 17–49: −0.033, −0.039, −0.039, −0.031 vs −0.039 (agrees).
+- d0, 34–49: −0.008, −0.010, −0.013, −0.013 vs −0.011 (agrees).
+- d0, 0–49: −0.21, −0.56, −1.21, −0.82 vs −0.19 (descent confirmed; slope varies strongly with α, so the loss is far
+  from linear at this scale).
+- zero, 17–49: +0.0085, +0.0085, +0.0086, +0.019 vs −0.063 (**disagrees in sign**): at v = 0 the computed gradient did
+  not predict the loss change at these step sizes. Backtracking found accepted steps only at α ≈ 3–6 × 10⁻⁴, and after
+  40 updates ‖v‖ = 0.015 (vs ‖d0‖ = 1), so this arm is limited by step size; it does not show what a zero-initialised
+  intervention could reach with a larger budget.
+
+### Reading (bounded to the tested configurations)
+- **No arm meets the training-scene criterion → stopping rule applies: stop scaling this activation
+  parameterisation** (mid_block hook, h ← h + 0.7‖h‖v/‖d0‖, s = 4, whole-image MSE to a 3 px target, backtracked
+  steepest descent, 40 iterations, schedules 17–49, 34–49 and 0–49 with 0–49 cut at 18 updates by the cap).
+- **Descent worked, blur did not follow.** With the competing subject term removed and every step checked, the
+  optimiser reliably lowered the training loss below doing nothing (17–49 and 34–49), but the largest final median
+  delivered blur among arms with ≥ 3/4 coverage was 1.08 px, against 2.0 required and 3.0 targeted. In the 17–49 arm
+  blur fell from 1.43 to 0.61 px as the loss fell, as in study 7. Outputs stayed ~9.5 grey levels (mean absolute)
+  from the reference throughout, compared with 12.4 for the target itself, so most of the change the intervention
+  makes is not the requested blur. This is consistent with whole-image MSE being lowered more cheaply by reducing
+  unwanted scene change than by adding blur through this hook; it is not a test of other objectives or hooks.
+- **Later schedule, more blur, less preservation:** 34–49 raised blur steadily (0.06 → 1.08 px) while preservation fell
+  (2/4 → 1/4); 0–49 reached the most blur (1.66 px on 2 measurable scenes) but preserved 0/4, matching the earlier
+  blur-versus-redrawing trade-off.
+- **What this does not establish:** a failure of activation steering in general, of other hooks or finer-resolution
+  interventions, of other objectives, or of larger budgets (the zero arm and the 0–49 arm were budget- or
+  step-limited). Transfer was not measured.
