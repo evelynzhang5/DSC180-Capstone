@@ -104,8 +104,10 @@ Training loss (background task, ×10⁻³) of known outputs:
   background term.
 - **A3 (does a step that lowers the loss raise blur?): mixed (0/4 misaligned, 1/4 aligned).** The finding behind
   this: **a step of 0.1 or 0.3 (relative to ‖v0‖ = 1) along the negative per-scene gradient *raised* the continuation
-  loss in 4/4 scenes**; only the four-scene mean gradient at 0.1 lowered it (3/4). So at these step sizes the local
-  gradient does not predict the loss change: the steps leave its linear range. Steps against the gradient raised the
+  loss in 4/4 scenes**; only the four-scene mean gradient at 0.1 lowered it (3/4). Moving against the gradient
+  normally lowers the loss, so this needs checking: progressively smaller steps and a verified directional derivative
+  were not tested here, so the cause (step size beyond the linear range, or a problem in the gradient path) is not
+  established. Steps against the gradient raised the
   loss further and, where measurable, raised blur with more scene change (t05a: +10 px at 0.3, mean |Δ| +4.6).
 - **A4: no training–inference mismatch.** For v0 and both checkpoints, the training continuation and full sampling
   produce identical images (max |Δ| 0) and the same delivered blur; losses differ < 0.11% (uint8 rounding).
@@ -127,10 +129,12 @@ Training loss (background task, ×10⁻³) of known outputs:
   0.53, 0.24 from k = 34, 39, 44) and subject OK falls to 1–6/21. Fewer grounded steps soften less.
 
 ### Reading
-- **The objective, not a sampling mismatch, is the problem for the trained direction** (A4 rules out the mismatch).
-  In this loss the subject term dominates the update (A2) and the scene change of any steered output dwarfs the blur
-  term (A1), so descent favours changing less, not blurring. In addition, the gradient is not predictive at step sizes
-  of 0.1–0.3 (A3).
+- **For these four scenes and this continuation, training and full sampling agree exactly** (A4), so the proposed
+  continuation mismatch is ruled out here (it does not address the separate LoRA slider failure). The objective
+  rewards retreating from a damaging starting intervention: the subject term dominates the update (A2) and the
+  starting direction adds more unwanted change than useful blur (A1). That does not show image matching is
+  inherently wrong; it may also reflect the limits of the direction being optimised. Steps of 0.1–0.3 against the
+  gradient raised the loss (A3); smaller steps and the directional derivative were not tested.
 - **Grounding's subject softening builds up over repeated grounded steps**; a single grounded step changes the x0
   prediction but the sampler recovers. This is a stage-2 diagnostic; grounding is not revisited before stage 1 works.
 - These readings describe this objective, hook and schedule on four training scenes (A) and this grounding
@@ -138,9 +142,11 @@ Training loss (background task, ×10⁻³) of known outputs:
 
 ### For the one stage-1 follow-up (to be frozen separately; ≤ 3 GPU-h)
 Whole-image task only, on these training scenes. What the audit points to, as candidates to freeze, not results:
-- an objective on the **change** from the reference (e.g. match x − reference to target − reference) so that
-  the blur difference is the signal instead of a small term beside scene change, with no area-normalised subject term
-  in the whole-image task;
-- step sizes well below 0.1·‖v0‖ (and a check that the loss falls along the chosen step);
+- *Correction (Dec 1):* an objective on the "change from the reference", ‖(x − ref) − (target − ref)‖², is
+  identical to ‖x − target‖² and gives the same gradients; it is not a different objective. The follow-up instead
+  removes the separately averaged subject term (whole-image target matching) and reports loss relative to doing
+  nothing; any blur-emphasising weighting would be a defined hypothesis with an unweighted comparison;
+- small updates with backtracking (accept only updates that lower the actual training loss) and a directional
+  derivative check;
 - timestep schedules tested separately (e.g. steps 17–49 vs 34–49 vs 0–49), and checkpoints evaluated by full
   sampling, which A4 shows is identical to the training forward pass.
