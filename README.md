@@ -144,6 +144,13 @@ confirmation · `pres52.py` repaired preservation evaluation · `anchor52.py` + 
 - **Inputs a new round needs from DSMLP** (not in git): `outputs/pareto48L/` (SD references, masks, CamEdit pairs),
   `outputs/steer51/d/` (round-51 scenes, references, regions, F2/F3 outputs). Copy them from the previous user's
   DSMLP home, or regenerate with `gen51.py`.
+- **Round-48 NA-RFM checkpoints are public** (GitHub release
+  [`narfm-r48`](https://github.com/evelynzhang5/DSC180-Capstone/releases/tag/narfm-r48), CC BY-NC 4.0 because they
+  are derived from CamEdit50K): [`directions.pt`](https://github.com/evelynzhang5/DSC180-Capstone/releases/download/narfm-r48/directions.pt)
+  (mid / attn / late RFM directions) and
+  [`na_filters.pt`](https://github.com/evelynzhang5/DSC180-Capstone/releases/download/narfm-r48/na_filters.pt)
+  (noise-alignment filters), with SHA-256 sums. Put both in `outputs/pareto48L/narfm/`; the release notes describe
+  their contents.
 - **Generator settings everywhere:** SD 1.5 (`stable-diffusion-v1-5/stable-diffusion-v1-5`), DDIM 50 steps, CFG 7.5,
   512 px, fp16 latents, fp32 VAE decoder.
 - **GPU time is budgeted.** Each round keeps a ledger (`outputs/<round>/.../ledger.json`) with per-stage caps; scripts
