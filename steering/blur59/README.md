@@ -126,9 +126,10 @@ cap (3.0 GPU-h) was reached during the 0–49 arm (`transfer_incomplete`), so no
 - **Descent worked, blur did not follow.** With the competing subject term removed and every step checked, the
   optimiser reliably lowered the training loss below doing nothing (17–49 and 34–49), but the largest final median
   delivered blur among arms with ≥ 3/4 coverage was 1.08 px, against 2.0 required and 3.0 targeted. In the 17–49 arm
-  blur fell from 1.43 to 0.61 px as the loss fell, as in study 7. Outputs stayed ~9.5 grey levels (mean absolute)
-  from the reference throughout, compared with 12.4 for the target itself, so most of the change the intervention
-  makes is not the requested blur. This is consistent with whole-image MSE being lowered more cheaply by reducing
+  blur fell from 1.43 to 0.61 px as the loss fell, as in study 7. The final outputs of the d0-initialised arms
+  differ from the reference by 9.5–11.1 grey levels (median per-scene mean absolute difference) and from the target
+  by 10.5–12.7, about as far from the target as the unchanged reference is (12.4), so most of the change the
+  intervention makes is not the requested blur. This is consistent with whole-image MSE being lowered more cheaply by reducing
   unwanted scene change than by adding blur through this hook; it is not a test of other objectives or hooks.
 - **Later schedule, more blur, less preservation:** 34–49 raised blur steadily (0.06 → 1.08 px) while preservation fell
   (2/4 → 1/4); 0–49 reached the most blur (1.66 px on 2 measurable scenes) but preserved 0/4, matching the earlier
