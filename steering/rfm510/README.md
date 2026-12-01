@@ -132,3 +132,55 @@ Home-directory headroom (10 GB quota) is checked before launch.
   ‖d0‖, inside the range where study 9's directional derivatives were linear); probe backwards in batches of 4,
   forwards in batches of 8; the subject mask on the 64×64 latent grid is the feathered subject mask average-pooled by 8.
   Checks 1–3 run once at the start (before part A).
+
+## Results (A5000, one session, 1.48 GPU-h; `outputs/rfm510/rfm510.json`)
+
+**Checks 1–3 passed:** v = 0 reproduces the reference exactly; the differentiable run and full sampling agree exactly
+(max |Δ| 0) on 17–49 and 34–49; UNet frozen; gradients finite.
+
+**Part A passed (every condition).** On the 12 development scenes:
+
+| Control | Preserved | Subject kept | Median delivered r |
+|---|---|---|---|
+| Reference | 12/12 | 12/12 | 0 |
+| Background-only post-processing 1 / 2 / 3 / 4 / 5 px | 12/12 at every radius | 12/12 | 1.20 / 2.08 / 3.04 / 4.04 / 5.03 |
+| Whole-image 3 px blur | 0/12 | 0/12 | 3.04 |
+| Different seed, same prompt | 0/12 | 0/12 | not measurable |
+
+Against the reference, the measure separates selective background blur from subject blur and from a different image,
+and the blur estimator tracks the applied radius within 0.2 px. (This replaces study 9's target-based subject check,
+which failed the unchanged reference in 2/4 scenes.)
+
+**Part B failed: 0/4 training scenes reached success in either schedule** (criterion ≥ 2/4). **Part C was not run**
+(stopping rule).
+
+| Scene, schedule | Accepted | Loss start → final (do nothing) | r at it 0 → 20 → final | Subject kept | Background kept | Max distance moved from d0 (Σα) |
+|---|---|---|---|---|---|---|
+| t03a, 17–49 | 31 (no descent at it 32) | 0.0147 → 0.0071 (0.0075) | n/m → 0.25 → 0.13 | no | yes | 0.42 |
+| t03a, 34–49 | 40 | 0.0084 → 0.0045 (0.0075) | 0 → 0.95 → 1.06 | yes | yes | 2.01 |
+| t04a, 17–49 | 40 | 0.0042 → 0.0020 (0.0027) | 0.96 → 1.17 → 1.20 | no | yes | 0.28 |
+| t04a, 34–49 | 40 | 0.0029 → 0.0018 (0.0027) | 0 → 0.80 → 0.95 | yes | yes | 1.29 |
+| t05a, 17–49 | 40 | 0.0025 → 0.0011 (0.0021) | 1.91 → 0.25 → 0.83 | no | yes | 0.73 |
+| t05a, 34–49 | 40 | 0.0021 → 0.0011 (0.0021) | 0.25 → 1.02 → 1.01 | yes | yes | 1.31 |
+| t06a, 17–49 | 38 (no descent at it 39) | 0.0073 → 0.0039 (0.0049) | n/m → 0.25 → 0.25 | yes | yes | 0.31 |
+| t06a, 34–49 | 40 | 0.0057 → 0.0031 (0.0049) | 0.13 → 0.42 → n/m | yes | no | 1.85 |
+
+(n/m = not measurable; Σα = sum of accepted step sizes in units of ‖d0‖ = 1, an upper bound on ‖v_final − d0‖.)
+Directional derivatives agreed with the predicted slope in every arm (e.g. t04a 34–49: −0.006 to −0.015 vs −0.009;
+t05a 34–49: −0.0012 to −0.0023 vs −0.0022).
+
+### Reading (bounded to the tested configuration)
+- **The preservation measure is valid for the selective task** (Part A): it no longer confounds blur with preservation.
+- **No usable per-scene edit was found at `mid_block`** with this parameterisation, whole-image matching to the
+  selective target, schedules 17–49 and 34–49, and 40 checked descent steps from d0. Every arm lowered the training
+  loss below doing nothing (to 0.5–0.8× it), yet the largest delivered blur was 1.20 px (on-target band 1.67–4.33).
+  Steps 34–49 kept the scene (subject kept 4/4, background 3/4) but delivered 0.95–1.06 px where measurable; steps
+  17–49 softened the subject in 3/4 scenes (interior HF −0.075 to −0.099, below the −0.065 limit) with ≤ 1.2 px.
+- This repeats studies 7 and 9 with the shared edit replaced by a per-scene one: **lowering whole-image MSE to the target
+  through this hook does not translate into delivered blur.** Because projected and subspace edits are restricted
+  cases of the free edit at the same hook, schedule and budget, Part C could not do better here, which is why it was
+  not run.
+- **What this does not establish:** that no blurring edit exists at this hook. The search was local: edits moved at most
+  0.3–0.7 (17–49, where the steps shrank to ≤ 1e-5 and two arms stopped with no descent) or 1.3–2.0 (34–49) units from
+  d0. Other objectives (e.g. a blur-sensitive loss rather than MSE), other hooks or resolutions, and larger budgets
+  were not tested.
