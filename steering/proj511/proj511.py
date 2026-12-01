@@ -40,6 +40,53 @@ def save(store, res):
     store.write_text(json.dumps(res, indent=1, default=float))
 
 
+def finite(x, what):
+    if not torch.isfinite(x).all():
+        raise FloatingPointError(f"non-finite values in {what}")
+    return x
+
+
+def ordered(Q2, JQ2):
+    """right singular vectors of J restricted to span(Q2), ordered by singular value, via the small Gram matrix
+    (float64 eigh of JQ2 JQ2^T, p x p) instead of an SVD of the tall (out x p) matrix."""
+    G = (JQ2.double() @ JQ2.double().T)
+    ev, Vec = torch.linalg.eigh(G)
+    Vec = Vec[:, torch.argsort(ev, descending=True)].float()
+    return Q2 @ Vec
+
+
+def jt_lat(ctx, hk, z, t, cond, m, W_out):
+    """study 10's latent J^T w with unit-norm probes (fp16 backward headroom)."""
+    sd = ctx.sd
+    outs = []
+    for i in range(0, W_out.shape[0], R10.CHUNK_BWD):
+        w = W_out[i:i + R10.CHUNK_BWD]
+        w = w / (w.flatten(1).norm(dim=1).view(-1, 1, 1, 1) + 1e-30)
+        b = w.shape[0]
+        v0 = torch.zeros(b, D_ACT, device=E.DEV, requires_grad=True)
+        hk.v, hk.rows = v0, (0, b)
+        try:
+            e = sd.eps(z.expand(b, -1, -1, -1), t, cond.expand(b, -1, -1)).float()
+        finally:
+            hk.v, hk.rows = None, None
+        ((e * m * w).sum() * S7.LOSS_SCALE).backward()
+        outs.append(v0.grad.detach() / S7.LOSS_SCALE)
+    return finite(torch.cat(outs).T, "J_lat^T probes")
+
+
+def basis_lat(ctx, hk, sc, k, seed):
+    sd = ctx.sd
+    t, z, cond, m = sd.ts[k], sc["zr"][k], sc["cond"], sc["m64"]
+    p = RMAX + 8
+    g = torch.Generator().manual_seed(seed)
+    Om = torch.randn(p, 4, 64, 64, generator=g).to(E.DEV)
+    Q, _ = torch.linalg.qr(jt_lat(ctx, hk, z, t, cond, m, Om))
+    JQ = finite(R10.j_apply(ctx, hk, z, t, cond, m, Q), "J_lat q")
+    Q2, _ = torch.linalg.qr(jt_lat(ctx, hk, z, t, cond, m, JQ.view(p, 4, 64, 64)))
+    JQ2 = finite(R10.j_apply(ctx, hk, z, t, cond, m, Q2), "J_lat q (power)")
+    return ordered(Q2, JQ2)[:, :RMAX].contiguous()
+
+
 # ---------------------------------------------------------------- decoded-subject Jacobian
 def x0_hooked(sd, hk, z, k, cond, v):
     t = sd.ts[k]
@@ -60,9 +107,10 @@ def jt_dec(ctx, hk, sc, k, W_out):
     img = sd.decode32(x0_hooked(sd, hk, sc["zr"][k], k, sc["cond"], v0)) * sc["mpix"]
     outs = []
     for i in range(W_out.shape[0]):
-        g, = torch.autograd.grad((img[0] * W_out[i]).sum() * S7.LOSS_SCALE, v0, retain_graph=i < W_out.shape[0] - 1)
+        w = W_out[i] / (W_out[i].norm() + 1e-30)                     # unit probe: span unchanged, no fp16 overflow
+        g, = torch.autograd.grad((img[0] * w).sum() * S7.LOSS_SCALE, v0, retain_graph=i < W_out.shape[0] - 1)
         outs.append(g[0] / S7.LOSS_SCALE)
-    return torch.stack(outs, 1)                                       # (D, p)
+    return finite(torch.stack(outs, 1), "J_dec^T probes")             # (D, p)
 
 
 @torch.no_grad()
@@ -83,18 +131,17 @@ def basis_dec(ctx, hk, sc, k, seed):
     g = torch.Generator().manual_seed(seed)
     Om = torch.randn(p, 3, 512, 512, generator=g).to(E.DEV)
     Q, _ = torch.linalg.qr(jt_dec(ctx, hk, sc, k, Om))
-    JQ = j_dec(ctx, hk, sc, k, Q)
+    JQ = finite(j_dec(ctx, hk, sc, k, Q), "J_dec q")
     Q2, _ = torch.linalg.qr(jt_dec(ctx, hk, sc, k, JQ.view(p, 3, 512, 512)))
-    JQ2 = j_dec(ctx, hk, sc, k, Q2)
-    _, sv, Vh = torch.linalg.svd(JQ2.T, full_matrices=False)
-    return (Q2 @ Vh.T)[:, :RMAX].contiguous()
+    JQ2 = finite(j_dec(ctx, hk, sc, k, Q2), "J_dec q (power)")
+    return ordered(Q2, JQ2)[:, :RMAX].contiguous()
 
 
 def basis(ctx, hk, sc, k, kind, si):
     seed = 61000 + 100 * si + k
     if kind == "decoded":
         return basis_dec(ctx, hk, sc, k, seed)
-    return R10.subject_basis(ctx, hk, sc, k, RMAX, seed)[0]
+    return basis_lat(ctx, hk, sc, k, seed)
 
 
 # ---------------------------------------------------------------- per-scene directions and immediate ratios

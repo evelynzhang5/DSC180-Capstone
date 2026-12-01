@@ -114,3 +114,10 @@ checked before launch.
   measured sample time × 1.15 × 15 samples × 8 scenes.
 - Immediate decoded ratios for the norm-matched arms equal the retained norm s_k exactly (the response is linear in v),
   so they are recorded as s_k rather than recomputed.
+- **Fix after a crash at launch (Dec 1, 15:16; no pilot or evaluation output existed, ledger 0 GPU-h):** the first
+  decoded-basis step failed in the SVD (non-converged; consistent with fp16 overflow in the probe backward pass, since
+  random probes over 786k decoded pixels were multiplied by the loss scale). Fixes, no design change: probes are
+  normalised to unit length before each backward pass (the span the range finder recovers is unchanged), the same
+  for the latent probes (study 10's latent code, which never ran, had the same pattern); every Jacobian product is
+  checked to be finite (non-finite values stop the run with a named error); singular-value ordering uses a float64
+  eigendecomposition of the small p × p Gram matrix instead of an SVD of the tall matrix (same right singular vectors).
