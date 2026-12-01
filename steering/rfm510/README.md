@@ -120,3 +120,15 @@ From study 9's timings: A ≈ 0.05 (12 different-seed samples + DINO); B ≈ 4 s
 session under this plan.
 Order: checks → A → B → C1 → C2 → C3. A part cut by the cap is recorded as incomplete; the parts before it stand.
 Home-directory headroom (10 GB quota) is checked before launch.
+
+## Amendment 1 (Dec 1, 2026, while implementing; before launch and before any output)
+- **Cost:** the C2 subject basis needs, per scene and hooked step, 40 probe backward passes and 80 finite-difference
+  forward passes twice (range finder + one power iteration + singular-value ordering). That is ≈ 0.6–0.7 GPU-h over 12
+  scenes × 16 steps, not the 0.15 estimated, so the total (≈ 3.2) exceeds the cap.
+- **Order change, C3 before C2:** C3 (scene-specific subspace coefficients) is the part a later controller would build
+  on and reuses part B's optimiser; running it first means a cap cut falls on C2 (whose remaining scenes are then
+  reported as incomplete) rather than on C3. No criterion, arm, strength, rank, budget or threshold changes.
+- **Implementation details fixed here:** J q is computed by central finite differences with step 0.03 (in units of
+  ‖d0‖, inside the range where study 9's directional derivatives were linear); probe backwards in batches of 4,
+  forwards in batches of 8; the subject mask on the 64×64 latent grid is the feathered subject mask average-pooled by 8.
+  Checks 1–3 run once at the start (before part A).
