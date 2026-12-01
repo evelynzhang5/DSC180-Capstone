@@ -158,7 +158,7 @@ Four train scenes (t03a–t06a), 113 iterations per task (set by the measured 9.
 No learned direction (queue 3 skipped), so the optional grounded arm did not run.
 
 **Strength selection was degenerate:** every multiplier had 0/8 validation successes, so selection fell to the
-|median r − 3| tie-break over 2–3 measurable validation scenes (E: c* = 2; EM: c* = 4). Reported as such; it does
+|median r − 3| tie-break over 2–3 measurable validation scenes (E: c* = 2; EM: c* = 4). Reported as such: **these strengths are not validated operating points**; it does
 not reflect a controllable setting.
 
 | intervention (steps 17–49 unless noted; 21 scenes) | joint success | coverage | on target | subject OK | background OK | median r | median mean \|Δ\| |
@@ -175,19 +175,37 @@ not reflect a controllable setting.
   5.5 at c 1) and, where measurable, adds more blur; but it does so by redrawing content (`results/grid57_q4.jpg`:
   rock texture, the snowman's scarf, a mailbox appearing in s10), so coverage collapses. At matched *scene change*
   (E c 1 vs RE c 2, |Δ| 13.0 vs 11.6) neither delivers measurable selective blur.
-- **Masking the intervention does not localise it.** EM changes the subject about as much as E (interior |Δ| 11.7 vs
-  13.5 at similar total change); the 8×8 mid_block mask is coarse and the change propagates through later layers.
+- **Masking at this hook does not provide effective spatial isolation.** EM changes the subject about as much as E
+  (interior |Δ| 11.7 vs 13.5 at similar total change). The coarse 8×8 hook and downstream mixing in later layers
+  **may explain** this; this run does not isolate their contributions.
 - x03: inside the full set above; the sensitivity analysis without it is in `results/report57.json`.
 
 ### Reading
-- **Explicit guidance does not benefit from grounding** (study 6 and queue 1), and neither does NA-RFM (study 5): in
-  this untrained adaptation the preservation mechanism softens the subject whenever an intervention actually changes
-  the image. So the decision-tree row "guidance benefits, NA-RFM does not" did **not** occur; the grounding mechanism
-  needs investigation in its own right.
+- **NA-RFM is not the only bottleneck.** Explicit guidance does not benefit from grounding (study 6 and queue 1), and
+  neither does NA-RFM (study 5): grounding softens the subject **in the tested configurations** (this untrained
+  adaptation; all attn1 layers; conditional branch; all-step and guidance-window schedules). The decision-tree row
+  "guidance benefits, NA-RFM does not" did **not** occur; the tested grounding adaptation harms preservation even
+  with a working blur intervention and needs investigation in its own right.
 - **Directly training the activation direction on image targets did not learn blur** on four scenes in 113
-  iterations; it learned to change the scene less. Next: diagnose the objective (blur-specific loss weighting or a
-  loss on the background difference from the reference) and the gradient path (steps 0–16 fixed; earlier steps;
-  learning rate) on the tiny set before any scaling.
+  iterations; it changed the scene less. **The training loss fell while delivered blur fell**, so this objective is not
+  a reliable indicator of successful blur control. Gradients reaching v shows connectivity, not that they encourage the
+  intended edit. Larger training runs and learning-rate sweeps are paused until the objective is audited (next
+  section).
 - **The existing direction and its masked variant remain redraw interventions**; learned vs random differ in how much
   they change the image, not in selective blur.
 - Restoration after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
+
+### Next (decided after this run): objective audit and grounding audit, before any further training
+**Objective audit** (tiny set, no training):
+1. Score known outputs with the training loss: unchanged reference, exact blur target, partially blurred target, a
+   damaged image. The exact target should score best; measure its margin over doing nothing.
+2. Separate the background and subject losses: values and gradient magnitudes with respect to v. Does subject
+   preservation dominate the update, or does background matching itself favour an ineffective compromise?
+3. One update in both directions: a small step along and against the gradient, then full sampling; measure loss and
+   actual delivered blur. Does improving the objective improve the final output?
+4. Short training continuation vs full sampling for the same v: does an effect on the training objective survive,
+   vanish or turn into damage in the final image (training–inference mismatch)?
+
+**Grounding audit:** normal attention, self-grounding and reference grounding applied to identical saved states (from
+queue 1's saved guided trajectories), to locate whether subject detail changes immediately through the attention
+modification or accumulates over later steps.
