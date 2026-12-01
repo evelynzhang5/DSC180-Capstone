@@ -66,7 +66,7 @@ k ∈ {34, 39, 44}. At each saved state:
 `outputs/audit58/audit58.json` (all numbers), `grad_<scene>.pt` (gradients), `grd/<scene>/` (decoded x0 and finals at
 each k). Report: `report58.py` (CPU), frozen with this plan.
 
-## Amendment 1 (Dec 1, 2026, 06:50; no audit output exists)
+## Amendment 1 (Dec 1, 2026, 06:45; no audit output exists)
 **What happened.** The first session (06:42–06:44, < 0.02 GPU-h) stopped at the implementation checks: check 1 max
 |Δ| 0 (pass); check 3, with grounding, mean 0.033 / max 2 (pass); **check 2 mean 0.525 / max 95 against the 0.5
 limit (fail).** The audit's guided sampler is a line-for-line copy of `target51.sample`'s arithmetic, and guided
@@ -75,3 +75,72 @@ sampling is not bitwise reproducible run to run (study 3 G2: up to 0.71 mean on 
 mean 0.5 **or** within 1.5 × that measured run-to-run noise. Both numbers are reported. Checks 1 and 3 and every audit
 reading are unchanged. The failed session's check record is set aside (`audit58_checks_failed.json`) so the new
 session reruns all checks.
+
+## Results (RTX A5000, n30, Dec 1, 06:45–07:29; 0.73 GPU-h incl. the failed first session; written after the run): `results/`
+
+**Checks (session 2): pass.** η = 0 reproduces the reference (max 0); audit sampler vs `target51.sample` mean 1.32,
+equal to `target51.sample` vs itself in the same session (mean 1.32, max 123), so within the measured noise; with
+grounding mean 0.03 (max 1). This session's guided-sampling noise (1.32) is larger than study 6's (0.19–0.24).
+
+### Part A — objective audit (t03a–t06a; descriptive, 4 scenes)
+Training loss (background task, ×10⁻³) of known outputs:
+
+| scene | reference (do nothing) | exact 3 px target | partial 1.5 px | VAE round trip of target | damaged: bg tiles / subject swap | generated: start v0 / bg-trained / whole-trained |
+|---|---|---|---|---|---|---|
+| t03a | 8.05 | 0.25 | 1.81 | 6.65 | 12.2 / 156 | 41.4 / 15.1 / 25.6 |
+| t04a | 3.21 | 0.08 | 0.64 | 4.23 | 4.4 / 203 | 10.5 / 3.9 / 6.2 |
+| t05a | 2.13 | 0.09 | 0.48 | 1.10 | 14.5 / 148 | 4.1 / 2.5 / 2.3 |
+| t06a | 5.99 | 0.15 | 1.37 | 3.47 | 12.8 / 79 | 11.9 / 8.0 / 7.3 |
+
+- **A1 (target margin): the exact target scores lowest in 4/4, and its margin over doing nothing exceeds the decoder
+  floor in 3/4** (t04a: floor 4.1 > margin 3.1). By the pre-stated rule the target is separable from doing nothing.
+  **But every generated output scores worse than doing nothing** (start v0: 1.9–5.1× the reference's loss; even the
+  trained checkpoints are ≥ the reference in 3/4). The blur term (margin 2–8 ×10⁻³) is small next to the scene change
+  that any steered generation introduces, so lowering this loss mostly means changing the scene less. This matches
+  study 7's queue 2, where scene change fell and blur fell with it.
+- **A2: subject preservation dominates the update in 4/4.** Subject-gradient norm / background-gradient norm =
+  3.8, 2.6, 6.3, 3.7; cosine between the two parts 0.16–0.57; the magnitude penalty's gradient is negligible
+  (2×10⁻⁴). The subject term is averaged over the subject area only, so it weighs far more per pixel than the
+  background term.
+- **A3 (does a step that lowers the loss raise blur?): mixed (0/4 misaligned, 1/4 aligned).** The finding behind
+  this: **a step of 0.1 or 0.3 (relative to ‖v0‖ = 1) along the negative per-scene gradient *raised* the continuation
+  loss in 4/4 scenes**; only the four-scene mean gradient at 0.1 lowered it (3/4). So at these step sizes the local
+  gradient does not predict the loss change: the steps leave its linear range. Steps against the gradient raised the
+  loss further and, where measurable, raised blur with more scene change (t05a: +10 px at 0.3, mean |Δ| +4.6).
+- **A4: no training–inference mismatch.** For v0 and both checkpoints, the training continuation and full sampling
+  produce identical images (max |Δ| 0) and the same delivered blur; losses differ < 0.11% (uint8 rounding).
+
+### Part B — grounding audit (21 development scenes, guidance η 0.018)
+| k | immediate, identical state: reference vs normal (interior HF / interior SSIM / bg structure) | self vs normal (mean \|Δ\|) | final interior HF softening: single step / from k on (median) | subject OK: none / single / from k on |
+|---|---|---|---|---|
+| 34 | 0.00 / 1.00 / 1.00 | 0.16 | 0.001 / **0.70** | 12 / 13 / 1 |
+| 39 | +0.26 / 0.43 / 0.67 | 0.09 | 0.002 / **0.53** | 13 / 15 / 1 |
+| 44 | −0.00 / 0.52 / 0.71 | 0.06 | 0.003 / **0.24** | 13 / 8 / 6 |
+
+- **B1: no immediate subject softening on identical states** (reading: no immediate change beyond threshold). At
+  k = 34 the guided state still equals the reference state (guidance starts at step 34), so reference grounding there
+  is self-grounding; this is a property of the design, not a result. At k = 39 and 44 one grounded step **does**
+  change the x0 prediction substantially (interior SSIM 0.43–0.52, background structure 0.67–0.71), but not by
+  softening (interior HF +0.26 and −0.00).
+- **B2: the softening accumulates.** Grounding at a single step leaves the final subject essentially unchanged
+  (median softening ≤ 0.003; subject OK as without grounding), while grounding every step from k on softens it (0.70,
+  0.53, 0.24 from k = 34, 39, 44) and subject OK falls to 1–6/21. Fewer grounded steps soften less.
+
+### Reading
+- **The objective, not a sampling mismatch, is the problem for the trained direction** (A4 rules out the mismatch).
+  In this loss the subject term dominates the update (A2) and the scene change of any steered output dwarfs the blur
+  term (A1), so descent favours changing less, not blurring. In addition, the gradient is not predictive at step sizes
+  of 0.1–0.3 (A3).
+- **Grounding's subject softening builds up over repeated grounded steps**; a single grounded step changes the x0
+  prediction but the sampler recovers. This is a stage-2 diagnostic; grounding is not revisited before stage 1 works.
+- These readings describe this objective, hook and schedule on four training scenes (A) and this grounding
+  adaptation at η 0.018 on 21 development scenes (B); they do not explain why the loss landscape is rough.
+
+### For the one stage-1 follow-up (to be frozen separately; ≤ 3 GPU-h)
+Whole-image task only, on these training scenes. What the audit points to, as candidates to freeze, not results:
+- an objective on the **change** from the reference (e.g. match x − reference to target − reference) so that
+  the blur difference is the signal instead of a small term beside scene change, with no area-normalised subject term
+  in the whole-image task;
+- step sizes well below 0.1·‖v0‖ (and a check that the loss falls along the chosen step);
+- timestep schedules tested separately (e.g. steps 17–49 vs 34–49 vs 0–49), and checkpoints evaluated by full
+  sampling, which A4 shows is identical to the training forward pass.
