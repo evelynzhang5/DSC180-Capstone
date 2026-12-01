@@ -1,0 +1,106 @@
+# Study 11: subject-protected projection of the existing RFM direction (plan frozen Dec 1, 2026, before any code or output)
+
+Branch `q2-proj511` (off `q2-rfm510`). RTX A5000, home storage, **≤ 2.0 GPU-h** (ledger cap). One new mechanism with
+its own bounded plan; not an extension of study 10's optimisation. Development experiment; no claim of novelty
+(Jacobian-based local editing, e.g. LOCO Edit, exists). Study 10 closed under its frozen rule.
+
+**Main question.** Does removing subject-sensitive components improve the RFM blur–preservation trade-off beyond simply
+weakening the intervention?
+
+Two separate outcomes are reported and never merged:
+- **Protection works:** the projected RFM direction damages the subject less than the *original direction scaled to the
+  same norm*, at comparable genuine blur.
+- **RFM adds specificity:** the projected RFM direction gives a better blur–preservation trade-off than a *random
+  direction under the same projection*. A random arm that produces no comparable blur cannot establish superior
+  preservation (see the specificity rule).
+
+## Fixed
+- SD 1.5, 512 px, DDIM 50, CFG 7.5; frozen UNet and VAE; A5000 references and regions (study 6's regenerations).
+- **Direction:** the existing round-48 RFM `mid_block` direction d (`outputs/pareto48L/narfm/directions.pt`, unit norm).
+  **RFM activation term only:** no noise-alignment term, no grounding.
+- **Hook and sampler:** study 10's (h ← h + 0.7·c·‖h‖·v/(‖d‖ + 1e-8) on the hooked conditional call, x0-level strength
+  s = 4, unhooked conditional prediction from its own batch-1 call so v = 0 adds nothing). **Steps 17–49**, with a
+  separate direction v_k at each step k. Strength multiplier **c ∈ {1, 2}** for every arm.
+- **Scoring:** study 10's validated reference-based measure (part A passed): delivered blur r (`pres52` disk fit,
+  background tiles), subject kept (study 6's thresholds: interior DINO ≥ 0.890, HF ∈ [−0.065, 0.170], SSIM ≥ 0.686),
+  background kept (blur-matched structure ≥ 0.843), measurable, on target (|r − 3| ≤ 1.33).
+
+## Scenes (no selection on evaluation scenes)
+- **Development (pilot, implementation checks, runtime): t03a–t06a** (used in studies 7–10).
+- **Evaluation (fresh): the "a" scene of prompts t07–t14** (t07a … t14a), in this order; if one is ineligible under
+  study 7's eligibility rule (subject area ≥ 0.5 %, background area ≥ 2 %), the next prompt's "a" scene (t15a, …)
+  replaces it. They were never steered in any study; their A5000 references were used only in study 6 to validate the
+  preservation thresholds (measurement controls, no steering). Prompts are disjoint from the development scenes.
+- The eight t32–t36 scenes informed study 7's strength selection, so they count as development and are not used.
+
+## Subject-sensitivity basis and projection
+At each step k of 17–49, on the scene's unsteered reference trajectory, linearised at v = 0:
+- **Latent-region Jacobian** J_k^lat = ∂(m_lat ⊙ ε_cond,hooked(z_k; v))/∂v, m_lat = the feathered subject mask
+  average-pooled to the 64×64 latent grid. (Proportional to the x0-level effect of the edit within the step.)
+- **Decoded-subject Jacobian** J_k^dec = ∂(m_pix ⊙ VAE-decode(x̂0_cond,hooked(z_k; v)))/∂v, m_pix = the feathered
+  subject mask at 512 px.
+- **Basis:** top-32 right singular subspace U_k of the chosen Jacobian (randomised range finder: 40 probes, one power
+  iteration, J q by central finite differences with step 0.03, columns ordered by singular value); U_k^(8) = its
+  first 8 columns. Projection P_k^(r) = I − U_k^(r) U_k^(r)ᵀ, applied to the unit direction; **no renormalisation after
+  projection.** The retained norm ‖P_k^(r) d‖ is reported per step.
+- **Which Jacobian (decision D1, mechanical, made by the pilot):** the decoded-subject basis is used if the pilot's
+  measured cost of computing it for 8 evaluation scenes × 33 steps, plus all evaluation samples, fits the remaining
+  cap; otherwise the **latent-region basis** is used and the study is labelled a *latent-region projection*. (Expected:
+  latent-region; the decoded basis needs a VAE decode and backward per probe.)
+- **Prerequisite (decision D2): the projection must protect the decoded subject locally.** Immediate decoded response
+  ratio ρ_k^(r) = ‖J_k^dec P_k^(r) d‖ / ‖J_k^dec d‖ (finite differences through the decoder). Pass if, for r = 32, the
+  median over the 33 steps is ≤ 0.5 in ≥ 3/4 development scenes. **If it fails, the study stops before evaluation**:
+  the projection does not protect decoded subject pixels even locally. (Rank 8 reported.)
+- **Fit (decision D3):** if the pilot's measured runtime shows the full evaluation (both ranks, all arms, both
+  strengths, 8 scenes) would exceed the remaining cap, the study stops before evaluation and reports the pilot. No arm,
+  rank, strength or scene is dropped to make it fit.
+
+## Arms (each evaluation scene, steps 17–49, c ∈ {1, 2})
+
+| Arm | Direction at step k | Purpose |
+|---|---|---|
+| none | — | reference (one sample; equals the reference image) |
+| original | d | baseline |
+| for r = 8 and r = 32 separately: | | |
+| projected-r | P_k^(r) d | candidate |
+| norm-matched-r | (‖P_k^(r) d‖ / ‖d‖) · d | does projection merely weaken the edit? (intentionally scaled) |
+| projected-random-r | P_k^(r) ρ (ρ: one seeded random unit vector, the same for all scenes) | is RFM specific? |
+
+15 full samples per evaluation scene. Immediate decoded response ratios (ρ_k for every arm direction vs the original)
+are reported on the evaluation scenes too.
+
+## Comparable blur (frozen before any output)
+- **Usable output:** measurable and r ≥ **0.75 px** (minimum meaningful blur; near-null edits gave ≤ 0.25 px in study 10).
+- **Matched pair** for arms A vs B in a scene: one usable output of each (either strength) with |r_A − r_B| ≤ **0.5 px**;
+  if several, the pair with the smallest |Δr|, ties to the smaller summed strength.
+- **Matching coverage:** scenes with a matched pair. Unmatched and unmeasurable scenes are listed in the report.
+
+## Readings (frozen)
+For each rank r separately, with A = projected-r:
+- **Protection works (B = norm-matched-r):** matching coverage ≥ 5/8 **and** among matched scenes
+  (#A subject kept, B not) − (#B kept, A not) ≥ 2 **and** median paired Δ interior HF (A − B) ≥ 0.
+- **RFM specificity (B = projected-random-r):** if matching coverage ≥ 5/8, the same rule. If < 5/8: preservation
+  specificity is **not testable**; blur retention is compared instead: (#scenes with a usable A output) − (#scenes with a
+  usable B output) ≥ 3 → "RFM retains more blur than a random direction under the same projection".
+- **Blur disappears:** projected-r usable in ≤ 2/8 scenes → preservation and the blur effect are entangled in this
+  direction (whatever the subject outcome).
+- **Immediate protection works, final fails:** D2 passed but "protection works" fails → a local, per-step constraint is
+  insufficient across the sampling trajectory.
+- **Continue (a later study; multiple sampling states, then the RFM subspace) only if** protection works **and** RFM
+  specificity holds for the same rank. If the projection only makes the edit smaller, stop; no controller.
+Also reported per arm and strength: coverage, median r, subject kept, background kept, on target, success, retained
+norm; the original arm is reported against both projected arms at matched blur as a secondary comparison.
+
+## Implementation checks (on t03a; stop on failure)
+1. v = 0 reproduces the reference exactly (max |Δ| 0).
+2. Per-step directions are applied at the right steps: a full sample with v_k = d at every k equals one with the
+   constant direction d (max |Δ| 0).
+3. Projection exact: max |U_kᵀ P_k d| ≤ 1e-4 at every step; norm-matched exact: |‖s_k d‖ − ‖P_k d‖| ≤ 1e-5.
+4. UNet and VAE frozen (no `requires_grad`; checksums unchanged after a backward pass).
+
+## Order and cost (≤ 2.0 GPU-h)
+1. Checks (≈ 0.02). 2. **Pilot on the 4 development scenes:** latent-region bases at 33 steps (≈ 0.37, measured),
+   one decoded-subject basis step timed (≈ 0.05), D2 ratios (≈ 0.05); decisions D1–D3 recorded before any evaluation
+   output. 3. **Evaluation:** bases for 8 scenes (latent ≈ 0.75) + 120 samples (≈ 0.3) + immediate ratios (≈ 0.05).
+Total ≈ 1.6 GPU-h. A part cut by the cap is recorded as incomplete; parts before it stand. Home quota headroom
+checked before launch.
