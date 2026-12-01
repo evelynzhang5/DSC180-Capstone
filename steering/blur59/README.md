@@ -75,3 +75,11 @@ checkpoint selection)
 Per iteration ≈ 4 scenes × (forward + backward) plus 1–3 backtracking evaluations: about 50 s for 17–49, so ≈ 0.55
 GPU-h per phase-1 arm, ≈ 0.3 for 34–49 and ≈ 0.8 for 0–49; evaluations ≈ 0.2. Total ≈ 2.4 GPU-h, capped at 3.0 by the
 ledger (an arm stopped by the cap is finalised and recorded as such).
+
+## Resume note (Dec 1, 2026, recorded before relaunch; no design change)
+The first session (07:47–09:44) completed the checks, controls and both phase-1 arms and saved the phase-2 gate
+(descent established for d0), then the pod exited one minute into phase 2 without a logged cause (the session log
+stopped updating at 08:46; results file and images intact). The same driver is relaunched unchanged on the A5000: it
+resumes from `blur59.json`, skips finished arms, and runs phase 2 (34–49, 0–49) and transfer within the remaining
+ledger budget (1.08 of 3.0 GPU-h; an arm or transfer cut off by the cap is recorded as such). The resumed session
+logs to a separate file.
