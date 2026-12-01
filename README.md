@@ -96,13 +96,17 @@ activation intervention.** The project then contributes by explaining the failur
 path and the hook do and do not allow) and by improving the BokehDiff applications (blur calibration, transparent-layer
 separation).
 
-**Study 8 (running):**
-1. **Objective audit** (tiny set, no training): score known outputs with the training loss; separate the background
-   and subject losses and their gradients; take one step along and against the gradient and finish sampling; compare
-   the training continuation with full sampling.
-2. **Grounding audit:** normal attention, self-grounding and reference grounding on identical saved states, to
-   locate whether subject detail changes immediately or accumulates (diagnostic for stage 2; grounding is not
-   revisited before then).
+**Study 8 (`q2-audit58`, done; 4 training scenes for the objective, 21 development scenes for grounding):**
+- **No training–inference mismatch:** the training continuation and full sampling give identical images.
+- **The objective is the problem for the trained direction:** the subject term dominates the update (gradient 2.6–6.3×
+  the background term's in 4/4 scenes), and every steered output scores worse than doing nothing, because scene change
+  outweighs the small blur term. Descent therefore favours changing less, not blurring. Steps of 0.1–0.3·‖v‖ along the
+  negative gradient raised the loss, so the gradient is not predictive at those sizes.
+- **Grounding's subject softening accumulates** over repeated grounded steps; a single grounded step changes the
+  prediction but the sampler recovers (stage-2 diagnostic only).
+
+**Next: the one stage-1 follow-up** (whole-image task, training scenes, ≤ 3 GPU-h, frozen before it runs): an objective
+on the change from the reference, smaller steps checked to lower the loss, and timestep schedules tested separately.
 
 Restoring the subject after explicit guidance (16/21) and post-processing (21/21) remain the best development results.
 
@@ -121,6 +125,7 @@ Each branch has its own README with the frozen plan, any amendments, full result
 | `q2-ground55` | Study 5: NA-RFM + grounded self-attention (untrained adaptation; development experiment) | Done: layout kept, no selective background blur |
 | `q2-ground56` | Study 6: explicit-target guidance + grounding (development experiment) | Done: grounding worsens guidance in the tested configurations |
 | `q2-steer57` | Study 7: overnight queue: guidance-window grounding, tiny training gate, masked steering, random controls | Done: training gate failed; masking did not isolate; training paused |
+| `q2-audit58` | Study 8: objective audit and grounding audit (no training) | Done: objective dominated by subject term and scene change; no sampling mismatch; grounding softening accumulates |
 
 Earlier rounds, before round 48, live in the previous repository, `dsc180-diffusion-steering`, one branch per round.
 A summary is in [docs/findings.md](docs/findings.md).
