@@ -1,0 +1,6 @@
+== [2026-12-01 21:30:31] amend start code=9975360
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-374b804f-7a36-d506-e1d7-4760b3f05b35)
+real/v6/BDmono_r12 K 28.76 f 0.440 seed 0 2.97s
+bd512 amend done: 45 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 1008}
+confirmation {'joint_diff': {'n': 15, 'est': 0.48888888888888893, 'lo': 0.26666666666666666, 'hi': 0.711111111111111}, 'conditions': {'1_joint': True, '2_blur': True, '3_no_oversharp': True, '4_no_boundary_harm': None}, 'parts': {'edge_pass_B1': 0.9393939393939394, 'edge_pass_B0': 0.5454545454545454, 'halo_paired_median': 0.00898857337977807, 'band_paired_median': -3.1862769557675916, 'band_limit': 0.6159899116792965}, 'confirmed': True}
+== [2026-12-01 21:34:51] amend done in 260 s

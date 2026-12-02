@@ -259,3 +259,24 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
 - **All 14 failures** are synthetic background-only-blur controls (edge_abs 0.52–0.59). The σ = 1 high-pass in the inner 0–6 px band also sees the contrast step to the background just outside. Blurring that background correctly lowers the score, so `edge_abs` confounds boundary contrast with subject detail.
 - **Per the amendment:** confirmation runs, boundaries are reported descriptively, and **no "no boundary harm" claim is made**. B1 is judged on conditions 1–3 only. The measure is not changed after seeing this.
 - **Code aligned to the amendment text before launch:** `amend514.confirm` sets condition 4 to "not assessed" when `edge_abs` is invalid; it previously would still have counted the halo and band parts.
+
+**Amendment 1: confirmation result** (Dec 1; A5000; 260 s ≈ 0.07 GPU-h; 45 renders; `results/amend/confirm.json`).
+- **Scenes:** 11 untouched real + 4 synthetic. **B1 against B0**, with no tuning.
+
+| | Joint | On target | Preserved | Synthetic band error vs physical ref | Real halo_sharp | edge_abs (descriptive) | thin_loss (secondary) |
+|---|---|---|---|---|---|---|---|
+| B0, real / synthetic | 0.39 / 0.25 | 0.79 / 1.00 | 0.39 / 0.25 | 6.16 | 0.175 | 0.53 | −0.02 |
+| **B1**, real / synthetic | **0.79 / 1.00** | 0.79 / 1.00 | 1.00 / 1.00 | **2.70** | 0.188 | 0.76 | 0.18 |
+
+- **Joint success, B1 − B0:** **+0.49 [+0.27, +0.71]** (15 scenes). Blur kept; no over-sharpening.
+- **B1 is CONFIRMED on conditions 1–3.** Condition 4 is *not assessed*, because `edge_abs` failed its validation.
+- **Boundaries, descriptive only:**
+  - synthetic band error against the physical reference falls by a paired median of −3.19;
+  - real halo_sharp changes by +0.009 (paired median), against a validated injected halo of ≥ 1.10;
+  - `thin_loss` rises, as on development, because it is relative.
+- **Caveats.**
+  - B1's subject preservation is near 1.0 **by construction**: it pastes the input into the same region that preservation is measured on.
+  - The substantive results are therefore that the blur is kept and that the synthetic boundaries improve against an independent physical reference.
+  - The method depends on privileged, manually checked focus regions (BiRefNet masks); the automatic sharpness rule failed in 0 / 35.
+  - These results support **simple pixel restoration with a correct focus region**, not a benefit from an internal diffusion correction (B2 and B3 lost to B1 on development).
+  - Any later internal preservation method must beat B1.
