@@ -1,0 +1,136 @@
+# Study 14: isolate and correct BokehDiff's subject-detail loss (plan frozen Dec 1, 2026, before any Study 14 output)
+
+Branch `q2-preserve514` (off `q2-general513`). RTX A5000, medium class, course workspace mounted. **≤ 1.5 GPU-h** total, ledger per stage. No training; no new blur controller.
+
+**Why.**
+- Study 13 found that on 24 real RealBokeh scenes, calibrated BokehDiff delivers the requested blur in 0.78 of cells.
+- But the subject is preserved in only 0.42, and at **zero** request only 9/24 subjects pass.
+- That identifies the *full pipeline*, not which component loses the detail.
+
+**Question.** Can the reconstruction damage of a diffusion-based renderer be separated from its intended blur transformation, and corrected without losing the blur, adding boundary artefacts, or doing worse than simply pasting the original pixels back?
+
+**Not claimed.**
+- Optical correctness at real boundaries: the real captures failed their reference gate in Study 13.
+- Automatic focus estimation: focus regions here are privileged.
+
+## Fixed
+- **Editor.** BokehDiff `38ff937` (small weights) through Study 13's driver (`bd512.py`, fp32 PISA, seed 0).
+  Requests use Study 13's frozen BD-monotone settings (round 45 controller): the same K, maps and focus.
+- **Colour space.** Corrections are computed in linear light and written as 8-bit sRGB, like every output.
+- **Preservation.** Study 13's validated rule (`hf_ratio` ≥ 0.656 and ≤ 2.08, `detail` ≤ 25.5, `colour_shift` ≤ 9.7).
+  Reported **graded** as well:
+  - |log hf_ratio| (0 = input detail);
+  - over-sharpening = hf_ratio > 1.30, the top of the real re-capture range in Study 13 Q1.
+- **Blur.** `blur40` on evaluation tiles, tolerance max(2, 0.2 r), additional blur relative to the input.
+- **Interior reference.** The input itself: the subject is content the request asks to keep unchanged.
+  Boundary claims use only independent rendered references (synthetic set below).
+
+## Focus regions (privileged; fixed before any Study 14 output)
+- **Candidate region** per real scene: the real capture's sharpness map.
+  - Local high-frequency retention of the scene's widest available aperture against the f/22 input (Gaussian σ = 1 high-pass energy, both smoothed with σ = 15 px).
+  - Threshold ≥ 0.6, largest connected component, holes filled.
+  - This uses the real capture only to locate the focused object, never to set a request. Study 13 found the captures too poorly registered for pixel references, but a 15 px-smoothed sharpness map tolerates a few pixels of shift.
+- **Manual verification.**
+  - One reviewer (Claude) inspects input, real capture and the region overlay, and records accept or reject in `focus514.json`.
+  - Accept: the region covers the visibly in-focus object and excludes clearly defocused background.
+  - On reject, the BiRefNet mask is used if it matches the visibly in-focus object; otherwise the scene is excluded and listed.
+- **Disclosure.** Study 13's thumbnails of these scenes' outputs were already seen. Regions are judged only against the input and real capture.
+- **Measurement regions.**
+  - Region interior (≥ 8 px inside) for preservation.
+  - A boundary band (±16 px) for boundary measures.
+  - Evaluation tiles: Study 13's evaluation tiles minus any within 24 px of the region. Fewer than 2 means blur is unmeasurable, and this is reported.
+- **Composite mask.** M = the region feathered with a Gaussian (σ = 2 px).
+- **Synthetic set.** Experiment A's opaque versions (P): an in-focus opaque object over a layered background with an aperture-sampled linear-light reference. The focus region is the true object footprint (exact).
+
+## Scenes
+| Set | Scenes | Role |
+|---|---|---|
+| Audit | Study 13's 6 diagnostic scenes (v79, v22, v42, v211, v70, v11) | Stage A component audit |
+| Development | Study 13's 24 test scenes; synthetic: Experiment A test sets t01–t12, P version | Stage B: compare arms, select one correction |
+| **Confirmation** | Study 13's **11 confirmation scenes** (v149, v212, v140, v33, v13, v156, v120, v24, v162, v195, v6), untouched by any method so far; synthetic: Experiment A development sets d0–d3, P version (calibration-only use in Experiment A) | Stage C: one frozen correction, run once |
+
+Requests are 4, 8 and 12 px. Synthetic scenes use Experiment A's benchmark-calibrated K (7.74 / 11.20 / 14.33) with the true single depth (BD-true).
+
+## Stage 0: measurement checks (CPU)
+- **Identity.** Input vs itself passes preservation, with hf_ratio = 1.
+- **Seam measure** (new; exploratory until it passes).
+  - Defined as the median, over the region contour ±3 px, of |∇L(y)| − |∇L(x_ref)| for luminance L. On real scenes x_ref = the input; on synthetic scenes x_ref = the physical reference.
+  - Validated on synthetic P scenes: an unfeathered paste of reference interior pixels onto a 2 px-shifted blurred background must raise it by ≥ 2× its largest value on the physical reference itself.
+  - If it fails, seams are reported descriptively and not used in decisions.
+- **Boundary error.** Linear MAE × 255 against the physical reference in the ±16 px band (synthetic only). halo_sharp and thin_loss are already validated (round 40).
+
+## Stage A: component audit (≤ 0.25 GPU-h; diagnostic; 6 audit scenes, plus 4 synthetic P scenes)
+Each path is applied to the input and scored on the region interior (graded preservation) and the background evaluation tiles (blur):
+
+| Path | What it isolates |
+|---|---|
+| P1 | Exact preprocessing round trip: Lanczos to the processing size (short side ≥ 1024, multiple of 64), 8-bit, Lanczos back |
+| P2 | BokehDiff's VAE encode (`latent_dist.mode()`, × scaling factor) then decode, **bypassing the UNet**, under the pipeline's fp16 autocast, then resized back |
+| P2-fp32 | Same in fp32 (is precision part of it?) |
+| P3 | Full zero-request pass (K = 0): Study 13's `BDzero` renders, reused |
+| P4 | Requested pass: Study 13's `BDmono` renders, reused |
+
+- **Attribution** is incremental on median |log hf_ratio|: preprocessing = P1; VAE = P2 − P1; denoiser at zero request = P3 − P2; blur request = P4 − P3.
+- It is reported per scene and pooled, with the share of each increment.
+- No gate. The audit names the component a later adaptation would target.
+
+## Stage B: preservation arms (≤ 0.5 GPU-h; development: 24 real + 12 synthetic scenes)
+All arms start from the same calibrated BokehDiff output I_blur and are computed in linear light. M is the feathered focus mask.
+
+| Arm | Output | Role |
+|---|---|---|
+| B0 | I_blur | baseline |
+| B1 | M ⊙ I_input + (1 − M) ⊙ I_blur | simple pixel restoration (strong baseline) |
+| B2 | I_blur + M ⊙ (HP(I_input) − HP(I_blur)), HP = x − G_σ(x), σ = 2 px | restore only fine detail; keep BokehDiff's low frequencies |
+| B3 | I_blur + M ⊙ (I_input − I_zero) | zero-request residual correction (candidate, not assumed) |
+
+- **B3 needs a zero-request render** of every scene: reused for the real development scenes, newly rendered for the synthetic and confirmation scenes.
+- **B3's assumption is tested:** the zero-request reconstruction error must resemble the reconstruction error inside the region under a blur request.
+  - Measured as the correlation between (I_input − I_zero) and (I_input − I_blur) on the region interior, per cell.
+  - Also measured: the background detail B3 re-injects in the band (halo_sharp, and on synthetic scenes the band error).
+
+**Measures per cell.**
+- Delivered blur and on target; joint success (on target and preserved).
+- Graded preservation: |log hf_ratio|, detail, colour shift, over-sharpening rate.
+- Real boundary: halo_sharp (depth-gated), thin_loss, seam.
+- Synthetic boundary: band error against the physical reference, plus interior and background errors.
+- Per scene, then a scene bootstrap (10,000, seed 0).
+
+**Selection rule (frozen).** A correction (B2 or B3) qualifies if, against B0 on the development set:
+1. **Blur kept:** on-target rate not lower than B0 by more than 0.05, and median |r̂ − r̂_B0| ≤ 0.5 px.
+2. **Subject improved:** preservation pass rate ≥ B0 + 0.30, and median |log hf_ratio| reduced by ≥ 50%.
+3. **No over-sharpening:** hf_ratio > 1.30 in ≤ 10% of cells.
+4. **No boundary harm:** on the synthetic set, band error not worse than B0 by more than 10% (paired median); on the real set, halo_sharp and thin_loss not worse than B0 by more than 0.05 (paired median), and seam likewise if validated.
+5. **Better than simple restoration:** better than B1 on synthetic band error (paired, scene bootstrap CI excluding 0), or on the validated seam measure; and not worse than B1 by more than 0.05 on pass rate and on-target rate.
+
+If both qualify, the one with the lower synthetic band error is selected. **If neither qualifies but B1 meets conditions 1–4**, the finding is that simple restoration suffices on these tests and no editor-side correction has shown an advantage. Stage C then confirms B1 instead.
+
+## Stage C: confirmation (≤ 0.5 GPU-h; 11 real + 4 synthetic untouched scenes; runs once)
+- **Renders:** BD-monotone (3 requests) and zero request on every confirmation scene.
+- **Comparison:** the frozen selected arm against B0 and B1.
+- **Decision.**
+  - Joint success improves on B0 by ≥ +0.25 (CI lower bound > 0).
+  - Conditions 1, 3 and 4 hold.
+  - If it was selected for beating B1: it beats B1 again on the same measure, with the CI excluding 0.
+  - Otherwise it is reported as not confirmed.
+
+## Stage D: report and stop (≤ 0.25 GPU-h reserve for check failures)
+- **Report contents:**
+  - the component audit table;
+  - arm tables (real and synthetic);
+  - blur error against graded preservation plots;
+  - fixed-order grids with crops of region interiors and boundaries, including failures;
+  - the B3 assumption test;
+  - coverage and exclusions;
+  - one recommended next step.
+- **Reading by outcome:**
+  - If the audit names the VAE and no post-hoc correction confirms, a small preservation-focused adaptation of that component is the justified next target.
+  - If a simple correction confirms, that is the result.
+- **Stop:** pod deleted.
+
+## Not tested
+- Automatic focus estimation (regions are privileged).
+- Optical correctness at real boundaries.
+- Foreground defocus.
+- Other editors.
+- Any training.
