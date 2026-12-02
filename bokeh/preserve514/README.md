@@ -206,3 +206,46 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
 - The editor-side corrections (fine-detail restore, zero-request residual) **did not beat simple restoration** on boundaries, the measure on which they could have.
 - The audit locates the loss in the jointly trained zero-request pass, not in the blur request or VAE precision. It could not separate encoder–decoder from denoiser, because BokehDiff's VAE is fine-tuned with its UNet.
 - **Not established:** confirmation on fresh scenes, real boundary optics, automatic focus regions.
+
+## Amendment 1: confirmation protocol for simple restoration (recorded Dec 1, 2026, after the Stage B results and before any confirmation output)
+**Status of the original plan.**
+- The frozen outcome stands and is not rewritten: **no correction selected; Stage C not run.**
+- What follows is a *new* confirmation protocol, motivated by the development results and approved by the user after they were seen. It is reported as such.
+
+**Why amend.**
+- Condition 4's real-boundary part used `thin_loss` = 1 − (edge HF retention / interior HF retention).
+- Because it is relative, it worsens whenever interior detail improves, even if the edge improves too.
+- Post hoc, absolute edge retention rose from 0.61 (B0) to 0.82 (B1).
+
+**Replacement measure: `edge_abs`.**
+- Absolute HF retention (Gaussian σ = 1 high-pass energy, output / input) in the inner 0–6 px band of the focus region.
+- Pass band [lo, hi], two-sided: softening lowers it and sharpening raises it.
+- halo_sharp (depth-gated; validated in round 40) stays the outer-band measure. `thin_loss` is kept as a **secondary** result.
+
+**Validation before use** (CPU, development and control images only: Study 14's 20 real development scenes and 12 synthetic development scenes; no method output enters).
+
+| Case type | Cases |
+|---|---|
+| Correct (should pass) | identity; background-only disk blur r = 4 / 8 / 12 outside the unfeathered focus region, so the edge band is untouched |
+| Edge softening (should fail low) | Gaussian σ = 0.7 and 1.0 inside the 0–6 px edge band only |
+| Edge sharpening (should fail high) | unsharp mask, amount 1, σ = 1, inside the edge band only |
+| Halo (must move halo_sharp, not `edge_abs`) | background blurred except a 2–12 px outer ring left sharp |
+
+- **Thresholds:** lo = midpoint between the smallest correct value and the largest softened value; hi = midpoint between the largest correct value and the smallest sharpened value. Fixed on the 20 real development scenes.
+- **Gate** (on the same set plus the synthetic controls): `edge_abs` must pass ≥ 95% of correct cases and fail ≥ 95% of softened and sharpened cases. halo_sharp must rise on halo cases by ≥ 2× its largest |value| on correct cases.
+- If `edge_abs` fails the gate, confirmation still runs but reports boundaries descriptively, and no "no boundary harm" claim is made.
+
+**Confirmation** (≤ 0.25 GPU-h).
+- **Scenes:** the 11 untouched real confirmation scenes, plus synthetic d0–d3 (P version).
+- **Arms:** **B1 against B0 only.**
+  - B1's mask and feathering are exactly the development ones (BiRefNet focus region, σ = 2 px), with no tuning.
+  - Renders: BD-monotone at 4 / 8 / 12 px (real) and PBD at 4 / 8 / 12 px (synthetic); zero-request renders are not needed.
+- **B1 is confirmed if all hold:**
+  1. joint success (on target and preserved) improves on B0 by ≥ +0.25, with the scene-bootstrap CI lower bound > 0;
+  2. blur is kept (condition 1);
+  3. over-sharpening is ≤ 10% of cells (condition 3);
+  4. no boundary harm (amended): real `edge_abs` pass rate ≥ B0's − 0.05; median paired halo_sharp change ≤ +0.05; synthetic band error against the physical reference not worse than B0 by more than 10% (paired median).
+- **Secondary:** `thin_loss`, seam (unvalidated) and interior errors.
+- **Stated limit.** Focus regions are privileged and manually checked BiRefNet masks; the sharpness rule failed in 0 / 35. B1's quality depends on them. A positive result supports simple restoration with a correct focus region, not a benefit from an internal diffusion correction. Any later internal preservation method must beat B1.
+
+**Deferred** (option 2): inspect `vae.ckpt` and the latent scaling to verify what the UNet bypass does. A base SDXL VAE round trip would then be a reference only, not a compression floor or a localisation of BokehDiff's loss.
