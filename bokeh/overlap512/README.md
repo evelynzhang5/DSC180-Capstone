@@ -239,3 +239,31 @@ launch.
 - `score512.py`: measures, decision and report.
 - `overlap512.sh`: the launcher. `STAGE=A0|A1`, `SMOKE=1` (one set, one level).
 - The ledger follows the studies' `Ledger`.
+
+## Implementation notes (recorded before launch; no output from the real scenes existed)
+1. **CAL is not rendered on N.** Its focus rule needs an in-focus object (the median estimated disparity inside the
+   pane mask), and N has none. CAL is rendered on G and P only. N's paired control is BD-true, as planned.
+2. **One render serves two arms.** OR-BD's background render, BokehDiff(true background, S map), is the same input,
+   map, K and seed as BD-true on N, so it is rendered once and used for both. A1 = 12 × 3 × (6 on G + 2 on P) = 288
+   renders.
+3. **CAL's gap.**
+   - Rule 45's gap is the median |d − f| over behind tiles. Here the tiles are 64-px tiles (stride 64) entirely outside
+     the pane mask dilated by 24 px, behind the focus (tile median d > f), with ≥ 90% of pixels at |d − f| ≥ 0.15.
+     These are round 40's criteria without the texture ranking and the 8-tile cap.
+   - If no tile qualifies, the gap is the median over all pixels outside the dilated mask, and this is flagged.
+   - Depth model: Depth Anything V2 **Base**, the `prepare_data.py` default used in rounds 40–45.
+4. **Ledger split revised.** A0 ≤ 0.75 GPU-h including its smoke chain, counted from pod session start. A1 ≤ 1.25
+   GPU-h. The total stays 2.0. A0's budget projection compares against 1.25.
+5. **Order and smoke chain.**
+   - Test families cycle text, strokes, dust, tint, grid, specular over t01–t12.
+   - The smoke chain (d0, r = 4, K ∈ {8, 32}, seed 0) runs first in the same pod; the full A0 runs only if every smoke
+     step finishes.
+   - References are rendered after the calibration fit, so a replaced level is rendered at its replacement radius.
+6. **Tiles.**
+   - Outside-pane blur tiles: a non-overlapping stride-64 grid at least 32 px from the border.
+   - Inside-pane transmission tiles: a stride-32 scan, taken greedily without overlap.
+   - The mid-plane blob is drawn as a 4× supersampled spline polygon.
+7. **Seeds.** Each render's seed is passed both to `torch.manual_seed` and to the pipeline generator.
+8. **CPU dry run on synthetic noise photos (test only, not results).** The scene builder, reference renderer and A0
+   scoring ran end to end with a stand-in for BokehDiff. Renderer checks on that run: C1 3e-5, C2 0.004, C3 r̂ = 4.02 for
+   r = 4.
