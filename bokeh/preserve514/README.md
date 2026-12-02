@@ -249,3 +249,13 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
 - **Stated limit.** Focus regions are privileged and manually checked BiRefNet masks; the sharpness rule failed in 0 / 35. B1's quality depends on them. A positive result supports simple restoration with a correct focus region, not a benefit from an internal diffusion correction. Any later internal preservation method must beat B1.
 
 **Deferred** (option 2): inspect `vae.ckpt` and the latent scaling to verify what the UNet bypass does. A base SDXL VAE round trip would then be a reference only, not a compression floor or a localisation of BokehDiff's loss.
+
+**Amendment 1: `edge_abs` validation result** (CPU, before any confirmation output; `results/amend/validate.json`).
+- **Thresholds** from the 20 real development scenes: lo 0.609, hi 2.07.
+- **Gate failed:**
+  - correct cases pass **0.89** (needed ≥ 0.95);
+  - softened and sharpened cases fail 1.00;
+  - halo_sharp **validated** (injected halo ≥ 1.10 against a correct maximum of 0.18).
+- **All 14 failures** are synthetic background-only-blur controls (edge_abs 0.52–0.59). The σ = 1 high-pass in the inner 0–6 px band also sees the contrast step to the background just outside. Blurring that background correctly lowers the score, so `edge_abs` confounds boundary contrast with subject detail.
+- **Per the amendment:** confirmation runs, boundaries are reported descriptively, and **no "no boundary harm" claim is made**. B1 is judged on conditions 1–3 only. The measure is not changed after seeing this.
+- **Code aligned to the amendment text before launch:** `amend514.confirm` sets condition 4 to "not assessed" when `edge_abs` is invalid; it previously would still have counted the halo and band parts.
