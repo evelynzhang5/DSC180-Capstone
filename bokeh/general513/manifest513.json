@@ -1,0 +1,874 @@
+{
+ "source": "RealBokeh_3MP validation split (f/22 input + f/2.0-f/20 real captures per scene)",
+ "excluded_expA_texture_ids": "48 validation photos used as Experiment A textures (q2-overlap512 data/scenes512.json); not candidates",
+ "order_rule": "172 remaining ids sorted numerically, permuted with numpy default_rng(513)",
+ "review": "input-only visual review of f/22 thumbnails (contact sheets), Dec 1 2026, before any preparation or method output; one reviewer (Claude). Category = what dominates the in-focus foreground: overlap = a transparent or reflective surface (glass, clear plastic, mirror, windscreen) at or near the focus with other content visible through or in it; thin = thin structures or strong depth discontinuities at the focus (branches, wires, spokes, slats, hair, meshes); opaque = a compact opaque subject with a mostly smooth outline; skip = no identifiable in-focus subject (walls, landscapes, light fields, clutter). Priority overlap > thin > opaque.",
+ "counts": {
+  "opaque": 42,
+  "thin": 58,
+  "overlap": 11,
+  "skip": 61
+ },
+ "rows": [
+  {
+   "pos": 0,
+   "id": 124,
+   "category": "thin"
+  },
+  {
+   "pos": 1,
+   "id": 85,
+   "category": "thin"
+  },
+  {
+   "pos": 2,
+   "id": 215,
+   "category": "thin"
+  },
+  {
+   "pos": 3,
+   "id": 72,
+   "category": "skip"
+  },
+  {
+   "pos": 4,
+   "id": 132,
+   "category": "thin"
+  },
+  {
+   "pos": 5,
+   "id": 22,
+   "category": "thin"
+  },
+  {
+   "pos": 6,
+   "id": 4,
+   "category": "skip"
+  },
+  {
+   "pos": 7,
+   "id": 116,
+   "category": "thin"
+  },
+  {
+   "pos": 8,
+   "id": 107,
+   "category": "opaque"
+  },
+  {
+   "pos": 9,
+   "id": 145,
+   "category": "skip"
+  },
+  {
+   "pos": 10,
+   "id": 70,
+   "category": "thin"
+  },
+  {
+   "pos": 11,
+   "id": 79,
+   "category": "overlap"
+  },
+  {
+   "pos": 12,
+   "id": 65,
+   "category": "skip"
+  },
+  {
+   "pos": 13,
+   "id": 121,
+   "category": "thin"
+  },
+  {
+   "pos": 14,
+   "id": 134,
+   "category": "thin"
+  },
+  {
+   "pos": 15,
+   "id": 139,
+   "category": "skip"
+  },
+  {
+   "pos": 16,
+   "id": 133,
+   "category": "opaque"
+  },
+  {
+   "pos": 17,
+   "id": 40,
+   "category": "thin"
+  },
+  {
+   "pos": 18,
+   "id": 207,
+   "category": "thin"
+  },
+  {
+   "pos": 19,
+   "id": 5,
+   "category": "skip"
+  },
+  {
+   "pos": 20,
+   "id": 95,
+   "category": "opaque"
+  },
+  {
+   "pos": 21,
+   "id": 69,
+   "category": "opaque"
+  },
+  {
+   "pos": 22,
+   "id": 176,
+   "category": "thin"
+  },
+  {
+   "pos": 23,
+   "id": 88,
+   "category": "thin"
+  },
+  {
+   "pos": 24,
+   "id": 66,
+   "category": "skip"
+  },
+  {
+   "pos": 25,
+   "id": 42,
+   "category": "opaque"
+  },
+  {
+   "pos": 26,
+   "id": 55,
+   "category": "thin"
+  },
+  {
+   "pos": 27,
+   "id": 204,
+   "category": "opaque"
+  },
+  {
+   "pos": 28,
+   "id": 136,
+   "category": "skip"
+  },
+  {
+   "pos": 29,
+   "id": 1,
+   "category": "thin"
+  },
+  {
+   "pos": 30,
+   "id": 11,
+   "category": "opaque"
+  },
+  {
+   "pos": 31,
+   "id": 129,
+   "category": "skip"
+  },
+  {
+   "pos": 32,
+   "id": 12,
+   "category": "opaque"
+  },
+  {
+   "pos": 33,
+   "id": 29,
+   "category": "opaque"
+  },
+  {
+   "pos": 34,
+   "id": 81,
+   "category": "skip"
+  },
+  {
+   "pos": 35,
+   "id": 34,
+   "category": "thin"
+  },
+  {
+   "pos": 36,
+   "id": 8,
+   "category": "skip"
+  },
+  {
+   "pos": 37,
+   "id": 187,
+   "category": "opaque"
+  },
+  {
+   "pos": 38,
+   "id": 171,
+   "category": "skip"
+  },
+  {
+   "pos": 39,
+   "id": 125,
+   "category": "thin"
+  },
+  {
+   "pos": 40,
+   "id": 31,
+   "category": "skip"
+  },
+  {
+   "pos": 41,
+   "id": 64,
+   "category": "skip"
+  },
+  {
+   "pos": 42,
+   "id": 183,
+   "category": "thin"
+  },
+  {
+   "pos": 43,
+   "id": 203,
+   "category": "opaque"
+  },
+  {
+   "pos": 44,
+   "id": 189,
+   "category": "thin"
+  },
+  {
+   "pos": 45,
+   "id": 46,
+   "category": "skip"
+  },
+  {
+   "pos": 46,
+   "id": 23,
+   "category": "opaque"
+  },
+  {
+   "pos": 47,
+   "id": 211,
+   "category": "overlap"
+  },
+  {
+   "pos": 48,
+   "id": 149,
+   "category": "opaque"
+  },
+  {
+   "pos": 49,
+   "id": 212,
+   "category": "opaque"
+  },
+  {
+   "pos": 50,
+   "id": 140,
+   "category": "opaque"
+  },
+  {
+   "pos": 51,
+   "id": 15,
+   "category": "thin"
+  },
+  {
+   "pos": 52,
+   "id": 178,
+   "category": "skip"
+  },
+  {
+   "pos": 53,
+   "id": 94,
+   "category": "opaque"
+  },
+  {
+   "pos": 54,
+   "id": 21,
+   "category": "thin"
+  },
+  {
+   "pos": 55,
+   "id": 216,
+   "category": "thin"
+  },
+  {
+   "pos": 56,
+   "id": 3,
+   "category": "skip"
+  },
+  {
+   "pos": 57,
+   "id": 33,
+   "category": "opaque"
+  },
+  {
+   "pos": 58,
+   "id": 220,
+   "category": "skip"
+  },
+  {
+   "pos": 59,
+   "id": 38,
+   "category": "overlap"
+  },
+  {
+   "pos": 60,
+   "id": 217,
+   "category": "thin"
+  },
+  {
+   "pos": 61,
+   "id": 114,
+   "category": "opaque"
+  },
+  {
+   "pos": 62,
+   "id": 126,
+   "category": "thin"
+  },
+  {
+   "pos": 63,
+   "id": 45,
+   "category": "skip"
+  },
+  {
+   "pos": 64,
+   "id": 122,
+   "category": "opaque"
+  },
+  {
+   "pos": 65,
+   "id": 13,
+   "category": "thin"
+  },
+  {
+   "pos": 66,
+   "id": 131,
+   "category": "overlap"
+  },
+  {
+   "pos": 67,
+   "id": 28,
+   "category": "skip"
+  },
+  {
+   "pos": 68,
+   "id": 47,
+   "category": "opaque"
+  },
+  {
+   "pos": 69,
+   "id": 157,
+   "category": "opaque"
+  },
+  {
+   "pos": 70,
+   "id": 2,
+   "category": "skip"
+  },
+  {
+   "pos": 71,
+   "id": 32,
+   "category": "skip"
+  },
+  {
+   "pos": 72,
+   "id": 9,
+   "category": "thin"
+  },
+  {
+   "pos": 73,
+   "id": 92,
+   "category": "skip"
+  },
+  {
+   "pos": 74,
+   "id": 160,
+   "category": "skip"
+  },
+  {
+   "pos": 75,
+   "id": 67,
+   "category": "skip"
+  },
+  {
+   "pos": 76,
+   "id": 156,
+   "category": "thin"
+  },
+  {
+   "pos": 77,
+   "id": 218,
+   "category": "opaque"
+  },
+  {
+   "pos": 78,
+   "id": 68,
+   "category": "thin"
+  },
+  {
+   "pos": 79,
+   "id": 138,
+   "category": "opaque"
+  },
+  {
+   "pos": 80,
+   "id": 120,
+   "category": "thin"
+  },
+  {
+   "pos": 81,
+   "id": 24,
+   "category": "thin"
+  },
+  {
+   "pos": 82,
+   "id": 106,
+   "category": "skip"
+  },
+  {
+   "pos": 83,
+   "id": 58,
+   "category": "thin"
+  },
+  {
+   "pos": 84,
+   "id": 27,
+   "category": "skip"
+  },
+  {
+   "pos": 85,
+   "id": 54,
+   "category": "opaque"
+  },
+  {
+   "pos": 86,
+   "id": 118,
+   "category": "opaque"
+  },
+  {
+   "pos": 87,
+   "id": 165,
+   "category": "skip"
+  },
+  {
+   "pos": 88,
+   "id": 30,
+   "category": "overlap"
+  },
+  {
+   "pos": 89,
+   "id": 25,
+   "category": "thin"
+  },
+  {
+   "pos": 90,
+   "id": 163,
+   "category": "skip"
+  },
+  {
+   "pos": 91,
+   "id": 76,
+   "category": "skip"
+  },
+  {
+   "pos": 92,
+   "id": 205,
+   "category": "opaque"
+  },
+  {
+   "pos": 93,
+   "id": 214,
+   "category": "opaque"
+  },
+  {
+   "pos": 94,
+   "id": 147,
+   "category": "opaque"
+  },
+  {
+   "pos": 95,
+   "id": 78,
+   "category": "thin"
+  },
+  {
+   "pos": 96,
+   "id": 36,
+   "category": "thin"
+  },
+  {
+   "pos": 97,
+   "id": 213,
+   "category": "overlap"
+  },
+  {
+   "pos": 98,
+   "id": 177,
+   "category": "opaque"
+  },
+  {
+   "pos": 99,
+   "id": 52,
+   "category": "thin"
+  },
+  {
+   "pos": 100,
+   "id": 159,
+   "category": "opaque"
+  },
+  {
+   "pos": 101,
+   "id": 150,
+   "category": "skip"
+  },
+  {
+   "pos": 102,
+   "id": 200,
+   "category": "skip"
+  },
+  {
+   "pos": 103,
+   "id": 175,
+   "category": "opaque"
+  },
+  {
+   "pos": 104,
+   "id": 14,
+   "category": "skip"
+  },
+  {
+   "pos": 105,
+   "id": 111,
+   "category": "opaque"
+  },
+  {
+   "pos": 106,
+   "id": 206,
+   "category": "thin"
+  },
+  {
+   "pos": 107,
+   "id": 102,
+   "category": "opaque"
+  },
+  {
+   "pos": 108,
+   "id": 93,
+   "category": "skip"
+  },
+  {
+   "pos": 109,
+   "id": 208,
+   "category": "opaque"
+  },
+  {
+   "pos": 110,
+   "id": 137,
+   "category": "opaque"
+  },
+  {
+   "pos": 111,
+   "id": 119,
+   "category": "thin"
+  },
+  {
+   "pos": 112,
+   "id": 87,
+   "category": "skip"
+  },
+  {
+   "pos": 113,
+   "id": 153,
+   "category": "thin"
+  },
+  {
+   "pos": 114,
+   "id": 166,
+   "category": "thin"
+  },
+  {
+   "pos": 115,
+   "id": 170,
+   "category": "skip"
+  },
+  {
+   "pos": 116,
+   "id": 123,
+   "category": "skip"
+  },
+  {
+   "pos": 117,
+   "id": 62,
+   "category": "skip"
+  },
+  {
+   "pos": 118,
+   "id": 109,
+   "category": "opaque"
+  },
+  {
+   "pos": 119,
+   "id": 74,
+   "category": "thin"
+  },
+  {
+   "pos": 120,
+   "id": 10,
+   "category": "thin"
+  },
+  {
+   "pos": 121,
+   "id": 59,
+   "category": "thin"
+  },
+  {
+   "pos": 122,
+   "id": 98,
+   "category": "skip"
+  },
+  {
+   "pos": 123,
+   "id": 50,
+   "category": "opaque"
+  },
+  {
+   "pos": 124,
+   "id": 37,
+   "category": "skip"
+  },
+  {
+   "pos": 125,
+   "id": 143,
+   "category": "skip"
+  },
+  {
+   "pos": 126,
+   "id": 141,
+   "category": "opaque"
+  },
+  {
+   "pos": 127,
+   "id": 210,
+   "category": "thin"
+  },
+  {
+   "pos": 128,
+   "id": 113,
+   "category": "skip"
+  },
+  {
+   "pos": 129,
+   "id": 53,
+   "category": "skip"
+  },
+  {
+   "pos": 130,
+   "id": 97,
+   "category": "skip"
+  },
+  {
+   "pos": 131,
+   "id": 75,
+   "category": "thin"
+  },
+  {
+   "pos": 132,
+   "id": 191,
+   "category": "thin"
+  },
+  {
+   "pos": 133,
+   "id": 51,
+   "category": "thin"
+  },
+  {
+   "pos": 134,
+   "id": 90,
+   "category": "thin"
+  },
+  {
+   "pos": 135,
+   "id": 89,
+   "category": "skip"
+  },
+  {
+   "pos": 136,
+   "id": 108,
+   "category": "skip"
+  },
+  {
+   "pos": 137,
+   "id": 168,
+   "category": "skip"
+  },
+  {
+   "pos": 138,
+   "id": 82,
+   "category": "skip"
+  },
+  {
+   "pos": 139,
+   "id": 155,
+   "category": "thin"
+  },
+  {
+   "pos": 140,
+   "id": 144,
+   "category": "overlap"
+  },
+  {
+   "pos": 141,
+   "id": 99,
+   "category": "thin"
+  },
+  {
+   "pos": 142,
+   "id": 19,
+   "category": "skip"
+  },
+  {
+   "pos": 143,
+   "id": 41,
+   "category": "thin"
+  },
+  {
+   "pos": 144,
+   "id": 117,
+   "category": "thin"
+  },
+  {
+   "pos": 145,
+   "id": 192,
+   "category": "overlap"
+  },
+  {
+   "pos": 146,
+   "id": 84,
+   "category": "opaque"
+  },
+  {
+   "pos": 147,
+   "id": 194,
+   "category": "skip"
+  },
+  {
+   "pos": 148,
+   "id": 112,
+   "category": "skip"
+  },
+  {
+   "pos": 149,
+   "id": 162,
+   "category": "overlap"
+  },
+  {
+   "pos": 150,
+   "id": 181,
+   "category": "skip"
+  },
+  {
+   "pos": 151,
+   "id": 20,
+   "category": "opaque"
+  },
+  {
+   "pos": 152,
+   "id": 154,
+   "category": "thin"
+  },
+  {
+   "pos": 153,
+   "id": 185,
+   "category": "skip"
+  },
+  {
+   "pos": 154,
+   "id": 186,
+   "category": "skip"
+  },
+  {
+   "pos": 155,
+   "id": 49,
+   "category": "thin"
+  },
+  {
+   "pos": 156,
+   "id": 48,
+   "category": "thin"
+  },
+  {
+   "pos": 157,
+   "id": 193,
+   "category": "thin"
+  },
+  {
+   "pos": 158,
+   "id": 100,
+   "category": "opaque"
+  },
+  {
+   "pos": 159,
+   "id": 174,
+   "category": "skip"
+  },
+  {
+   "pos": 160,
+   "id": 195,
+   "category": "overlap"
+  },
+  {
+   "pos": 161,
+   "id": 86,
+   "category": "skip"
+  },
+  {
+   "pos": 162,
+   "id": 110,
+   "category": "skip"
+  },
+  {
+   "pos": 163,
+   "id": 130,
+   "category": "opaque"
+  },
+  {
+   "pos": 164,
+   "id": 63,
+   "category": "skip"
+  },
+  {
+   "pos": 165,
+   "id": 43,
+   "category": "skip"
+  },
+  {
+   "pos": 166,
+   "id": 16,
+   "category": "thin"
+  },
+  {
+   "pos": 167,
+   "id": 161,
+   "category": "skip"
+  },
+  {
+   "pos": 168,
+   "id": 57,
+   "category": "thin"
+  },
+  {
+   "pos": 169,
+   "id": 6,
+   "category": "overlap"
+  },
+  {
+   "pos": 170,
+   "id": 127,
+   "category": "thin"
+  },
+  {
+   "pos": 171,
+   "id": 202,
+   "category": "skip"
+  }
+ ]
+}
