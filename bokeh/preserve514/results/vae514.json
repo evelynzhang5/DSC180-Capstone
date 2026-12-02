@@ -1,0 +1,102 @@
+{
+ "rows": [
+  {
+   "scene": "v79",
+   "path": "P2",
+   "seconds": 1.685197353363037,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "v79",
+   "path": "P2fp32",
+   "seconds": 1.7556862831115723,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "v22",
+   "path": "P2",
+   "seconds": 1.3690345287322998,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "v22",
+   "path": "P2fp32",
+   "seconds": 1.7472648620605469,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "v42",
+   "path": "P2",
+   "seconds": 1.343384027481079,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "v42",
+   "path": "P2fp32",
+   "seconds": 1.7228455543518066,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "v11",
+   "path": "P2",
+   "seconds": 1.3291656970977783,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "v11",
+   "path": "P2fp32",
+   "seconds": 1.704503059387207,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t01",
+   "path": "P2",
+   "seconds": 0.7640988826751709,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t01",
+   "path": "P2fp32",
+   "seconds": 0.9735803604125977,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t02",
+   "path": "P2",
+   "seconds": 0.7604455947875977,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t02",
+   "path": "P2fp32",
+   "seconds": 0.986788272857666,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t03",
+   "path": "P2",
+   "seconds": 0.7784709930419922,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t03",
+   "path": "P2fp32",
+   "seconds": 1.0040981769561768,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t04",
+   "path": "P2",
+   "seconds": 0.8082013130187988,
+   "vae_dtype": "torch.float16"
+  },
+  {
+   "scene": "t04",
+   "path": "P2fp32",
+   "seconds": 1.020665168762207,
+   "vae_dtype": "torch.float16"
+  }
+ ],
+ "vae_dtype": "torch.float16",
+ "force_upcast": true
+}

@@ -153,3 +153,56 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
    Unless the real Stage 0 differs, seams are descriptive only, as the plan specifies.
 5. **Real halo_sharp** uses Study 13's stored Base depth and the median depth in the focus region.
 6. **Smoke chain:** 1 real + 1 synthetic scene, r = 4, before the full run in the same pod.
+
+## Results (Dec 1, 2026; A5000, medium class, workspace mounted)
+
+**Run.**
+- Smoke plus full study in one session: **505 s (≈ 0.14 of 1.5 GPU-h)**; no ledger cap reached.
+- Files: `results/` (`stage0.json`, `stageA.json`, `stageB.json` with every cell, `vae514.json`, `log_preserve514.txt`).
+- **Stage C was not run:** no arm met the frozen selection rule.
+
+**Stage 0.**
+- Identity passes.
+- The **seam measure did not validate**: a median of 0.000 on injected seams against at most 0.0007 on correct outputs. It is descriptive only.
+
+**Stage A: component audit. P2 is not interpretable as planned.**
+
+| Median subject hf_ratio | P1 resize | P2 VAE round trip (fp16 / fp32) | P3 zero request | P4 requested |
+|---|---|---|---|---|
+| real (4 scenes) | 0.88 | **0.02 / 0.02** | 0.53 | 0.47 |
+| synthetic (4) | 0.95 | **0.04 / 0.04** | 0.69 | 0.66 |
+
+- **P2 comes out far below the full pass P3**, and visually it is blurred and washed out, while P3 is sharp. A component cannot lose more detail than the pipeline it belongs to, so P2 is not the reconstruction floor the plan intended.
+- **The likely reason (unverified):** BokehDiff loads a fine-tuned VAE (`zcx65535/bokehdiff/<variant>/vae.ckpt`, loaded with `strict=False`) alongside the UNet LoRA. Its encoder and decoder are trained jointly with the one-step denoiser, so encode then decode without the UNet is not a path of the deployed system.
+- **What stands:**
+  - **preprocessing** costs 5–12% of subject detail (P1);
+  - **fp16 vs fp32 VAE precision** makes no difference (Δ |log hf| ≈ 0.0015);
+  - **the blur request adds only a little** beyond zero request (P4 − P3: +0.06 to +0.09 in |log hf|);
+  - most of the loss is already present in the **zero-request pass of the jointly trained encoder–UNet–decoder**. Splitting it further needs a different P2, such as the base SDXL VAE round trip as a compression floor, under a recorded amendment.
+
+**Stage B: preservation arms (development: 20 real + 12 synthetic scenes; scene means).**
+
+| Arm | Joint, real | Joint, synthetic | Preserved, all | Median hf | Synthetic band error vs physical ref (×255) | Synthetic interior error | Real halo | Real thin_loss |
+|---|---|---|---|---|---|---|---|---|
+| B0 calibrated BokehDiff | 0.33 | 0.33 | 0.39 | 0.60 | 5.66 | 5.07 | 0.117 | −0.014 |
+| **B1 pixel restore** | **0.85** | **1.00** | 1.00 | 1.00 | **2.99** | 0.00 | 0.115 | 0.178 |
+| B2 fine-detail restore | 0.85 | 1.00 | 1.00 | 1.06 | 4.14 | 1.92 | 0.112 | 0.216 |
+| B3 zero-request residual | 0.85 | 1.00 | 1.00 | 1.09 | 4.47 | 1.91 | 0.116 | 0.175 |
+
+- **Blur kept:** on target 0.85 real and 1.00 synthetic for every arm. The corrections change only the focus region.
+- **B3's assumption holds well:** the zero-request residual correlates with the requested-pass residual inside the region (median r = 0.91). Over-sharpening is 3% of cells, against 0% for B1 and B2.
+- **Frozen rule outcome: no arm selected, Stage C not run.**
+  - Every arm, B1 included, fails condition 4. The failing component is only the real `thin_loss`: +0.14 to +0.23 against B0, with a limit of 0.05.
+  - Synthetic band error against the physical reference **improved** for all three, by −1.6 to −2.8. halo_sharp was unchanged.
+  - B2 and B3 also fail condition 5: they are **worse than B1** on the synthetic band error (B2 +1.13 [0.95, 1.34], B3 +1.55 [1.26, 1.86]).
+- **Post hoc, not part of the frozen rule.**
+  - `thin_loss` is edge detail *relative to* interior detail (1 − edge HF retention / interior HF retention), so restoring the interior raises it by itself.
+  - Absolute HF retention in the inner 0–6 px edge band rises from 0.61 (B0) to 0.82 (B1), 0.84 (B2) and 0.90 (B3).
+  - The condition 4 failure therefore reflects how the measure is normalised, not edge damage. Edges stay below interior retention because the mask feathering (σ = 2 px) mixes in BokehDiff pixels.
+  - Under a boundary rule using absolute edge retention, B1 would meet conditions 1–4, and B2 and B3 would still lose to B1. The plan's fallback would then confirm B1, simple pixel restoration. That was **not run**: changing the rule after seeing results would need the user's decision and an untouched confirmation.
+
+**Reading (bounded to BokehDiff 38ff937 small, these 20 + 12 development scenes, privileged focus masks equal to BiRefNet's).**
+- Simply pasting the original in-focus pixels back over calibrated BokehDiff raised joint success from 0.33 to 0.85 (real) and 1.00 (synthetic), with no blur loss. It also cut boundary error against independent physical references by about half.
+- The editor-side corrections (fine-detail restore, zero-request residual) **did not beat simple restoration** on boundaries, the measure on which they could have.
+- The audit locates the loss in the jointly trained zero-request pass, not in the blur request or VAE precision. It could not separate encoder–decoder from denoiser, because BokehDiff's VAE is fine-tuned with its UNet.
+- **Not established:** confirmation on fresh scenes, real boundary optics, automatic focus regions.

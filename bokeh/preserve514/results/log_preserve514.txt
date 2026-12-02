@@ -1,0 +1,34 @@
+== [2026-12-01 20:41:01] session start code=718573d
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-fc61113d-723b-ce94-ff72-5c4acc02c341)
+38ff937 clearer readme
+== [2026-12-01 20:41:01] SMOKE
+8 VAE jobs, 1 dev and 4 confirmation BokehDiff jobs; audit real ['v79', 'v22', 'v42', 'v11']
+== [2026-12-01 20:41:02] Stage A: VAE round trips + synthetic zero requests
+t03 P2fp32 1.00s
+t04 P2 0.81s
+t04 P2fp32 1.02s
+Using pretrained models from HuggingFace...
+bd512 dev done: 1 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 18}
+Stage 0: identity ok True seam valid False (correct max 0.0004, injected min 0.0000)
+audit t01 {'P1': 0.971, 'P2': 0.128, 'P2fp32': 0.129, 'P3': 0.895, 'P4': 0.817}
+pooled {'real': {'preprocessing': {'median': 0.14501504908551333, 'share_of_P4': 0.23553398227853936}, 'vae': {'median': 3.1834382355898576, 'share_of_P4': 5.170552226783684}, 'denoiser_zero': {'median': -2.7069318255115586, 'share_of_P4': -4.396608742609086}, 'blur_request': {'median': -0.0058351463751106225, 'share_of_P4': -0.009477466453137143}, 'vae_precision': {'median': 0.0008678820642979979, 'share_of_P4': 0.001409617277939793}, 'median_hf': {'P1': 0.8650092754142338, 'P2': 0.03584850964829096, 'P2fp32': 0.035879635431647385, 'P3': 0.5371265994119365, 'P4': 0.5402699738474015}}, 'syn': {'preprocessing': {'median': 0.029217951706918426, 'share_of_P4': 0.14478181076728203}, 'vae': {'median': 2.0245646943627063, 'share_of_P4': 10.032193406491754}, 'denoiser_zero': {'median': -1.9424134863360298, 'share_of_P4': -9.625114882503176}, 'blur_request': {'median': 0.09043762491756908, 'share_of_P4': 0.44813966524414156}, 'vae_precision': {'median': 0.0020039783551322188, 'share_of_P4': 0.009930183262154573}, 'median_hf': {'P1': 0.9712047656609417, 'P2': 0.12824886484652823, 'P2fp32': 0.12850613048704176, 'P3': 0.8946084345520278, 'P4': 0.8172528184767175}}}
+== [2026-12-01 20:42:13] Stage B
+Stage B conditions {'B1': {'1_blur': True, '2_subject': True, '3_no_oversharp': True, '4_no_boundary_harm': False}, 'B2': {'1_blur': True, '2_subject': True, '3_no_oversharp': True, '4_no_boundary_harm': False, '5_beats_B1': False, '5_basis': None}, 'B3': {'1_blur': True, '2_subject': True, '3_no_oversharp': True, '4_no_boundary_harm': False, '5_beats_B1': False, '5_basis': None}}
+selected None basis None B3 assumption median corr 0.8761477082865052
+== [2026-12-01 20:42:25] Stage C not run: nothing selected
+== [2026-12-01 20:42:25] FULL
+8 VAE jobs, 12 dev and 60 confirmation BokehDiff jobs; audit real ['v79', 'v22', 'v42', 'v11']
+== [2026-12-01 20:42:27] Stage A: VAE round trips + synthetic zero requests
+t03 P2fp32 1.00s
+t04 P2 0.81s
+t04 P2fp32 1.02s
+syn/t12/zero K 0.00 f 0.950 seed 0 1.98s
+bd512 dev done: 12 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 216}
+Stage 0: identity ok True seam valid False (correct max 0.0007, injected min 0.0000)
+audit t04 {'P1': 0.922, 'P2': 0.011, 'P2fp32': 0.011, 'P3': 0.479, 'P4': 0.413}
+pooled {'real': {'preprocessing': {'median': 0.133583085003176, 'share_of_P4': 0.17130017889045607}, 'vae': {'median': 3.6716917060687235, 'share_of_P4': 4.708391381028686}, 'denoiser_zero': {'median': -3.1868117261420226, 'share_of_P4': -4.086605866044735}, 'blur_request': {'median': 0.08824259433738388, 'share_of_P4': 0.11315783128823845}, 'vae_precision': {'median': 0.001505969530618545, 'share_of_P4': 0.0019311790111180582}, 'median_hf': {'P1': 0.8750119447935636, 'P2': 0.023072194436591476, 'P2fp32': 0.023093643665585396, 'P3': 0.5349480179508584, 'P4': 0.46828559929205377}}, 'syn': {'preprocessing': {'median': 0.050868194661443294, 'share_of_P4': 0.12194828236282992}, 'vae': {'median': 3.207165337169715, 'share_of_P4': 7.688660993858751}, 'denoiser_zero': {'median': -2.884578958096439, 'share_of_P4': -6.915312242178981}, 'blur_request': {'median': 0.062232056854653696, 'share_of_P4': 0.14919130690288326}, 'vae_precision': {'median': 0.0014760937983773204, 'share_of_P4': 0.003538696517865221}, 'median_hf': {'P1': 0.9506266821421215, 'P2': 0.03852315201771189, 'P2fp32': 0.03855641034067961, 'P3': 0.6904577047988993, 'P4': 0.6609794591231852}}}
+== [2026-12-01 20:44:22] Stage B
+Stage B conditions {'B1': {'1_blur': True, '2_subject': True, '3_no_oversharp': True, '4_no_boundary_harm': False}, 'B2': {'1_blur': True, '2_subject': True, '3_no_oversharp': True, '4_no_boundary_harm': False, '5_beats_B1': False, '5_basis': None}, 'B3': {'1_blur': True, '2_subject': True, '3_no_oversharp': True, '4_no_boundary_harm': False, '5_beats_B1': False, '5_basis': None}}
+selected None basis None B3 assumption median corr 0.9089229402858154
+== [2026-12-01 20:49:26] Stage C not run: nothing selected
+== [2026-12-01 20:49:26] study finished rc=0; session 505 s
