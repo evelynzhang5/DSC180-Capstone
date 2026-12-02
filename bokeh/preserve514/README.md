@@ -295,3 +295,35 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
   - Subject *interiors* can be restored exactly by copying pixels, so preserving interiors is no reason to steer BokehDiff internally.
   - An internal method would need a demonstrated, repeatable boundary failure of B1 (mixed or uncertain focus boundaries where copying creates a trade-off). That needs a validated boundary measure first; neither exists yet.
 - **Focus regions.** Where the image is currently sharp differs from what the user wants kept in focus. For an editing tool, a user-selected subject is a legitimate input, so automatic focus recovery is a separate practical limitation, not this study's target.
+
+## Checkpoint and interface inspection (deferred option 2, part 1; CPU only, no GPU run, Dec 1)
+**What BokehDiff loads** (`inference_hf.py`, default `--variant small`, no `--resume_from_checkpoint`):
+- `zcx65535/bokehdiff/small/pytorch_lora_weights.safetensors` (98.6 MB) via `load_lora_weights`, applied to the UNet;
+- `small/vae.ckpt` (42.1 MB) via `vae.load_state_dict(..., strict=False)` on top of RealVisXL V5.0's VAE.
+
+**Which VAE parameters changed** (`vae.ckpt` against the base RealVisXL VAE, 248 tensors).
+- `vae.ckpt` holds **30 tensors, 10.5 M parameters, all in `encoder.*`**: conv_in, the encoder mid block (2 ResNets + attention) and conv_out.
+- All 30 differ from the base; median relative change is 0.9%. The largest are `encoder.mid_block.resnets.0.conv2.weight` (60%), `resnets.1.conv2.weight` (38%) and the mid-block attention value projection (9%).
+- **No unexpected keys**, so `strict=False` drops nothing.
+- **The decoder, quant and post-quant convs and the rest of the encoder are the unchanged base RealVisXL VAE.**
+
+**Latent scaling and the encoder–UNet–decoder interface.**
+- **Encode:** `log_validation` encodes the input with the fine-tuned encoder, z = E'(x).mode() × 0.13025 (base `scaling_factor`).
+- **Inference:** `TiledStableDiffusionXLPipeline` receives z as `latents` with custom `timesteps=[train_T]` (default 499). The scheduler is `DDPMScheduler.from_pretrained` on RealVisXL's scheduler config (scaled_linear 0.00085–0.012, epsilon prediction, no clipping or thresholding).
+- **One step:** the UNet (with LoRA and PISA attention) predicts ε for z treated as **x_t at t = 499**. With a single custom timestep the DDPM step returns its x0 estimate, (z − √(1 − ᾱ)·ε̂)/√ᾱ with ᾱ₄₉₉ = 0.278 (√ᾱ = 0.527, √(1 − ᾱ) = 0.850), adding no noise at the final step.
+- **Decode:** the result is divided by 0.13025 and decoded by the base decoder (fp32 upcast, since `force_upcast` = true).
+
+**What this means for the failed bypass (P2).**
+- P2 decoded z directly. In this interface z is a *noisy-sample-scale* latent: the pipeline always divides by √ᾱ ≈ 0.53 after subtracting the predicted noise.
+- Decoding z directly should therefore lose contrast. Measured linear-light contrast (std ratio to the input): P2 0.58–0.67, against 0.98–1.00 for the full zero-request pass, on the 4 audit scenes. That is consistent with the scale mismatch.
+- The fine-tuned encoder and the denoiser jointly produce the decodable latent. There is no UNet-free path in the deployed system, so P2 cannot locate the detail loss.
+
+**Defensible references for a future audit (not run).**
+- **Base-VAE round trip:** base encoder + base decoder, a reference for what this decoder can reproduce. It is not a compression floor of BokehDiff and does not localise its error.
+- **"ε = 0" pass:** decode z / √ᾱ₄₉₉. It isolates the scale, not a component, because the encoder may be trained to put content in the part the UNet removes.
+- Neither separates encoder from denoiser in a trained one-step system. A component claim would need ablations such as base encoder + BokehDiff UNet, with their own validation.
+
+**Consequence for internal preservation methods.**
+- Subject interiors are restored exactly by B1, so interior preservation is not a target for steering.
+- A justified internal method needs a demonstrated, repeatable boundary failure of B1, at mixed or uncertain focus boundaries where copying creates a trade-off, measured with a boundary metric that has passed validation.
+- Neither exists yet. Until both do, there is no clear target for a new internal intervention.
