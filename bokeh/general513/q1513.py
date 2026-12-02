@@ -71,14 +71,19 @@ for k, s in enumerate(allsc):
         if os.path.exists(p):
             rb[f"{av:g}"] = S.blur(C.img(p))["r"]
     realblur[s] = rb
-    f4 = f"{C.D}/targets/{s}_f4.png"
-    if os.path.exists(f4):
-        y4 = C.img(f4)
+    avail = [float(a) for a in rb]                                  # scenes carry different aperture subsets
+    near = lambda t, lo, hi: min([a for a in avail if lo <= a <= hi], key=lambda a: abs(a - t), default=None)  # noqa: E731
+    a4 = near(4.0, 2.8, 5.6)
+    if a4 is not None:
+        y4 = C.target(s, a4)
         h_subj = S.pres(y4)["hf_ratio"]
         h_bg = hfr_tiles(S, y4)
-        e3[s] = dict(subject_hf_f4=h_subj, behind_hf_f4=h_bg, ok=bool(h_subj >= 0.6 and h_subj > h_bg))
+        e3[s] = dict(aperture=a4, subject_hf_f4=h_subj, behind_hf_f4=h_bg, ok=bool(h_subj >= 0.6 and h_subj > h_bg))
         if e3[s]["ok"]:
-            cases += [("real_f4", "pass", y4, None), ("real_f8", "pass", C.target(s, 8.0), None)]
+            cases.append((f"real_f{a4:g}", "pass", y4, None))
+            a8 = near(8.0, 6.3, 11.0)
+            if a8 is not None:
+                cases.append((f"real_f{a8:g}", "pass", C.target(s, a8), None))
     for name, kind, y, r in cases:
         b = S.blur(y)
         rows.append(dict(scene=s, split=split, case=name, kind=kind, r_req=r, pres=S.pres(y), blur=b))
@@ -125,9 +130,11 @@ e3t = [s for s in test if e3.get(s, {}).get("ok")]
 v4_floor, v4_mono = [], []
 for s in e3t:
     rb = realblur[s]
-    r20 = rb.get("20", float("nan"))
-    v4_floor.append(not np.isfinite(r20) or r20 <= 1.0)
-    seq = [rb.get(a, float("nan")) for a in ("16", "8", "4", "2")]
+    small = [a for a in rb if float(a) >= 16]                       # floor: the scene's narrowest aperture >= f/16
+    if small:
+        r20 = rb[max(small, key=float)]
+        v4_floor.append(not np.isfinite(r20) or r20 <= 1.0)
+    seq = [rb[a] for a in sorted(rb, key=float, reverse=True)]      # f/20 ... f/2.0, available apertures only
     fin = [v for v in seq if np.isfinite(v)]
     v4_mono.append(all(b >= a - 0.5 for a, b in zip(fin, fin[1:])))
 gate["V4_floor"] = float(np.mean(v4_floor)) if v4_floor else float("nan")

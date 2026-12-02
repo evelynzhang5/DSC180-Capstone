@@ -210,3 +210,12 @@ GPU work: preparation, plus one zero-request render per method per test scene ("
 8. **Dry run.** Preparation, Q1–Q4 and every Q4 branch (D1, D2, D3) ran end to end on CPU. It used the real local inputs with
    stand-in depth, masks, captures and renders (test only, not results). One bug was fixed: Q3 selection now skips
    scenes without Q2 rows.
+9. **Smoke-found fix (before any full-queue output).** Validation scenes carry different aperture subsets; one has only
+   f/2.0, 3.2, 4.5, 5.0 and 5.6. Q1 had assumed f/4, f/8 and f/20 exist, and crashed. Fixed:
+   - E3 uses the available aperture closest to f/4 in [2.8, 5.6].
+   - The real should-pass cases are that capture plus the available aperture closest to f/8 in [6.3, 11].
+   - The V4 floor uses the narrowest available aperture ≥ f/16; scenes without one are skipped.
+   - V4 monotonicity runs over all available apertures from narrow to wide.
+   - Real-reference matching already used whatever apertures exist.
+   - Smoke observations so far concern data availability only: 4 of 12 smoke scenes were ineligible, and in 3 of 4 the
+     mask disagrees with the real focus (E3).
