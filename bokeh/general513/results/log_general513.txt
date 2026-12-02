@@ -1,0 +1,138 @@
+== [2026-12-01 19:23:57] session start code=1188a95
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-231d3602-2e34-05ba-8b3e-106876935b37)
+torch 2.2.1+cu121 True
+38ff937 clearer readme
+RB_VAL 220 files
+== [2026-12-01 19:23:59] SMOKE
+== [2026-12-01 19:23:59] STAGE Q1 (cap 1800 s)
+12 inputs
+Device set to use cuda:0
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/general513_smoke/data successfully.
+regions: 12 images; 10 with measurable background blur; 5 with measurable foreground defocus
+{'dev': 4, 'test': 4, 'confirm': 0, 'ineligible': 4, 'unassigned': 0} shortfall {'opaque': [0, 8, 4], 'thin': [0, 8, 4], 'overlap': [0, 4, 4]}
+8 scenes' targets
+8 maps base
+Traceback (most recent call last):
+  File "/home/yuz271/DSC180-Capstone/bokeh/general513/q1513.py", line 81, in <module>
+    cases += [("real_f4", "pass", y4, None), ("real_f8", "pass", C.target(s, 8.0), None)]
+                                                                 ^^^^^^^^^^^^^^^^
+  File "/home/yuz271/DSC180-Capstone/bokeh/general513/common513.py", line 65, in target
+    return img(f"{D}/targets/{s}_f{av:g}.png")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yuz271/DSC180-Capstone/bokeh/general513/common513.py", line 43, in img
+    return np.asarray(Image.open(path).convert("RGB")).astype(np.float64)
+                      ^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/PIL/Image.py", line 3431, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/yuz271/DSC180-Capstone/outputs/general513_smoke/data/targets/v38_f8.png'
+v85 dev E3 None {'2': 9.88, '3.2': 7.66, '4.5': 5.21, '5': 4.59, '5.6': 4.08}
+v215 dev E3 None {'2': None, '2.8': None, '16': 2.4}
+v133 dev E3 {'subject_hf_f4': 0.19055003391488257, 'behind_hf_f4': 0.1353266272188734, 'ok': False} {'2': 4.68, '4': 2.43, '5': 1.85, '9': 1.01, '13': 0.0}
+v69 dev E3 None {'2': 21.06, '3.2': 14.23, '11': 3.27, '14': 2.46, '16': 1.97}
+v79 test E3 {'subject_hf_f4': 0.2545360286364097, 'behind_hf_f4': 0.06531698851702412, 'ok': False} {'2': None, '2.2': None, '2.5': None, '2.8': None, '3.2': None, '3.5': None, '4': None, '4.5': None, '5': None, '5.6': None, '6.3': None, '7.1': None, '8': None, '9': None, '10': 3.48, '11': 2.98, '13': 2.42, '14': 2.81, '16': 2.18, '18': 1.43, '20': 0.4}
+v211 test E3 {'subject_hf_f4': 0.09485340197505883, 'behind_hf_f4': 0.7307640531639543, 'ok': False} {'2': 0.58, '2.2': 0.83, '2.5': 0.25, '2.8': 0.25, '3.2': 0.25, '3.5': 0.25, '4': 0.0, '4.5': 0.0, '5': 0.13, '5.6': 0.13, '6.3': 0.13, '7.1': 0.13, '8': 0.13, '9': 0.25, '10': 0.25, '11': 0.25, '13': 0.13, '14': 0.25, '16': 0.13, '18': 0.13, '20': 0.0}
+== [2026-12-01 19:25:36] SMOKE FAILED rc=1
+== [2026-12-01 19:29:04] session start code=5f98f56
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-374b804f-7a36-d506-e1d7-4760b3f05b35)
+torch 2.2.1+cu121 True
+38ff937 clearer readme
+RB_VAL 220 files
+== [2026-12-01 19:29:06] SMOKE
+== [2026-12-01 19:29:06] STAGE Q1 (cap 1800 s)
+12 inputs
+Device set to use cuda:0
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/general513_smoke/data successfully.
+regions: 12 images; 10 with measurable background blur; 5 with measurable foreground defocus
+{'dev': 4, 'test': 4, 'confirm': 0, 'ineligible': 4, 'unassigned': 0} shortfall {'opaque': [0, 8, 4], 'thin': [0, 8, 4], 'overlap': [0, 4, 4]}
+8 scenes' targets
+8 maps base
+v211 test E3 {'aperture': 4.0, 'subject_hf_f4': 0.09485340197505883, 'behind_hf_f4': 0.7307640531639543, 'ok': False} {'2': 0.58, '2.2': 0.83, '2.5': 0.25, '2.8': 0.25, '3.2': 0.25, '3.5': 0.25, '4': 0.0, '4.5': 0.0, '5': 0.13, '5.6': 0.13, '6.3': 0.13, '7.1': 0.13, '8': 0.13, '9': 0.25, '10': 0.25, '11': 0.25, '13': 0.13, '14': 0.25, '16': 0.13, '18': 0.13, '20': 0.0}
+v38 test E3 {'aperture': 4.0, 'subject_hf_f4': 0.7030911012726802, 'behind_hf_f4': 0.024016127730109103, 'ok': True} {'2': 15.03, '4': 8.02, '10': 2.76, '14': 1.65, '18': 1.1}
+v131 test E3 {'aperture': 4.5, 'subject_hf_f4': 0.049258890220476116, 'behind_hf_f4': 0.029407036380776366, 'ok': False} {'2': 18.62, '4.5': 9.11, '5': 7.87, '7.1': 5.27, '11': 3.04}
+thresholds {'hf_lo': 0.6557800196475431, 'hf_hi': 2.083386753165438, 'detail': 24.09223482406729, 'colour_shift': 9.675653596582993}
+{'preservation_pass_rate': 1.0, 'preservation_fail_rate': 1.0, 'V2_within_tol': 1.0, 'V2_measurable': 12, 'V2_cells': 12, 'whole_blur_recovered': 1.0, 'whole_blur_fails_preservation': 1.0, 'subject_soft_bg_blur_lt2_or_nan': 1.0, 'identity_bg_blur_le1_or_nan': 1.0, 'preservation_valid': True, 'V2_valid': True, 'V4_floor': 0.0, 'V4_monotone': 1.0, 'real_reference_valid': False, 'E3_test_ok': ['v38']}
+by case {'identity': 1.0, 'post_r12': 1.0, 'post_r4': 1.0, 'post_r8': 1.0, 'real_f10': 1.0, 'real_f4': 1.0, 'replace': 0.0, 'sharpen': 0.0, 'soft_subject_0.7': 0.0, 'soft_subject_1.0': 0.0, 'soft_whole_0.7': 0.0, 'soft_whole_1.0': 0.0, 'whole_blur_r4': 0.0}
+Q1 gate {'preservation_valid': True, 'V2_valid': True, 'real_reference_valid': False}
+== [2026-12-01 19:30:51] Q1 done in 105 s (cap 1800 s)
+== [2026-12-01 19:30:51] STAGE Q2 (cap 7200 s)
+6 BokehDiff jobs, 4 Bokehlicious jobs, POST written
+q2/v211/BDfixed_r4 K 14.92 f 0.571 seed 0 2.99s
+q2/v211/BDmono_r4 K 16.92 f 0.571 seed 0 2.99s
+bd512 Q2 done: 6 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 144}
+q2/v211/BKL_r4 f/9.50 0.113s
+bkl513 Q2 done 4
+Device set to use cuda:0
+timing {'depth_base': 0.07949376106262207, 'birefnet': 0.31916892528533936}
+scored v79
+scored v211
+BD-fixed {'all': (0.5, 0.5, 0.5), 'opaque': (nan, nan, None), 'thin': (nan, nan, None), 'overlap': (0.5, 0.5, 0.5)}
+BD-monotone {'all': (1.0, 0.5, 0.5), 'opaque': (nan, nan, None), 'thin': (nan, nan, None), 'overlap': (1.0, 0.5, 0.5)}
+POST {'all': (1.0, 1.0, 1.0), 'opaque': (nan, nan, None), 'thin': (nan, nan, None), 'overlap': (1.0, 1.0, 1.0)}
+BKL {'all': (0.0, 0.0, 0.0), 'opaque': (nan, nan, None), 'thin': (nan, nan, None), 'overlap': (0.0, 0.0, 0.0)}
+== [2026-12-01 19:32:12] Q2 done in 81 s (cap 7200 s)
+== [2026-12-01 19:32:12] STAGE Q3 (cap 7200 s)
+Q3 failing 1 selected ['v79']
+Device set to use cuda:0
+large v79 (768, 1024)
+1 maps L
+{'v79': {'base_frac': 0.4867846171061198, 'new_frac': 0.1746037801106771, 'iou': 0.34160005571332397}}
+1 maps M
+18 Q3 BokehDiff jobs
+q3/v79/D3_K48 K 48.00 f 0.637 seed 0 2.96s
+q3/v79/D3_K64 K 64.00 f 0.637 seed 0 2.95s
+bd512 Q3 done: 18 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 432}
+Q3 scored v79
+Q3 candidates {'D1': {'fixed': 0, 'failed_cells': 1, 'frac': 0.0, 'added_preservation_failures': 0, 'qualifies': False}, 'D2': {'fixed': 0, 'failed_cells': 1, 'frac': 0.0, 'added_preservation_failures': 0, 'qualifies': False}, 'D3': {'fixed': 0, 'failed_cells': 1, 'frac': 0.0, 'added_preservation_failures': 0, 'qualifies': False}} -> correction None
+== [2026-12-01 19:33:46] Q3 done in 94 s (cap 7200 s)
+== [2026-12-01 19:33:46] Q4 skipped: no qualifying correction without target or oracle inputs
+== [2026-12-01 19:33:46] FULL
+== [2026-12-01 19:33:46] STAGE Q1 (cap 1800 s)
+111 inputs
+Device set to use cuda:0
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/general513/data successfully.
+regions: 111 images; 91 with measurable background blur; 31 with measurable foreground defocus
+{'dev': 4, 'test': 24, 'confirm': 11, 'ineligible': 36, 'unassigned': 36} shortfall {'opaque': [0, 0, 0], 'thin': [0, 0, 0], 'overlap': [0, 0, 1]}
+39 scenes' targets
+39 maps base
+v213 test E3 None {'2': 4.37, '7.1': 1.03, '11': 0.25, '16': 0.25, '18': 0.0}
+v144 test E3 {'aperture': 2.8, 'subject_hf_f4': 1.1261774232085184, 'behind_hf_f4': 0.015327928899841385, 'ok': True} {'2': None, '2.8': None, '5.6': 9.87, '6.3': 9.05, '8': 6.83}
+v192 test E3 {'aperture': 4.5, 'subject_hf_f4': 0.47667353705868354, 'behind_hf_f4': 0.03112225194249809, 'ok': False} {'2': 18.57, '2.8': 13.69, '4.5': 8.79, '7.1': 5.26, '20': 0.56}
+thresholds {'hf_lo': 0.6557800196475431, 'hf_hi': 2.083386753165438, 'detail': 25.497107161481356, 'colour_shift': 9.675653596582993}
+{'preservation_pass_rate': 0.9824561403508771, 'preservation_fail_rate': 1.0, 'V2_within_tol': 1.0, 'V2_measurable': 72, 'V2_cells': 72, 'whole_blur_recovered': 1.0, 'whole_blur_fails_preservation': 1.0, 'subject_soft_bg_blur_lt2_or_nan': 1.0, 'identity_bg_blur_le1_or_nan': 1.0, 'preservation_valid': True, 'V2_valid': True, 'V4_floor': 0.6666666666666666, 'V4_monotone': 0.8888888888888888, 'real_reference_valid': False, 'E3_test_ok': ['v70', 'v42', 'v11', 'v125', 'v203', 'v216', 'v38', 'v126', 'v144']}
+by case {'identity': 1.0, 'post_r12': 1.0, 'post_r4': 1.0, 'post_r8': 1.0, 'real_f10': 1.0, 'real_f11': 1.0, 'real_f2.8': 1.0, 'real_f3.5': 1.0, 'real_f4': 1.0, 'real_f5': 0.0, 'real_f8': 0.8, 'real_f9': 1.0, 'replace': 0.0, 'sharpen': 0.0, 'soft_subject_0.7': 0.0, 'soft_subject_1.0': 0.0, 'soft_whole_0.7': 0.0, 'soft_whole_1.0': 0.0, 'whole_blur_r4': 0.0}
+Q1 gate {'preservation_valid': True, 'V2_valid': True, 'real_reference_valid': False}
+== [2026-12-01 19:41:19] Q1 done in 453 s (cap 1800 s)
+== [2026-12-01 19:41:19] STAGE Q2 (cap 7200 s)
+168 BokehDiff jobs, 96 Bokehlicious jobs, POST written
+q2/v192/BDfixed_r12 K 26.89 f 0.443 seed 0 3.01s
+q2/v192/BDmono_r12 K 58.87 f 0.443 seed 0 3.01s
+bd512 Q2 done: 168 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 4032}
+q2/v192/BKL_r12 f/3.12 0.114s
+bkl513 Q2 done 96
+Device set to use cuda:0
+You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
+timing {'depth_base': 0.08050501346588135, 'birefnet': 0.3267238140106201}
+scored v144
+scored v192
+BD-fixed {'all': (0.32, 0.19, 0.44), 'opaque': (0.29, 0.12, 0.5), 'thin': (0.5, 0.33, 0.42), 'overlap': (0.17, 0.12, 0.42)}
+BD-monotone {'all': (0.78, 0.31, 0.42), 'opaque': (0.79, 0.33, 0.42), 'thin': (0.92, 0.33, 0.38), 'overlap': (0.62, 0.25, 0.46)}
+POST {'all': (1.0, 1.0, 1.0), 'opaque': (1.0, 1.0, 1.0), 'thin': (1.0, 1.0, 1.0), 'overlap': (1.0, 1.0, 1.0)}
+BKL {'all': (0.31, 0.14, 0.51), 'opaque': (0.21, 0.08, 0.46), 'thin': (0.38, 0.21, 0.67), 'overlap': (0.33, 0.12, 0.42)}
+== [2026-12-01 19:56:13] Q2 done in 894 s (cap 7200 s)
+== [2026-12-01 19:56:13] STAGE Q3 (cap 7200 s)
+Q3 failing 20 selected ['v79', 'v22', 'v42', 'v211', 'v70', 'v11']
+Device set to use cuda:0
+large v11 (768, 1024)
+6 maps L
+{'v79': {'base_frac': 0.4867846171061198, 'new_frac': 0.1746037801106771, 'iou': 0.34160005571332397}, 'v22': {'base_frac': 0.450164794921875, 'new_frac': 0.16636021931966147, 'iou': 0.3695424360288905}, 'v42': {'base_frac': 0.14212163289388022, 'new_frac': 0.15830103556315103, 'iou': 0.8718417987783139}, 'v211': {'base_frac': 0.3460222880045573, 'new_frac': 0.11280186971028645, 'iou': 0.3257182746711735}, 'v70': {'base_frac': 0.2331873575846354, 'new_frac': 0.058596293131510414, 'iou': 0.2474612390458173}, 'v11': {'base_frac': 0.2596232096354167, 'new_frac': 0.2500966389973958, 'iou': 0.8768874925670835}}
+6 maps M
+156 Q3 BokehDiff jobs
+q3/v11/D3_K48 K 48.00 f 0.423 seed 0 3.01s
+q3/v11/D3_K64 K 64.00 f 0.423 seed 0 3.02s
+bd512 Q3 done: 156 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 3744}
+Q3 scored v11
+Q3 candidates {'D1': {'fixed': 3, 'failed_cells': 16, 'frac': 0.1875, 'added_preservation_failures': 0, 'qualifies': False}, 'D2': {'fixed': 0, 'failed_cells': 16, 'frac': 0.0, 'added_preservation_failures': 1, 'qualifies': False}, 'D3': {'fixed': 1, 'failed_cells': 16, 'frac': 0.0625, 'added_preservation_failures': 1, 'qualifies': False}} -> correction None
+== [2026-12-01 20:06:12] Q3 done in 599 s (cap 7200 s)
+== [2026-12-01 20:06:12] Q4 skipped: no qualifying correction without target or oracle inputs
+== [2026-12-01 20:06:12] queue finished rc=0; session 2228 s

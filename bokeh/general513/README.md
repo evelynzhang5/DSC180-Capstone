@@ -219,3 +219,96 @@ GPU work: preparation, plus one zero-request render per method per test scene ("
    - Real-reference matching already used whatever apertures exist.
    - Smoke observations so far concern data availability only: 4 of 12 smoke scenes were ineligible, and in 3 of 4 the
      mask disagrees with the real focus (E3).
+
+## Results (Dec 1, 2026; A5000, medium class, workspace mounted)
+
+**Run.**
+- Smoke run 1 crashed in Q1 on missing apertures (about 0.03 GPU-h; fix recorded above as note 9).
+- Session 2: 2,228 s for smoke plus full queue.
+- **Total ≈ 0.65 of 6.0 GPU-h.** By queue: Q1 453 s, Q2 894 s, Q3 599 s, Q4 not run.
+- Every BokehDiff render ran with fp32 PISA (assertion held); no ledger cap was reached.
+- Files: `results/` (`Q1/q1513.json`, `Q2/q2513.json` with every cell, `Q3/*`, `splits513.json`,
+  `realblur513.json`, `log_general513.txt`, `figures/`).
+
+**Coverage and exclusions.**
+- 111 labelled candidates were prepared.
+- 36 were ineligible: 30 failed E1 (mask), 22 failed E2 (< 4 behind tiles), some failed both. By category: 29 thin, 7 opaque.
+- Filled: development 2 + 2; **test 8 / 8 / 8**; confirmation 4 / 4 / 3 (overlap 1 short; it would have been reported).
+- Measurable Q2 cells: BD-fixed 70 / 72, BD-monotone 71 / 72, POST 72 / 72, BKL 57 / 72.
+
+**Q1: measurement validation.**
+- **V2 passed:** known masked blur was recovered within tolerance in 72 / 72 cells; whole-image blur r = 4 was recovered and
+  failed preservation in every case.
+- Subject-only softening never read as background blur (< 2 px or unmeasurable in 100%). Identity read ≤ 1 px everywhere.
+- **Preservation rule: valid.**
+  - Thresholds from the 4 development scenes: hf_ratio ≥ 0.656 and ≤ 2.08, detail ≤ 25.5, colour shift ≤ 9.7.
+  - On the test inputs it passed 98% of should-pass cases (one real capture failed) and failed 100% of should-fail cases.
+  - In practice only the hf_ratio low side ever fired.
+- **Real-capture references: not valid under the frozen gate**, so every real-reference comparison is skipped.
+  - V4 floor 0.67 (needed 0.90). In a third of E3 scenes the narrowest real aperture (≥ f/16) already differs from the f/22
+    input by > 1 px of fitted blur (registration or exposure).
+  - Monotonicity 0.89. Only 9 / 24 test scenes passed E3: in most scenes the BiRefNet mask is not the object the
+    photographer focused on.
+
+**Q2: generalisation of the existing calibration (24 real test scenes; scene means, 95% bootstrap CI).**
+
+| Arm | On target | Preserved | Joint | Median abs. blur error | End-to-end time |
+|---|---|---|---|---|---|
+| BD-fixed (round 40) | 0.32 [0.17, 0.49] | 0.44 [0.28, 0.61] | 0.19 [0.07, 0.35] | 4.0 px | 3.4 s |
+| **BD-monotone (round 45)** | **0.78 [0.62, 0.92]** | 0.42 [0.25, 0.58] | 0.31 [0.15, 0.46] | 1.4 px | 3.4 s |
+| POST (masked disk blur) | 1.00 | 1.00 | 1.00 | 0.01 px | 0.33 s + CPU blur |
+| BKL (round 40 f-numbers) | 0.31 [0.17, 0.44] | 0.51 [0.33, 0.68] | 0.14 [0.06, 0.24] | 3.7 px | 0.11 s |
+
+By category (on target / preserved / joint):
+
+| Arm | opaque | thin | overlap |
+|---|---|---|---|
+| BD-fixed | 0.29 / 0.50 / 0.12 | 0.50 / 0.42 / 0.33 | 0.17 / 0.42 / 0.12 |
+| BD-monotone | 0.79 / 0.42 / 0.33 | 0.92 / 0.38 / 0.33 | 0.62 / 0.46 / 0.25 |
+| BKL | 0.21 / 0.46 / 0.08 | 0.38 / 0.67 / 0.21 | 0.33 / 0.42 / 0.12 |
+
+- **BD-monotone by request** (on target / preserved): 4 px 0.83 / 0.54; 8 px 0.75 / 0.42; 12 px 0.75 / 0.29.
+- **POST scores perfectly by construction.**
+  - The subject interior is untouched, and its blur is the same disk blur the estimator fits.
+  - It is an anchor, not evidence of better optics. It ignores depth (it blurs the foreground too), and its boundary thin-structure loss is the highest of all arms (`thin_loss` median 0.39, against 0.03 for BD-monotone and 0.12 for BKL).
+- **Renderer floor (zero request).**
+  - BokehDiff at K = 0 preserves the subject in only **9 / 24** scenes (median hf_ratio 0.64). Bokehlicious at f/20 preserves it in 24 / 24 (1.00).
+  - The processing-size resize round trip alone keeps 0.89 (CPU check, after the run; it passes).
+  - So most of the subject-detail loss comes from BokehDiff's own encode, one-step denoise and decode, not from the blur request or the resize.
+- **Size of the preservation failures.**
+  - All 42 BD-monotone failures are on hf_ratio's low side: no colour or structure failure.
+  - They are mild. Median 0.63; 22 of the 42 lie in [0.50, 0.656). Real re-captures of the same in-focus subject range 0.70–1.30; a σ = 0.7 Gaussian on the subject gives 0.28.
+  - At thumbnail size the subjects look intact (`figures/q2_grid_*.png`). The loss is pixel-scale texture and noise.
+  - Graded preservation would tell this better than a pass/fail line placed between 0.70 and 0.28.
+
+**Q3: controlled diagnosis (exploratory; 6 scenes v79, v22, v42, v211, v70, v11 by the frozen rule; 16 failed cells).**
+- **Attribution:**
+  - 12 / 16 cells are **renderer limits at these inputs**: no intervention fixed them, all preservation (detail) failures.
+  - 3 were fixed by D1 (Depth Anything V2 Large), all over-blur cells in v211 and v70.
+  - 1 was fixed by D3 (setting search).
+- **Q4 condition per intervention:**
+  - D1 fixed 3 / 16 (0.19); D2 0 / 16, with 1 added preservation failure; D3 1 / 16, with 1 added.
+  - None reached 0.5, so **Q4 was skipped** by the frozen rule.
+- **D2's depth-consistent mask** covered only 25–37% of BiRefNet's mask (IoU) in 4 / 6 scenes. Yet changing the mask fixed no cell.
+- **D4** (true transmission) was not rerun. Experiment A already showed on synthetic scenes that with true transmission, external compositing removes most overlap error. There is no true transmission for real scenes.
+
+**Diagnosis (bounded to BokehDiff 38ff937 small, these 24 RealBokeh validation scenes at 1024 × 768, requests 4–12 px).**
+- **Control: largely solved for blur amount.**
+  - The frozen round 45 controller transfers from generated to real photos: on target 0.78, against 0.32 fixed; median error 1.4 px.
+  - The remaining misses are mostly over-blur on overlap scenes (0.62); a better depth model fixed some of them.
+- **Inputs: a secondary factor here.**
+  - A stronger depth model fixed 3 cells. A depth-consistent mask fixed none, although masks often disagree with the real
+    focus (E3 failed in 15 / 24 scenes).
+- **Rendering: the binding limit.**
+  - BokehDiff loses pixel-scale subject detail even when asked for no blur. That caps joint success at 0.31; no control or input change tested here removes it.
+  - It is mild (median 0.63 of the input's high-frequency energy) and below the range of real re-captures.
+
+**Recommended next research question.** Can the in-focus region keep the input's pixel-scale detail while BokehDiff still
+supplies the blur? For example, transfer the input's high frequencies back inside a validated focus region, or treat
+BokehDiff's output only as the background layer. The success criterion is the joint one here, with graded rather than
+pass/fail preservation. It must also show that boundary quality does not fall to POST's level (thin_loss). It needs:
+- a reliable real reference: this study found registration and exposure too inconsistent to use the real captures;
+- a focus-region estimate that agrees with real focus (E3 failed in 15 / 24 scenes).
+
+Not supported by these results: training a new editor, or any claim about real optical boundary quality (no valid real
+reference).

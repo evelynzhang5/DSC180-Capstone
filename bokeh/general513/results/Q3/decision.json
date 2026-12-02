@@ -1,0 +1,28 @@
+{
+ "candidates": {
+  "D1": {
+   "fixed": 3,
+   "failed_cells": 16,
+   "frac": 0.1875,
+   "added_preservation_failures": 0,
+   "qualifies": false
+  },
+  "D2": {
+   "fixed": 0,
+   "failed_cells": 16,
+   "frac": 0.0,
+   "added_preservation_failures": 1,
+   "qualifies": false
+  },
+  "D3": {
+   "fixed": 1,
+   "failed_cells": 16,
+   "frac": 0.0625,
+   "added_preservation_failures": 1,
+   "qualifies": false
+  }
+ },
+ "correction": null,
+ "run_q4": false,
+ "note": "D4 (true transmission) not rerun: Experiment A answers it on synthetic scenes; blocked for real scenes"
+}
