@@ -280,3 +280,18 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
   - The method depends on privileged, manually checked focus regions (BiRefNet masks); the automatic sharpness rule failed in 0 / 35.
   - These results support **simple pixel restoration with a correct focus region**, not a benefit from an internal diffusion correction (B2 and B3 lost to B1 on development).
   - Any later internal preservation method must beat B1.
+
+**Amendment 1: reporting corrections and supported conclusion** (after review; no new runs).
+- **What +0.49 is.** The **pooled** scene-level mean over all 15 confirmation scenes (11 real + 4 synthetic) of B1 − B0
+  joint success, which is what the frozen decision used. It is **not** the real-only effect. Separately:
+  - **real (11 scenes): +0.39 [+0.15, +0.64];**
+  - **synthetic (4 scenes): +0.75 [+0.25, +1.00]**, with only 4 scenes.
+- **What "no over-sharpening" means.** No subject hf_ratio above 1.30 relative to the input under the tested measure. It does
+  not establish that the restored region is the photograph's correct focal region.
+- **Supported conclusion.** With manually verified focus regions, pixel restoration preserves delivered blur and improves
+  joint success on fresh scenes. Synthetic boundary error also improves descriptively, but **boundary safety is not
+  confirmed** (no boundary measure passed validation for that claim).
+- **Implication.**
+  - Subject *interiors* can be restored exactly by copying pixels, so preserving interiors is no reason to steer BokehDiff internally.
+  - An internal method would need a demonstrated, repeatable boundary failure of B1 (mixed or uncertain focus boundaries where copying creates a trade-off). That needs a validated boundary measure first; neither exists yet.
+- **Focus regions.** Where the image is currently sharp differs from what the user wants kept in focus. For an editing tool, a user-selected subject is a legitimate input, so automatic focus recovery is a separate practical limitation, not this study's target.
