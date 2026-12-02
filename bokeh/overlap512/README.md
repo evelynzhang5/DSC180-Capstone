@@ -1,0 +1,241 @@
+# Experiment A (study 12): overlapping-surface defocus benchmark and audit of existing methods (plan frozen Dec 1, 2026, before any code or output)
+
+Branch `q2-overlap512` (off `main`). RTX A5000 with the course workspace mounted. **≤ 2.0 GPU-h** total, tracked in a
+ledger: A0 ≤ 0.6 GPU-h and A1 ≤ 1.4 GPU-h. No training in this experiment.
+
+This is the first stage of the project direction set on Dec 1. The project asks whether a small conditioning module can
+help a pretrained diffusion editor (BokehDiff) change background defocus while keeping surface detail at the same pixels.
+**Experiment A comes before any training.** It decides whether that question is worth a training experiment (B) on this
+benchmark. It does not test a new method.
+
+**Main question.**
+- Does a meaningful error remain after good calibration and simple compositing?
+- Is that error concentrated in overlapping content?
+- Would knowing the true layers remove it?
+
+## What is new compared with rounds 46–47
+- **The reference no longer comes from BokehDiff.**
+  - Rounds 46–47 scored against α·F + (1 − α)·BokehDiff(background). That reference shares BokehDiff's own rendering of
+    the background, so it rewards any method that composites around BokehDiff.
+  - Here the reference is an **aperture-sampled, linear-light render of a layered scene** (below).
+- **Backgrounds have depth structure.**
+  - Behind every pane there are at least two background planes and a depth edge. The pane boundary crosses that edge.
+  - So the reference differs from per-pixel compositing exactly where layered geometry matters.
+  - With a single flat background, an aperture-sampled render reduces to α·F + (1 − α)·disk(B), which is just the
+    compositing model.
+- **Paired controls on the same background.**
+  - No pane (N): the region a single depth describes correctly.
+  - An opaque in-focus object in the pane's footprint (P): ordinary subject-in-focus use.
+- **Scope of the reference.**
+  - The reference is physically motivated, not ground truth from a camera. BokehDiff's own training data comes from a
+    multi-plane aperture renderer of the same kind (`classical_renderer/mpi_multi_reverse.py` in its repo), so this is
+    the model BokehDiff was trained to imitate.
+  - Ours is a separate implementation (torch, written for this study).
+  - Real aperture pairs are deferred to Experiment C.
+
+## Fixed
+- **Editor.**
+  - BokehDiff at commit `38ff937…` with the small weights (`zcx65535/bokehdiff`).
+  - Round 47's driver conventions: fp32 PISA with the in-call assertion; processing at a 1024 short side; output resized
+    back.
+  - Prompt "an excellent photo with a large aperture"; seed 0, except where A0 varies the seed.
+- **Scale.**
+  - Scenes are 768 × 768 px, the scale of round 46's composites, rule 45's targets and round 47's separator inference.
+  - Layers are built at 768 + 2 × 32 px and cropped after rendering, so aperture shifts never reach a border.
+- **Depth, in BokehDiff's processing convention (larger = nearer).** Fixed for every scene:
+  - far plane d = 0.10;
+  - mid plane d = 0.50;
+  - pane / opaque object at the focus f = 0.95.
+- **Requested blur.** The far-plane disk radius r ∈ {4, 8, 12} px at 768.
+  - These are rule 45's targets. Tolerance: on target if |r̂ − r| ≤ max(2, 0.2 r), as `common40.TOL`.
+  - The mid plane's radius follows the thin-lens ratio: r·(0.95 − 0.50)/(0.95 − 0.10) = 0.529 r. This matches
+    BokehDiff's own conditioning, where coc = |d − f|·K/10 is linear in |d − f|.
+- **Error unit.** Mean absolute error in linear light × 255, averaged over channels, as in rounds 46–47.
+
+## Scenes (no selection on test scenes)
+- **Source photos.**
+  - RealBokeh_3MP **validation** split, f/22 inputs (`validation/in/*_f22.JPG`, 220 images, all-in-focus real photos).
+  - Round 47's separator never saw this split: it trained on round 40/45 inputs and the RealBokeh **test** split.
+  - Not ruled out: validation and test scenes may share locations.
+- **Selection order.**
+  - Images are taken in a seeded permutation (seed 512) of the sorted file list.
+  - An image is eligible if at least 50% of its 64-px tiles (768 centre crop, linear light) have std ≥ 0.02. That keeps
+    the background blur measurable.
+  - Eligible images are assigned in order: far, mid, opaque texture for set 1, then set 2, and so on.
+  - Ineligible images are skipped and listed.
+- **Background sets.** 16 sets = 4 development (A0) + 12 test (A1). A set is the independent unit; each set uses three
+  different photos.
+- **Layers of a set.**
+  - **Far plane:** a full-frame photo, α = 1.
+  - **Mid plane:** a second photo inside a smooth random blob (a closed spline over 6–10 random radii, 1-px
+    anti-aliased edge) covering 25–45% of the frame.
+  - **Pane:** `synth47.random_pane` at 768.
+  - Geometry is redrawn (rng seeded per set, up to 200 tries) until the blob covers 20–80% of the pane's area. The first
+    valid draw is used.
+- **Three variants of each set**, with identical far and mid layers:
+  - **G (glass):** the pane carries one surface family from `synth47._layer` (α, F), in focus.
+  - **N (no glass):** the pane is removed.
+  - **P (opaque):** the pane footprint is an opaque in-focus object (α = 1) textured with the third photo.
+- **Surface families.**
+  - Test sets: 2 each of text (printed acrylic), strokes (window markings), dust (scratches), tint (tinted pane), grid
+    and specular (light surface pattern), assigned in that order to test sets 1–12.
+  - Development sets: text, strokes, tint, specular.
+  - Families are drawn with fresh seeds; none of these scenes is a round 46/47 scene.
+- **Inputs a method receives.**
+  - The sharp image: a pinhole composite (r = 0), quantised to 8-bit sRGB.
+  - The **pane mask**, a privileged region as in rounds 46–47.
+  - Known-map methods also receive the true depth maps and, where stated, the true α.
+  - No method receives the clean surface or background RGB, except the true-layer oracle.
+- **Status after this experiment.** All 16 sets count as seen. They are not used as test scenes in B or C. B's held-out
+  surface families are set in B's own plan.
+
+## Reference renderer (`ref512.py`)
+- **Aperture samples.** 1,024 points on the unit disk (sunflower pattern, random rotation, seed 0).
+- **Per sample.**
+  - Each layer k is shifted by r_k·u with bilinear sampling. In-focus layers do not move.
+  - Layers are over-composited back to front in linear light: far, then mid, then pane or opaque object.
+- **Output.** The mean over samples. R(G, r), R(N, r) and R(P, r) are rendered for every set and level.
+
+## Methods (all at r ∈ {4, 8, 12}; seed 0)
+| Id | Method | Information used |
+|---|---|---|
+| **CAL** | Calibrated BokehDiff as deployed: Depth Anything V2 depth with BokehDiff's preprocessing, focus = median estimated disparity in the pane mask, K from rule 45 using the estimated gap | sharp image + pane mask |
+| **A** | BokehDiff, true single depth with the pane footprint at the focus (surface kept sharp) | known depth |
+| **S** | BokehDiff, true single depth seen through the pane (background depth inside the pane) | known depth |
+| **BLEND** | α·A + (1 − α)·S in linear light (round 46 "O") | known depth + true α |
+| **SEP-full** | Round 47 separator `full.pt` → α̂, F̂, B̂; BokehDiff(B̂, S map); α̂·F̂ + (1 − α̂)·render | known depth + pane mask (practical layers) |
+| **SEP-oracle** | Round 47 `oracle.pt` given the true α → F̂, B̂; BokehDiff(B̂, S map); α·F̂ + (1 − α)·render | known depth + true α |
+| **OR-BD** | **True-layer oracle through BokehDiff:** α·F + (1 − α)·BokehDiff(true background, S map) | true layers (diagnostic) |
+| **OR-PHYS** | Our renderer on the true background layers, composited as α·F + (1 − α)·render | true layers (code check: equals R by construction) |
+
+- **K for the known-depth methods** (A, S, BLEND, SEP-*, OR-BD) comes from the A0 benchmark calibration. The maps are
+  identical in every scene, so this is one K per requested radius.
+- **CAL** uses rule 45 unchanged. It is the practical pipeline, and its K comes from its own estimated gap.
+- **Separator inference** follows round 47: the input is the 768 composite plus the pane mask, outputs are at 768, and
+  B̂ goes into BokehDiff as 8-bit sRGB.
+- **Variants N and P.** All known-depth methods reduce to BokehDiff with the true single depth: S on N, A on P. This
+  single render, **BD-true**, is the paired control. CAL is also rendered on N and P.
+- **Runtime** is reported per method, including depth estimation and separator inference.
+
+## Measures (`score512.py`, on saved outputs)
+- **Regions**, inside the pane footprint, using the true α:
+  - surface-dominant: α ≥ 0.8;
+  - **overlap (mixed pixels):** 0.2 < α < 0.8;
+  - transmission-dominant: α ≤ 0.2;
+  - the whole footprint ("pane").
+  - Outside the footprint: a band of ±16 px around the pane boundary, and everything else ("outside").
+  - A region with fewer than 2,000 px is unavailable.
+  - N and P use the same footprint geometry.
+- **Error vs reference.** err_region(y) = MAE(y, R) × 255 in linear light.
+- **Delivered blur** uses the `blur40` estimator (disk fit with gain and offset, R² ≥ 0.9, at least 2 good tiles).
+  - **Outside the pane:** 64-px far-plane tiles at least 40 px from the mid blob and the pane. Fit input: the sharp
+    image.
+  - **Transmission patches inside the pane:** 64-px tiles with α ≤ 0.05 at every pixel, on the far plane and at least
+    40 px from the blob. Fit input: the true sharp background. Coverage is reported.
+  - No single radius is fitted to mixed pixels.
+- **Surface detail.**
+  - The correlation of high-pass (σ = 2) output and reference over pixels with α ≥ 0.2 (dilated 2 px) inside the pane.
+  - The surface-region error above.
+- **Separator quality.** |α̂ − α|, |F̂ − F| (α > 0.2) and |B̂ − B| in the pane, as in round 47.
+- **Aggregation.**
+  - Per set, the mean over the three levels (per level also reported).
+  - Paired bootstrap over the 12 test sets (10,000 resamples, seed 0, 95% percentile CI).
+
+## Pipeline checks (run first; a failure makes A0 or A1 not interpretable and stops that run)
+- **C1, compositing.** OR-PHYS vs R: mean abs ≤ 0.1 (×255) in every region, on every development set and level.
+- **C2, sampling noise.** R with 1,024 samples vs 2,048 samples (different rotation): mean abs ≤ 0.25 in every region.
+- **C3, reference vs estimator.**
+  - A single far plane rendered at r ∈ {4, 8, 12} matches the FFT convolution with `measure18.disk(r)` within mean
+    abs ≤ 0.5.
+  - The `blur40` estimator recovers r within 0.25 px (median over tiles).
+- **C4, editor determinism.** Two renders with the same seed are identical (max diff 0), and the fp32 PISA assertion
+  holds.
+- **C5, separator checkpoints.** `full.pt` and `oracle.pt` load. On the N variants, mean α̂ in the pane is ≤ 0.05.
+  Otherwise SEP-full is flagged; it is never dropped.
+
+## A0: development stage (4 development sets; its outputs are frozen and committed before A1 launches)
+1. **Checks C1–C5.**
+2. **Benchmark calibration.**
+   - BokehDiff with the true single depth on the N variants at K ∈ {4, 6, 8, 12, 16, 24, 32, 48, 64}.
+   - Measure the delivered far-plane r̂ outside the pane.
+   - Fit an isotonic curve of r̂ on K (`fit45.fit`, pooled over sets) and invert it for r ∈ {4, 8, 12}
+     (`fit45.inverse`). The three K values go into `calib512.json`.
+   - A level whose target exceeds the curve's maximum is **replaced** by the largest reachable whole-pixel radius ≥ 2 px
+     below it. The replacement is recorded in `calib512.json` and applied to every method. No level is silently
+     dropped.
+3. **Measurement variability.**
+   - Every BokehDiff render on the G variants at seeds {0, 1, 2}, all three levels: CAL, A, S and the backgrounds of
+     SEP-full, SEP-oracle and OR-BD. BLEND reuses A and S; the separator is deterministic.
+   - σ_seed(method) = the mean over development sets of the SD across seeds of the set-level pane error.
+   - σ_ref = the C2 difference.
+   - Both are written to `thresholds512.json`.
+4. **Runtime and budget.**
+   - Seconds per render are measured. If the projected A1 cost exceeds 1.4 GPU-h, A1 is **not** launched. The plan comes
+     back with the projection; nothing is reduced automatically.
+
+A0's outputs come only from development sets, so fixing the thresholds there satisfies "freeze thresholds after
+measuring variability, before test outputs". Calibration curves, σ values and check results are committed before A1's
+launch.
+
+## A1: test stage (12 test sets, decision)
+- **Strongest known-map baseline S\*.**
+  - Among {A, S, BLEND, SEP-oracle}: the method with the lowest mean pane error on the G variants (test sets, all
+    levels).
+  - Choosing the best competitor after seeing test results can only make both criteria below harder to pass.
+- **A1-1, overlap error exists** (relative to cases a single depth describes). All three must hold:
+  - mean err_pane(S\*, G) ≥ 1.25 × max(mean err_pane(BD-true, N), mean err_pane(BD-true, P));
+  - the paired CIs of G − N and G − P both exclude 0;
+  - G is worse than both N and P in ≥ 8/12 sets.
+- **A1-2, headroom with true layers.** OR-BD lowers err_pane on G compared with S\* when all hold:
+  - by ≥ 25% (relative);
+  - the paired CI excludes 0;
+  - OR-BD is better in ≥ 8/12 sets;
+  - the absolute mean reduction is ≥ 2 × σ_seed(S\*) from A0.
+
+**Readings (frozen).**
+- **A1-1 and A1-2 pass:** a meaningful overlap-specific error remains after good calibration and compositing, and the
+  true layers would remove it through the frozen editor. Experiment B is justified on this benchmark, and its plan is
+  drafted next (smoke test first). This is not evidence that a conditioning module can capture that headroom; B tests
+  that.
+- **A1-1 fails:** no meaningful overlap-concentrated error is established for the strongest known-map baseline under
+  this reference. Do not train a new method for this benchmark.
+- **A1-1 passes, A1-2 fails:** the overlap error is not removed even with true layers. It is attributed to BokehDiff's
+  own rendering under this reference, not to the missing layer information. A conditioning module on the frozen editor
+  receives less information than OR-BD, so B as planned is not justified. Stop and discuss whether the backbone itself
+  is the target.
+- **Any check fails:** not interpretable. Fix, record the fix here, relaunch.
+
+**Reported, not decided.**
+- Every method's error by region and level.
+- The decomposition err(S\*) = [err(S\*) − err(OR-BD)] (layer information) + err(OR-BD) (editor's own rendering).
+- Delivered blur outside and inside the pane, on target per level, coverage and failures.
+- Surface-detail correlation.
+- How far the practical methods (CAL, SEP-full) fall short of S\*.
+- Separator quality.
+- Per-family results. Each family has 2 sets, so these are descriptive only.
+- Runtime.
+
+## Budget
+- Renders at about 3.1 s each (round 47's mean; A0 measures the A5000 time). BokehDiff renders per G variant: 6 (CAL,
+  A, S and the SEP-full, SEP-oracle and OR-BD backgrounds; BLEND reuses A and S).
+  - A0: 36 calibration renders + 4 sets × 3 levels × 3 seeds × 6 = 252;
+  - A1: 12 sets × 3 levels × (6 on G + 2 on N + 2 on P) = 360.
+- Estimate ≈ 0.55 GPU-h of rendering, plus model loads, reference rendering and scoring.
+- Ledger cap: 2.0 GPU-h. A stage that reaches its cap stops and reports partial results as such.
+
+## Not tested here
+- Curved glass and refraction, strong reflections, deblurring, refocusing, and foreground (nearer than focus) blur.
+- Estimated depth for the known-map methods. CAL is the only fully practical BokehDiff arm; SEP-full uses true depth
+  for its background render.
+- Real photographs and real aperture pairs (Experiment C). Other editors.
+- Any trained conditioning (Experiment B, gated on this plan's readings).
+
+## Planned implementation (written after this plan; any deviation is recorded here before launch)
+- `scene512.py` (CPU): photo selection, layers, the G/N/P variants, maps, regions, `scenes512.json`.
+- `ref512.py` (GPU, torch): the aperture renderer, references, OR-PHYS, checks C1–C3.
+- `bd512.py` (BokehDiff repo as cwd): a round 47-style driver for every BokehDiff render; check C4.
+- `sep512.py`: round 47 separator inference; check C5.
+- `cal512.py`: the A0 calibration and thresholds.
+- `score512.py`: measures, decision and report.
+- `overlap512.sh`: the launcher. `STAGE=A0|A1`, `SMOKE=1` (one set, one level).
+- The ledger follows the studies' `Ledger`.
