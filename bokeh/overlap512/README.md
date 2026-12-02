@@ -347,7 +347,7 @@ launch.
   - G − N = +0.55 [0.11, 1.05]: the CI excludes 0, but the effect is far below the threshold.
   - G − P = −1.51 [−3.37, +0.21].
   - G was worse than both N and P in 6/12 sets (needed 8).
-  - The opaque in-focus object (P) had a *higher* error than the glass in 7/12 sets.
+  - The opaque in-focus object (P) had a *higher* error than the glass in 6/12 sets.
 - **A1-2 (headroom with true layers): FAILS** (reported for completeness; the reading follows A1-1).
   - OR-BD is better than S\* in 12/12 sets, with paired difference −0.93 [−1.34, −0.57].
   - That is a 19% relative reduction, against the ≥ 25% required. The 2 σ_seed part (0.06) is met.
