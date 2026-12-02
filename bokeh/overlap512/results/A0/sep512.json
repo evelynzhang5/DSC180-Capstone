@@ -1,0 +1,120 @@
+{
+ "rows": [
+  {
+   "set": "d0",
+   "variant": "G",
+   "model": "full",
+   "tag": "d0_G_full",
+   "mean_alpha_hat_pane": 0.08603964745998383,
+   "seconds": 0.46113133430480957
+  },
+  {
+   "set": "d0",
+   "variant": "G",
+   "model": "oracle",
+   "tag": "d0_G_oracle",
+   "mean_alpha_hat_pane": 0.0831650123000145,
+   "seconds": 0.30748820304870605
+  },
+  {
+   "set": "d0",
+   "variant": "N",
+   "model": "full",
+   "tag": "d0_N_full",
+   "mean_alpha_hat_pane": 0.005614981055259705,
+   "seconds": 0.3018624782562256
+  },
+  {
+   "set": "d1",
+   "variant": "G",
+   "model": "full",
+   "tag": "d1_G_full",
+   "mean_alpha_hat_pane": 0.09938568621873856,
+   "seconds": 0.3393399715423584
+  },
+  {
+   "set": "d1",
+   "variant": "G",
+   "model": "oracle",
+   "tag": "d1_G_oracle",
+   "mean_alpha_hat_pane": 0.028696540743112564,
+   "seconds": 0.33852338790893555
+  },
+  {
+   "set": "d1",
+   "variant": "N",
+   "model": "full",
+   "tag": "d1_N_full",
+   "mean_alpha_hat_pane": 0.05177260935306549,
+   "seconds": 0.33780455589294434
+  },
+  {
+   "set": "d2",
+   "variant": "G",
+   "model": "full",
+   "tag": "d2_G_full",
+   "mean_alpha_hat_pane": 0.469985693693161,
+   "seconds": 0.31330132484436035
+  },
+  {
+   "set": "d2",
+   "variant": "G",
+   "model": "oracle",
+   "tag": "d2_G_oracle",
+   "mean_alpha_hat_pane": 0.4777035713195801,
+   "seconds": 0.3091559410095215
+  },
+  {
+   "set": "d2",
+   "variant": "N",
+   "model": "full",
+   "tag": "d2_N_full",
+   "mean_alpha_hat_pane": 0.010111026465892792,
+   "seconds": 0.33649563789367676
+  },
+  {
+   "set": "d3",
+   "variant": "G",
+   "model": "full",
+   "tag": "d3_G_full",
+   "mean_alpha_hat_pane": 0.05057220906019211,
+   "seconds": 0.43613219261169434
+  },
+  {
+   "set": "d3",
+   "variant": "G",
+   "model": "oracle",
+   "tag": "d3_G_oracle",
+   "mean_alpha_hat_pane": 0.065220907330513,
+   "seconds": 0.2934296131134033
+  },
+  {
+   "set": "d3",
+   "variant": "N",
+   "model": "full",
+   "tag": "d3_N_full",
+   "mean_alpha_hat_pane": 0.006407114211469889,
+   "seconds": 0.31087803840637207
+  }
+ ],
+ "C5": [
+  {
+   "set": "d0",
+   "mean_alpha_hat_pane": 0.005614981055259705
+  },
+  {
+   "set": "d1",
+   "mean_alpha_hat_pane": 0.05177260935306549
+  },
+  {
+   "set": "d2",
+   "mean_alpha_hat_pane": 0.010111026465892792
+  },
+  {
+   "set": "d3",
+   "mean_alpha_hat_pane": 0.006407114211469889
+  }
+ ],
+ "C5_pass": false,
+ "loaded": true
+}

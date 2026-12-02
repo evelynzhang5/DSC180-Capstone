@@ -267,3 +267,51 @@ launch.
 8. **CPU dry run on synthetic noise photos (test only, not results).** The scene builder, reference renderer and A0
    scoring ran end to end with a stand-in for BokehDiff. Renderer checks on that run: C1 3e-5, C2 0.004, C3 r̂ = 4.02 for
    r = 4.
+
+## A0 results (Dec 1, 2026; A5000 medium class with the workspace mounted; development sets d0–d3 only)
+- **Run.**
+  - The smoke chain and then the full A0 ran in one pod. The session took about 0.29 GPU-h against the 0.75 cap. The
+    full chain took 868 s.
+  - Renders took 2.0 s on average (2.9 s at most), with every PISA call in fp32.
+  - Files: `results/A0/` (`thresholds512.json`, `calib512.json`, `cal_plan.json`, `ref512.json`, `sep512.json`,
+    `scenes512.json`, `log_a0.txt`).
+  - The 220-file validation split gave 48 eligible photos; the skipped ones are listed in `scenes512.json`.
+  - Launch note: no small-class A5000 exists (the first pod stayed Pending). The run used `-l gpu-class=medium` with
+    `-W`, and the workspace mounted.
+- **Checks.**
+  - C1 max 3e-5 (≤ 0.1).
+  - C2 max 0.021 (≤ 0.25).
+  - C3: the single-plane render matches the disk within 0.017–0.056, and the estimator recovers 4.04, 8.02 and 12.01
+    px. Passed.
+  - C4: identical repeat render (max diff 0), and every PISA call was fp32.
+  - **C5: flagged.** The mean α̂ in the pane on the no-glass versions was 0.006, **0.052**, 0.010 and 0.006 against
+    ≤ 0.05; d1 is over by 0.002.
+- **Benchmark calibration.**
+  - Delivered far-plane blur against K is consistent across sets. For example, K = 12 gives 8.3–9.4 px.
+  - K ≥ 48, and K = 32 on d3, are beyond the estimator's 24 px range (unmeasurable) and were dropped as the fit
+    specifies.
+  - Frozen K for r = 4 / 8 / 12 px: **7.74 / 11.20 / 14.33**. No level was replaced.
+- **Seed variability.** σ_seed for the set-level pane error was 0.014–0.058 (×255) across the seven methods, and σ_ref
+  was 0.006. So the "≥ 2 σ_seed" part of A1-2 is about 0.1, far below the 25% relative part.
+- **CAL's deployed plan on development sets (descriptive).** The estimated gap fell back on d0 G, where no behind tile
+  qualified, giving K 21–39. That is far above the benchmark calibration. On the other sets K was 8–28.
+- **Budget.** A1 is projected at 0.52 GPU-h against its 1.25 cap.
+- **Development errors (descriptive only; no decision is made on development sets).** Seed-0 pane error (×255) for
+  d0–d3:
+
+  | Method | d0 | d1 | d2 | d3 |
+  |---|---|---|---|---|
+  | CAL | 18.4 | 9.8 | 4.8 | 8.6 |
+  | A | 17.3 | 11.1 | 5.0 | 12.3 |
+  | S | 15.9 | 8.1 | 3.2 | 7.9 |
+  | BLEND | 14.6 | 7.9 | 3.7 | 7.9 |
+  | SEP-full | 13.3 | 11.4 | 5.4 | 8.7 |
+  | SEP-oracle | 11.6 | 8.4 | 4.4 | 8.1 |
+  | OR-BD | 11.0 | 6.8 | 2.1 | 7.5 |
+
+- **C5 against the code (needs a decision before A1).**
+  - The plan's C5 text says that if the condition fails, "SEP-full is flagged; it is never dropped".
+  - `score512.py` instead counted C5 in `all_checks_pass`, which would make A1's reading "not interpretable".
+  - SEP-full is not a candidate for S\* and enters neither A1-1 nor A1-2.
+  - Proposed correction, to record before A1 if approved: C5 flags SEP-full and is excluded from `all_checks_pass`.
+    Every SEP-full result is reported with the flag.

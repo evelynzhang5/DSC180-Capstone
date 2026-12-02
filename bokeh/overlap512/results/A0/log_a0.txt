@@ -1,0 +1,151 @@
+== [2026-12-01 17:46:52] session start STAGE=A0 code=4a72fe1
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-c1a48854-3148-f9e5-255b-7d40e862b2b1)
+torch 2.2.1+cu121 cuda True
+38ff937 clearer readme
+Fetching 220 files:   0%|          | 0/220 [00:00<?, ?it/s]Fetching 220 files: 100%|██████████| 220/220 [00:00<00:00, 7990.81it/s]
+RB_VAL /home/yuz271/hf-cache/hub/datasets--timseizinger--RealBokeh_3MP/snapshots/8d070105c6b4b9cefb1ac39e9b85ae613e9b0eeb/validation/in 220 files
+== [2026-12-01 17:46:55] SMOKE A0
+== [2026-12-01 17:46:55] scenes
+t10 tint 7_f22.JPG 148_f22.JPG 60_f22.JPG tries 2 blob 0.26 cover 0.37 {'pane': 86242, 'surface': 0, 'overlap': 86242, 'transmission': 0, 'band': 37863, 'outside': 483764}
+t11 grid 96_f22.JPG 169_f22.JPG 103_f22.JPG tries 1 blob 0.42 cover 0.43 {'pane': 270764, 'surface': 0, 'overlap': 21228, 'transmission': 249536, 'band': 56629, 'outside': 292103}
+t12 specular 196_f22.JPG 73_f22.JPG 128_f22.JPG tries 1 blob 0.32 cover 0.34 {'pane': 73245, 'surface': 0, 'overlap': 12585, 'transmission': 60660, 'band': 34339, 'outside': 498553}
+== [2026-12-01 17:47:18] separator
+d0_G_full mean alpha_hat in pane 0.086
+d0_G_oracle mean alpha_hat in pane 0.083
+d0_N_full mean alpha_hat in pane 0.006
+== [2026-12-01 17:47:21] CAL depth
+d0 G (768, 768)
+d0 P (768, 768)
+== [2026-12-01 17:47:26] calibration renders
+3 jobs -> A0/jobs_calib.json
+  0%|          | 0.00/40.2M [00:00<?, ?B/s]  0%|          | 200k/40.2M [00:00<00:20, 2.05MB/s]  4%|▍         | 1.79M/40.2M [00:00<00:04, 9.47MB/s] 19%|█▉        | 7.60M/40.2M [00:00<00:01, 31.4MB/s] 33%|███▎      | 13.4M/40.2M [00:00<00:00, 42.3MB/s] 45%|████▍     | 18.0M/40.2M [00:00<00:00, 44.7MB/s] 56%|█████▌    | 22.4M/40.2M [00:00<00:00, 43.6MB/s] 73%|███████▎  | 29.5M/40.2M [00:00<00:00, 53.5MB/s] 86%|████████▋ | 34.7M/40.2M [00:00<00:00, 48.5MB/s]100%|██████████| 40.2M/40.2M [00:00<00:00, 44.0MB/s]
+d0/calK32 K 32.00 f 0.950 seed 0 1.99s
+d0/calK8_c4 K 8.00 f 0.950 seed 0 2.00s
+bd512 A0_calib done: 3 renders, partial False, C4 {'tag': 'd0/calK8_c4', 'max_diff': 0, 'pass': True}, PISA calls {'torch.float16|torch.float32': 54}
+== [2026-12-01 17:48:02] calibration fit
+calib d0 32 {'r': 22.96524635088812, 'n_good': 2, 'n_tiles': 25}
+calibration K {'4': 8.0, '8': 12.314695844199637, '12': 17.57630095092269} levels {'4': 4.0, '8': 8.0, '12': 12.0} replaced {}
+== [2026-12-01 17:48:06] references + checks C1-C3
+C3 d0 4.0 {'set': 'd0', 'r': 4.0, 'mae_vs_disk': 0.03812905462233794, 'r_hat': 4.041987482275688, 'n_good': 25}
+checks C1 2.6610213279435953e-05 True C2 0.007445891708258415 True C3 True
+== [2026-12-01 17:48:16] variability renders
+6 jobs -> A0/jobs_vary.json
+d0/SEPF_r4_s0 K 8.00 f 0.950 seed 0 2.01s
+d0/SEPO_r4_s0 K 8.00 f 0.950 seed 0 2.00s
+d0/ORBD_r4_s0 K 8.00 f 0.950 seed 0 1.98s
+bd512 A0_vary done: 6 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 108}
+== [2026-12-01 17:48:40] thresholds
+  "SEP-full": NaN,
+  "SEP-oracle": NaN,
+  "OR-BD": NaN
+ },
+ "sigma_ref_pane": 0.004753813413766752,
+ "checks": {
+  "C1": true,
+  "C2": true,
+  "C3": true,
+  "C4": true,
+  "C4_pisa_fp32": true,
+  "C5": true,
+  "C5_values": [
+   {
+    "set": "d0",
+    "mean_alpha_hat_pane": 0.005614981055259705
+   }
+  ]
+ },
+ "all_checks_pass": true,
+ "render_s_mean": 2.161786993344625,
+ "render_s_max": 2.9589977264404297,
+ "a1_renders": 288,
+ "a1_projected_gpu_h": 0.536312255859375,
+ "a1_cap_gpu_h": 1.25,
+ "a1_within_cap": true,
+ "calibration": {
+  "K": {
+   "4": 8.0,
+   "8": 12.314695844199637,
+   "12": 17.57630095092269
+  },
+  "level_used": {
+   "4": 4.0,
+   "8": 8.0,
+   "12": 12.0
+  },
+  "replaced": {}
+ }
+}
+== [2026-12-01 17:48:45] A0 chain done in 110 s (cap 2697 s)
+== [2026-12-01 17:48:45] FULL A0
+== [2026-12-01 17:48:46] scenes
+t10 tint 7_f22.JPG 148_f22.JPG 60_f22.JPG tries 2 blob 0.26 cover 0.37 {'pane': 86242, 'surface': 0, 'overlap': 86242, 'transmission': 0, 'band': 37863, 'outside': 483764}
+t11 grid 96_f22.JPG 169_f22.JPG 103_f22.JPG tries 1 blob 0.42 cover 0.43 {'pane': 270764, 'surface': 0, 'overlap': 21228, 'transmission': 249536, 'band': 56629, 'outside': 292103}
+t12 specular 196_f22.JPG 73_f22.JPG 128_f22.JPG tries 1 blob 0.32 cover 0.34 {'pane': 73245, 'surface': 0, 'overlap': 12585, 'transmission': 60660, 'band': 34339, 'outside': 498553}
+== [2026-12-01 17:49:10] separator
+d3_G_full mean alpha_hat in pane 0.051
+d3_G_oracle mean alpha_hat in pane 0.065
+d3_N_full mean alpha_hat in pane 0.006
+== [2026-12-01 17:49:15] CAL depth
+d3 G (768, 768)
+d3 P (768, 768)
+== [2026-12-01 17:49:19] calibration renders
+37 jobs -> A0/jobs_calib.json
+d3/calK48 K 48.00 f 0.950 seed 0 1.99s
+d3/calK64 K 64.00 f 0.950 seed 0 1.99s
+d0/calK4_c4 K 4.00 f 0.950 seed 0 2.01s
+bd512 A0_calib done: 37 renders, partial False, C4 {'tag': 'd0/calK4_c4', 'max_diff': 0, 'pass': True}, PISA calls {'torch.float16|torch.float32': 666}
+== [2026-12-01 17:50:58] calibration fit
+calib d3 64 {'r': nan, 'n_good': 0, 'n_tiles': 26}
+calibration K {'4': 7.741862727421159, '8': 11.199206255531038, '12': 14.328521100273276} levels {'4': 4.0, '8': 8.0, '12': 12.0} replaced {}
+== [2026-12-01 17:51:20] references + checks C1-C3
+C3 d3 12.0 {'set': 'd3', 'r': 12.0, 'mae_vs_disk': 0.0285349775627047, 'r_hat': 12.01008880220598, 'n_good': 25}
+checks C1 2.953603147365317e-05 True C2 0.021414274286938147 True C3 True
+== [2026-12-01 17:52:47] variability renders
+216 jobs -> A0/jobs_vary.json
+d3/SEPF_r12_s2 K 14.33 f 0.950 seed 2 2.00s
+d3/SEPO_r12_s2 K 14.33 f 0.950 seed 2 2.00s
+d3/ORBD_r12_s2 K 14.33 f 0.950 seed 2 2.00s
+bd512 A0_vary done: 216 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 3888}
+== [2026-12-01 18:01:12] thresholds
+  "C5_values": [
+   {
+    "set": "d0",
+    "mean_alpha_hat_pane": 0.005614981055259705
+   },
+   {
+    "set": "d1",
+    "mean_alpha_hat_pane": 0.05177260935306549
+   },
+   {
+    "set": "d2",
+    "mean_alpha_hat_pane": 0.010111026465892792
+   },
+   {
+    "set": "d3",
+    "mean_alpha_hat_pane": 0.006407114211469889
+   }
+  ]
+ },
+ "all_checks_pass": false,
+ "render_s_mean": 2.0010953269622944,
+ "render_s_max": 2.9480185508728027,
+ "a1_renders": 288,
+ "a1_projected_gpu_h": 0.522701716698982,
+ "a1_cap_gpu_h": 1.25,
+ "a1_within_cap": true,
+ "calibration": {
+  "K": {
+   "4": 7.741862727421159,
+   "8": 11.199206255531038,
+   "12": 14.328521100273276
+  },
+  "level_used": {
+   "4": 4.0,
+   "8": 8.0,
+   "12": 12.0
+  },
+  "replaced": {}
+ }
+}
+== [2026-12-01 18:03:13] A0 chain done in 868 s (cap 2587 s)
+== [2026-12-01 18:03:13] A0 done

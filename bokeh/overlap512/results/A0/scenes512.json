@@ -1,0 +1,400 @@
+{
+ "source": "RealBokeh_3MP validation/in f22",
+ "n_files": 220,
+ "skipped": [
+  {
+   "file": "200_f22.JPG",
+   "textured_frac": 0.4375
+  },
+  {
+   "file": "157_f22.JPG",
+   "textured_frac": 0.4930555555555556
+  }
+ ],
+ "sets": {
+  "d0": {
+   "split": "dev",
+   "family": "text",
+   "far": "197_f22.JPG",
+   "mid": "44_f22.JPG",
+   "opq": "135_f22.JPG",
+   "textured_frac": [
+    0.9652777777777778,
+    1.0,
+    0.9375
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.3727847205268012,
+   "blob_cover_of_pane": 0.6439434874461688,
+   "pane_frac": 0.1043277316623264,
+   "regions_px": {
+    "pane": 61535,
+    "surface": 0,
+    "overlap": 8997,
+    "transmission": 52538,
+    "band": 32962,
+    "outside": 510925
+   }
+  },
+  "d1": {
+   "split": "dev",
+   "family": "strokes",
+   "far": "180_f22.JPG",
+   "mid": "182_f22.JPG",
+   "opq": "104_f22.JPG",
+   "textured_frac": [
+    0.9791666666666666,
+    0.8402777777777778,
+    1.0
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.31480852762858075,
+   "blob_cover_of_pane": 0.6138224832214765,
+   "pane_frac": 0.3157721625434028,
+   "regions_px": {
+    "pane": 186250,
+    "surface": 0,
+    "overlap": 9184,
+    "transmission": 177066,
+    "band": 51494,
+    "outside": 377050
+   }
+  },
+  "d2": {
+   "split": "dev",
+   "family": "tint",
+   "far": "198_f22.JPG",
+   "mid": "146_f22.JPG",
+   "opq": "167_f22.JPG",
+   "textured_frac": [
+    0.9652777777777778,
+    0.8402777777777778,
+    1.0
+   ],
+   "geometry_tries": 2,
+   "blob_frame_frac": 0.34120824601915145,
+   "blob_cover_of_pane": 0.7113000895535118,
+   "pane_frac": 0.11927117241753472,
+   "regions_px": {
+    "pane": 70349,
+    "surface": 0,
+    "overlap": 70349,
+    "transmission": 0,
+    "band": 33637,
+    "outside": 501824
+   }
+  },
+  "d3": {
+   "split": "dev",
+   "family": "specular",
+   "far": "56_f22.JPG",
+   "mid": "26_f22.JPG",
+   "opq": "158_f22.JPG",
+   "textured_frac": [
+    0.7708333333333334,
+    0.6597222222222222,
+    0.8472222222222222
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.3582686318291558,
+   "blob_cover_of_pane": 0.6573241284111934,
+   "pane_frac": 0.4691840277777778,
+   "regions_px": {
+    "pane": 276736,
+    "surface": 0,
+    "overlap": 39627,
+    "transmission": 237109,
+    "band": 60384,
+    "outside": 282120
+   }
+  },
+  "t01": {
+   "split": "test",
+   "family": "text",
+   "far": "164_f22.JPG",
+   "mid": "142_f22.JPG",
+   "opq": "35_f22.JPG",
+   "textured_frac": [
+    0.9513888888888888,
+    0.9930555555555556,
+    0.6666666666666666
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.372051027086046,
+   "blob_cover_of_pane": 0.3986446715935015,
+   "pane_frac": 0.4407026502821181,
+   "regions_px": {
+    "pane": 259937,
+    "surface": 0,
+    "overlap": 24441,
+    "transmission": 235496,
+    "band": 61928,
+    "outside": 298147
+   }
+  },
+  "t02": {
+   "split": "test",
+   "family": "strokes",
+   "far": "71_f22.JPG",
+   "mid": "184_f22.JPG",
+   "opq": "105_f22.JPG",
+   "textured_frac": [
+    0.8263888888888888,
+    1.0,
+    0.9444444444444444
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.2841962178548177,
+   "blob_cover_of_pane": 0.20385384732805006,
+   "pane_frac": 0.1332821316189236,
+   "regions_px": {
+    "pane": 78613,
+    "surface": 0,
+    "overlap": 0,
+    "transmission": 78613,
+    "band": 36122,
+    "outside": 492238
+   }
+  },
+  "t03": {
+   "split": "test",
+   "family": "dust",
+   "far": "188_f22.JPG",
+   "mid": "151_f22.JPG",
+   "opq": "18_f22.JPG",
+   "textured_frac": [
+    0.9305555555555556,
+    0.9930555555555556,
+    0.8541666666666666
+   ],
+   "geometry_tries": 3,
+   "blob_frame_frac": 0.2810008790757921,
+   "blob_cover_of_pane": 0.4731049269741503,
+   "pane_frac": 0.3733249240451389,
+   "regions_px": {
+    "pane": 220196,
+    "surface": 0,
+    "overlap": 950,
+    "transmission": 219246,
+    "band": 59584,
+    "outside": 339060
+   }
+  },
+  "t04": {
+   "split": "test",
+   "family": "tint",
+   "far": "83_f22.JPG",
+   "mid": "173_f22.JPG",
+   "opq": "91_f22.JPG",
+   "textured_frac": [
+    1.0,
+    0.6597222222222222,
+    1.0
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.3115131590101454,
+   "blob_cover_of_pane": 0.5712737420815441,
+   "pane_frac": 0.3190239800347222,
+   "regions_px": {
+    "pane": 188168,
+    "surface": 0,
+    "overlap": 188168,
+    "transmission": 0,
+    "band": 55471,
+    "outside": 373144
+   }
+  },
+  "t05": {
+   "split": "test",
+   "family": "grid",
+   "far": "199_f22.JPG",
+   "mid": "17_f22.JPG",
+   "opq": "39_f22.JPG",
+   "textured_frac": [
+    1.0,
+    0.7569444444444444,
+    0.7222222222222222
+   ],
+   "geometry_tries": 6,
+   "blob_frame_frac": 0.3479585647583008,
+   "blob_cover_of_pane": 0.4764380136486684,
+   "pane_frac": 0.4183688693576389,
+   "regions_px": {
+    "pane": 246764,
+    "surface": 0,
+    "overlap": 45662,
+    "transmission": 201102,
+    "band": 56416,
+    "outside": 314076
+   }
+  },
+  "t06": {
+   "split": "test",
+   "family": "specular",
+   "far": "77_f22.JPG",
+   "mid": "190_f22.JPG",
+   "opq": "172_f22.JPG",
+   "textured_frac": [
+    0.7916666666666666,
+    1.0,
+    0.7291666666666666
+   ],
+   "geometry_tries": 2,
+   "blob_frame_frac": 0.2734668519761827,
+   "blob_cover_of_pane": 0.5889439167436968,
+   "pane_frac": 0.2659522162543403,
+   "regions_px": {
+    "pane": 156865,
+    "surface": 0,
+    "overlap": 10359,
+    "transmission": 146506,
+    "band": 44932,
+    "outside": 409715
+   }
+  },
+  "t07": {
+   "split": "test",
+   "family": "text",
+   "far": "179_f22.JPG",
+   "mid": "61_f22.JPG",
+   "opq": "152_f22.JPG",
+   "textured_frac": [
+    0.9097222222222222,
+    0.9930555555555556,
+    0.6597222222222222
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.2947429021199544,
+   "blob_cover_of_pane": 0.39728558984862394,
+   "pane_frac": 0.2880655924479167,
+   "regions_px": {
+    "pane": 169908,
+    "surface": 0,
+    "overlap": 21792,
+    "transmission": 148116,
+    "band": 53056,
+    "outside": 392612
+   }
+  },
+  "t08": {
+   "split": "test",
+   "family": "strokes",
+   "far": "201_f22.JPG",
+   "mid": "115_f22.JPG",
+   "opq": "80_f22.JPG",
+   "textured_frac": [
+    0.5763888888888888,
+    0.6736111111111112,
+    1.0
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.39969391292995876,
+   "blob_cover_of_pane": 0.6213498054015804,
+   "pane_frac": 0.5750189887152778,
+   "regions_px": {
+    "pane": 339160,
+    "surface": 0,
+    "overlap": 8581,
+    "transmission": 330579,
+    "band": 74008,
+    "outside": 212876
+   }
+  },
+  "t09": {
+   "split": "test",
+   "family": "dust",
+   "far": "209_f22.JPG",
+   "mid": "101_f22.JPG",
+   "opq": "219_f22.JPG",
+   "textured_frac": [
+    0.9305555555555556,
+    0.5972222222222222,
+    0.9791666666666666
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.2827749252319336,
+   "blob_cover_of_pane": 0.6399416750062547,
+   "pane_frac": 0.1355319552951389,
+   "regions_px": {
+    "pane": 79940,
+    "surface": 0,
+    "overlap": 1001,
+    "transmission": 78939,
+    "band": 34833,
+    "outside": 491612
+   }
+  },
+  "t10": {
+   "split": "test",
+   "family": "tint",
+   "far": "7_f22.JPG",
+   "mid": "148_f22.JPG",
+   "opq": "60_f22.JPG",
+   "textured_frac": [
+    1.0,
+    1.0,
+    0.9236111111111112
+   ],
+   "geometry_tries": 2,
+   "blob_frame_frac": 0.25875239902072483,
+   "blob_cover_of_pane": 0.3745325653393938,
+   "pane_frac": 0.1462164984809028,
+   "regions_px": {
+    "pane": 86242,
+    "surface": 0,
+    "overlap": 86242,
+    "transmission": 0,
+    "band": 37863,
+    "outside": 483764
+   }
+  },
+  "t11": {
+   "split": "test",
+   "family": "grid",
+   "far": "96_f22.JPG",
+   "mid": "169_f22.JPG",
+   "opq": "103_f22.JPG",
+   "textured_frac": [
+    1.0,
+    0.9027777777777778,
+    0.7013888888888888
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.42151864369710285,
+   "blob_cover_of_pane": 0.42792362537117196,
+   "pane_frac": 0.4590589735243056,
+   "regions_px": {
+    "pane": 270764,
+    "surface": 0,
+    "overlap": 21228,
+    "transmission": 249536,
+    "band": 56629,
+    "outside": 292103
+   }
+  },
+  "t12": {
+   "split": "test",
+   "family": "specular",
+   "far": "196_f22.JPG",
+   "mid": "73_f22.JPG",
+   "opq": "128_f22.JPG",
+   "textured_frac": [
+    1.0,
+    0.7083333333333334,
+    0.9861111111111112
+   ],
+   "geometry_tries": 1,
+   "blob_frame_frac": 0.3220393922593858,
+   "blob_cover_of_pane": 0.34008123421393954,
+   "pane_frac": 0.12418111165364583,
+   "regions_px": {
+    "pane": 73245,
+    "surface": 0,
+    "overlap": 12585,
+    "transmission": 60660,
+    "band": 34339,
+    "outside": 498553
+   }
+  }
+ }
+}
