@@ -293,15 +293,23 @@ By category (on target / preserved / joint):
 - **D4** (true transmission) was not rerun. Experiment A already showed on synthetic scenes that with true transmission, external compositing removes most overlap error. There is no true transmission for real scenes.
 
 **Diagnosis (bounded to BokehDiff 38ff937 small, these 24 RealBokeh validation scenes at 1024 × 768, requests 4–12 px).**
-- **Control: largely solved for blur amount.**
-  - The frozen round 45 controller transfers from generated to real photos: on target 0.78, against 0.32 fixed; median error 1.4 px.
-  - The remaining misses are mostly over-blur on overlap scenes (0.62); a better depth model fixed some of them.
-- **Inputs: a secondary factor here.**
-  - A stronger depth model fixed 3 cells. A depth-consistent mask fixed none, although masks often disagree with the real
-    focus (E3 failed in 15 / 24 scenes).
-- **Rendering: the binding limit.**
-  - BokehDiff loses pixel-scale subject detail even when asked for no blur. That caps joint success at 0.31; no control or input change tested here removes it.
-  - It is mild (median 0.63 of the input's high-frequency energy) and below the range of real re-captures.
+**Headline (after review).** On these 24 scenes, calibrated BokehDiff delivers the requested blur much more often than the
+fixed setting. But subject-detail loss, already present at zero request, limits joint success. The tested input
+corrections resolved relatively few failures.
+
+- **Control.**
+  - The frozen round 45 controller reaches the request in 0.78 of cells, against 0.32 fixed (median error 1.4 px).
+  - Some misses remain, mostly over-blur on overlap scenes (0.62).
+  - This is not "control solved": 22% of requests still miss.
+- **Inputs.**
+  - On 6 exploratory diagnostic scenes, a stronger depth model fixed 3 of 16 failed cells and the depth-consistent mask fixed none.
+  - This does **not** show that inputs are unimportant. The diagnosis covered six scenes, and the masks disagree with the
+    photographer's focus in 15 / 24 scenes (E3).
+- **Rendering.**
+  - BokehDiff loses pixel-scale subject detail even at zero request, and none of the tested corrections removed it.
+  - It is mild (median 0.63 of the input's high-frequency energy, below the 0.70–1.30 range of real re-captures).
+  - These results identify the **full pipeline**, not which component causes the loss: preprocessing, the VAE encoder–decoder,
+    or the one-step denoiser.
 
 **Recommended next research question.** Can the in-focus region keep the input's pixel-scale detail while BokehDiff still
 supplies the blur? For example, transfer the input's high frequencies back inside a validated focus region, or treat
