@@ -248,6 +248,11 @@ def calib():
 
 
 # ---------------------------------------------------------------- A0: variability, checks, budget
+def interpretable(checks):
+    """plan: C1-C4 failures make the stage not interpretable; C5 only flags SEP-full (never dropped)."""
+    return bool(all(checks[k] for k in ["C1", "C2", "C3", "C4", "C4_pisa_fp32"]))
+
+
 def thresholds():
     run = C.jload(f"{C.OUT}/render/bd512_A0_vary.json")
     cal = C.jload(f"{C.OUT}/A0/calib512.json")
@@ -276,7 +281,7 @@ def thresholds():
     ref_per = np.mean([v for v in ref["seconds"].values()])
     proj_h = (n_a1 * np.mean(rs) + C.N_TEST * len(C.LEVELS) * ref_per / 2 + 2 * 300 + 600) / 3600
     out = dict(sigma_seed=sig, sigma_ref_pane=ref.get("sigma_ref_pane"), dev_err_pane_seed0=level_err,
-               checks=checks, all_checks_pass=bool(all(v for k, v in checks.items() if k != "C5_values")),
+               checks=checks, all_checks_pass=interpretable(checks), sep_full_flagged=not checks["C5"],
                render_s_mean=float(np.mean(rs)), render_s_max=float(np.max(rs)), a1_renders=n_a1,
                a1_projected_gpu_h=float(proj_h), a1_cap_gpu_h=1.25, a1_within_cap=bool(proj_h <= 1.25),
                calibration=dict(K=cal["K"], level_used=cal["level_used"], replaced=cal["replaced"]))
@@ -315,7 +320,8 @@ def decide():
                abs_reduction=float(g.mean() - o.mean()), two_sigma_seed=float(2 * sig))
     a12["pass"] = bool(a12["rel_change"] <= -0.25 and bOG["hi"] < 0 and a12["n_better"] >= 8
                        and a12["abs_reduction"] >= 2 * sig)
-    if not th["all_checks_pass"]:
+    sep_flag = not th["checks"]["C5"]
+    if not interpretable(th["checks"]):
         reading = "NOT INTERPRETABLE: an A0 check failed"
     elif a11["pass"] and a12["pass"]:
         reading = "A1-1 and A1-2 pass: Experiment B is justified on this benchmark (plan B next, smoke test first)"
@@ -323,7 +329,7 @@ def decide():
         reading = "A1-1 fails: no meaningful overlap-concentrated error established; do not train for this benchmark"
     else:
         reading = "A1-1 passes, A1-2 fails: error not removed with true layers; B as planned not justified"
-    report = dict(S_star=Sst, mean_pane=mean_pane, A1_1=a11, A1_2=a12, reading=reading,
+    report = dict(S_star=Sst, mean_pane=mean_pane, sep_full_flagged_C5=sep_flag, A1_1=a11, A1_2=a12, reading=reading,
                   per_region={m: {k: float(np.nanmean([setval(G, s, m, k) for s in sids])) for k in REGS}
                               for m in ALL_METHODS},
                   decomposition=dict(layer_information=float(g.mean() - o.mean()), editor_rendering=float(o.mean())))

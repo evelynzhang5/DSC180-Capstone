@@ -60,6 +60,17 @@ if [ "$STAGE" = A0 ]; then
     rm -rf "$OUT512"; mkdir -p "$OUT512"
     stamp "FULL A0"; a0_chain $(( A0_CAP - ($(date +%s) - SESSION_T0) )) || { stamp "A0 FAILED or stopped"; exit 1; }
     stamp "A0 done"
-else
-    stamp "A1 is launched only after A0's outputs are committed (not implemented in this launcher yet)"; exit 1
+elif [ "$STAGE" = A1 ]; then
+    A1_CAP=4500   # 1.25 GPU-h from session start
+    export SMOKE=0 OUT512=$REPO/outputs/overlap512 T0_512=$SESSION_T0 CHAIN_CAP=$A1_CAP
+    [ -f "$OUT512/A0/thresholds512.json" ] || { stamp "A0 outputs missing"; exit 1; }
+    mkdir -p "$OUT512/A1"
+    stamp "separator";  python $Q/sep512.py A1 "$SEP47/full.pt" "$SEP47/oracle.pt" | tail -3 || exit 1
+    stamp "CAL depth";  python $Q/depth512.py A1 2>&1 | grep -v -i warn | tail -2 || exit 1
+    stamp "test renders"; python $Q/score512.py jobs A1 test || exit 1
+    bdrun "$OUT512/A1/jobs_test.json" A1_test || exit 1
+    stamp "references"; python $Q/ref512.py A1 | tail -2 || exit 1
+    stamp "decision";   python $Q/score512.py decide 2>&1 | tail -80 || exit 1
+    el=$(( $(date +%s) - SESSION_T0 )); stamp "A1 done in $el s (cap $A1_CAP s)"
+    [ $el -le $A1_CAP ] || stamp "LEDGER: A1 exceeded its cap"
 fi

@@ -315,3 +315,11 @@ launch.
   - SEP-full is not a candidate for S\* and enters neither A1-1 nor A1-2.
   - Proposed correction, to record before A1 if approved: C5 flags SEP-full and is excluded from `all_checks_pass`.
     Every SEP-full result is reported with the flag.
+
+## Correction before A1 (approved Dec 1, before any test-set output)
+- **C5 now follows the plan's own C5 text.** A C5 failure flags SEP-full (never dropped) and no longer counts toward
+  `all_checks_pass`. Only C1–C4 decide whether a stage is interpretable (`score512.interpretable`).
+- **SEP-full is flagged** in A1 (`sep_full_flagged_C5`) because of d1's 0.052. SEP-full enters neither A1-1 nor A1-2.
+- **Launcher.** The A1 chain was added: separator, CAL depth, 288 test renders, references, decision. The ledger runs
+  from session start with a 4,500 s cap (1.25 GPU-h).
+- **Dry run.** The test-job and decision code was dry-run on synthetic photos with a stand-in for BokehDiff (test only).
