@@ -1,0 +1,146 @@
+{
+ "reviewer": "Claude, Dec 1 2026, before any Study 14 output; panels: input with candidate (green) and BiRefNet (magenta) outlines, f/2.0 capture, sharpness ratio",
+ "finding": "The frozen sharpness-map candidate (f/2 vs f/22 high-pass energy ratio >= 0.6) was accepted in 0/35 scenes: defocused bright highlights in the f/2 capture have sharp disc edges and score as 'sharp', and flat in-focus surfaces score low. Per the frozen fallback, the BiRefNet mask is used where it matches the visibly in-focus object in the f/2 capture.",
+ "decisions": {
+  "v22": {
+   "decision": "birefnet",
+   "note": "receding log; its far upper-left end is defocused in the f/2 capture (caution)"
+  },
+  "v70": {
+   "decision": "exclude",
+   "note": "BiRefNet covers the airplane plus the defocused houses behind it; candidate follows bokeh highlights"
+  },
+  "v79": {
+   "decision": "birefnet",
+   "note": "wreath and candle in focus in f/2"
+  },
+  "v121": {
+   "decision": "birefnet",
+   "note": "fence bars"
+  },
+  "v134": {
+   "decision": "birefnet",
+   "note": "railing"
+  },
+  "v42": {
+   "decision": "birefnet",
+   "note": "train"
+  },
+  "v204": {
+   "decision": "birefnet",
+   "note": "starship model"
+  },
+  "v11": {
+   "decision": "birefnet",
+   "note": "plush toys"
+  },
+  "v12": {
+   "decision": "birefnet",
+   "note": "rooster statue (lamp post partly included)"
+  },
+  "v29": {
+   "decision": "birefnet",
+   "note": "sign"
+  },
+  "v187": {
+   "decision": "birefnet",
+   "note": "angel figures"
+  },
+  "v125": {
+   "decision": "birefnet",
+   "note": "iron railing"
+  },
+  "v203": {
+   "decision": "birefnet",
+   "note": "stone block"
+  },
+  "v23": {
+   "decision": "birefnet",
+   "note": "toy car"
+  },
+  "v211": {
+   "decision": "exclude",
+   "note": "model is defocused in the f/2 capture (Study 13 E3 also failed)"
+  },
+  "v15": {
+   "decision": "birefnet",
+   "note": "vine twig; thin wires in the mask are defocused in f/2 (caution)"
+  },
+  "v216": {
+   "decision": "birefnet",
+   "note": "branch"
+  },
+  "v38": {
+   "decision": "birefnet",
+   "note": "soap bottle and register"
+  },
+  "v126": {
+   "decision": "birefnet",
+   "note": "red tassel ornament"
+  },
+  "v131": {
+   "decision": "exclude",
+   "note": "glass stack is soft in the f/2 capture"
+  },
+  "v30": {
+   "decision": "birefnet",
+   "note": "cars"
+  },
+  "v213": {
+   "decision": "birefnet",
+   "note": "metal dispenser"
+  },
+  "v144": {
+   "decision": "birefnet",
+   "note": "bottle"
+  },
+  "v192": {
+   "decision": "exclude",
+   "note": "mask covers far bottles that are defocused in f/2; near bottles are the focus"
+  },
+  "v149": {
+   "decision": "birefnet",
+   "note": "fence posts"
+  },
+  "v212": {
+   "decision": "birefnet",
+   "note": "rake"
+  },
+  "v140": {
+   "decision": "birefnet",
+   "note": "horse"
+  },
+  "v33": {
+   "decision": "birefnet",
+   "note": "receding radiator; far part defocused in f/2 (caution)"
+  },
+  "v13": {
+   "decision": "birefnet",
+   "note": "mannequin with hair"
+  },
+  "v156": {
+   "decision": "birefnet",
+   "note": "chair back slats"
+  },
+  "v120": {
+   "decision": "birefnet",
+   "note": "mannequin"
+  },
+  "v24": {
+   "decision": "birefnet",
+   "note": "front chair; far chair legs in the mask are defocused in f/2 (caution)"
+  },
+  "v162": {
+   "decision": "birefnet",
+   "note": "curtain"
+  },
+  "v195": {
+   "decision": "birefnet",
+   "note": "car seats"
+  },
+  "v6": {
+   "decision": "birefnet",
+   "note": "rose"
+  }
+ }
+}

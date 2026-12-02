@@ -134,3 +134,22 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
 - Foreground defocus.
 - Other editors.
 - Any training.
+
+## Implementation notes (recorded before launch; no Study 14 output existed)
+1. **Focus regions** (`focus514.json`, reviewed before any Study 14 output).
+   - The frozen sharpness candidate (f/2 vs f/22 high-pass energy ratio ≥ 0.6) was **accepted in 0 / 35 scenes**.
+     Defocused bright highlights in the f/2 capture have sharp disc edges and score as "sharp", and flat in-focus surfaces score low.
+   - Per the frozen fallback, the **BiRefNet mask** is used in 31 scenes where it matches the visibly in-focus object.
+     Five of those are marked *caution*: v22, v33, v15, v24 receding subjects or thin parts defocused in f/2.
+   - 4 scenes are **excluded**: v70, v211, v131, v192.
+   - That leaves 4 real audit scenes (v79, v22, v42, v11), 20 real development scenes and 11 real confirmation scenes.
+   - The privileged regions therefore equal the masks BokehDiff itself was given.
+2. **P2 runs inside BokehDiff's own pipeline object** (`vae514.py`, via `inference_hf.main` like every render), so it
+   uses the same VAE weights and dtype. It copies the pipeline's encode, force_upcast handling, decode, postprocess and
+   uint8 truncation. P1 is computed on CPU in the scorer.
+3. **Confirmation renders** (real BD-monotone, zero request, synthetic d0–d3) run only after Stage B has selected an arm,
+   so the confirmation scenes stay untouched until then.
+4. **Seam measure in the dry run.** It did not respond to the injected seam (its median over the contour band stays 0).
+   Unless the real Stage 0 differs, seams are descriptive only, as the plan specifies.
+5. **Real halo_sharp** uses Study 13's stored Base depth and the median depth in the focus region.
+6. **Smoke chain:** 1 real + 1 synthetic scene, r = 4, before the full run in the same pod.
