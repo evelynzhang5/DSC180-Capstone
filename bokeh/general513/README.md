@@ -185,3 +185,28 @@ GPU work: preparation, plus one zero-request render per method per test scene ("
 - Absolute optical radius.
 - Real transmission maps.
 - Model training of any kind.
+
+## Implementation notes (recorded before launch; no output from these scenes existed)
+1. **Preservation thresholds, made mechanical.** Each threshold side uses the should-fail cases it targets:
+   - hf_ratio low side: softening (whole and subject-only) and whole-image blur;
+   - hf_ratio high side: sharpening;
+   - detail and colour_shift: scene replacement.
+
+   The rule counts as valid only if the low hf_ratio side exists, since softening is the main risk, and the test-set gate holds.
+2. **Zero-request renders.** BD at K = 0 and Bokehlicious at f/20 run in Q2's job lists, so they count against Q2's
+   budget. They are descriptive.
+3. **Controller calls.** The monotone K is computed in `jobs513.py` with `plan45`/`fit42.gap`'s definitions and
+   `fit45.plan_K` on `rule45.json`. The formulas are identical; `plan45.py` itself is not called because its output paths
+   are round 45's.
+4. **Smoke chain.** First 4 labelled candidates per category; test scenes truncated to 2; r = 4 only. It runs before the full queue in the same pod.
+5. **Real added blur** of every aperture is measured on each dev and test scene's evaluation tiles in Q1
+   (`realblur513.json`). Q4 uses no real references.
+6. **Runtime.**
+   - BokehDiff end to end = median render time + median Depth Anything V2 Base + median BiRefNet time, all on the A5000 with models loaded.
+   - POST = BiRefNet time; its CPU blur is not timed.
+   - Bokehlicious = render time.
+7. **D2 mask input.** The rule takes the BiRefNet mask at ≥ 0.5 (image size) and the stored depth after BokehDiff's
+   preprocessing.
+8. **Dry run.** Preparation, Q1–Q4 and every Q4 branch (D1, D2, D3) ran end to end on CPU. It used the real local inputs with
+   stand-in depth, masks, captures and renders (test only, not results). One bug was fixed: Q3 selection now skips
+   scenes without Q2 rows.
