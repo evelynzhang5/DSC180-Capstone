@@ -140,7 +140,7 @@ If both qualify, the one with the lower synthetic band error is selected. **If n
    - The frozen sharpness candidate (f/2 vs f/22 high-pass energy ratio ≥ 0.6) was **accepted in 0 / 35 scenes**.
      Defocused bright highlights in the f/2 capture have sharp disc edges and score as "sharp", and flat in-focus surfaces score low.
    - Per the frozen fallback, the **BiRefNet mask** is used in 31 scenes where it matches the visibly in-focus object.
-     Five of those are marked *caution*: v22, v33, v15, v24 receding subjects or thin parts defocused in f/2.
+     Four of those are marked *caution*: v22, v33, v15, v24 receding subjects or thin parts defocused in f/2.
    - 4 scenes are **excluded**: v70, v211, v131, v192.
    - That leaves 4 real audit scenes (v79, v22, v42, v11), 20 real development scenes and 11 real confirmation scenes.
    - The privileged regions therefore equal the masks BokehDiff itself was given.
