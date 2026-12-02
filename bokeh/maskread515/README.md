@@ -161,3 +161,14 @@ Branch `q2-maskread515` (off `q2-preserve514`). A5000, medium class, course work
 - Fixed-order grids, failures included.
 - Runtime accounting.
 - A conclusion that separates **mask readability**, **editing usefulness** and **practical advantage**.
+
+## Implementation notes (recorded before launch; no Study 15 output existed)
+1. **Two launches.**
+   - **A:** a full smoke chain (4 images per set, 2 epochs, every stage through Q3) into `outputs/maskread515_smoke`, then the real Q1 (manifests, Depth Anything and BiRefNet preparation, downstream eligibility, metric validation, hook checks H1–H3, BiRefNet timing) into `outputs/maskread515`. Then stop.
+   - Manifests and checks are committed before **B**, which runs Q2 and, only if the gate passes, Q3.
+2. **Parquet rows are read selectively:** the first 1.6 N + 10 candidates of the frozen permutation, extended if needed. The permutation is over all rows, from parquet metadata.
+3. **Feature stitching** is done at latent resolution: each tile's output is upsampled (nearest) to the tile's latent size, weighted by the pipeline's Gaussian tile kernel, then average-pooled to the location's resolution. Tile offsets may not be multiples of 2 or 4, so stitching at a coarser grid would misalign.
+4. **H4** (backbone frozen, gradients only on the readout) holds by construction. Readouts train on cached fp16 features, and BokehDiff is not in the training graph. The trainer optimises only readout parameters.
+5. **Downstream BokehDiff output** per scene and request: Depth Anything V2 Base depth, BiRefNet focus and the round 45 controller gap from BiRefNet-based `regions40` tiles (the deployed pipeline).
+   - If BiRefNet leaves no behind tile, the gap uses the reference-based eligibility tiles, and this is flagged per job.
+   - Synthetic scenes reuse their existing PBD renders (true single depth, benchmark K), identical for every arm.
