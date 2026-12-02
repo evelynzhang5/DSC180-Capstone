@@ -1,0 +1,104 @@
+== [2026-12-01 18:31:29] session start STAGE=A1 code=fa1cdf1
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-11acb083-d618-23a4-a9d3-244618bebe76)
+torch 2.2.1+cu121 cuda True
+38ff937 clearer readme
+Fetching 220 files:   0%|          | 0/220 [00:00<?, ?it/s]Fetching 220 files: 100%|██████████| 220/220 [00:00<00:00, 8518.55it/s]
+RB_VAL /home/yuz271/hf-cache/hub/datasets--timseizinger--RealBokeh_3MP/snapshots/8d070105c6b4b9cefb1ac39e9b85ae613e9b0eeb/validation/in 220 files
+== [2026-12-01 18:31:31] separator
+t12_G_full mean alpha_hat in pane 0.079
+t12_G_oracle mean alpha_hat in pane 0.086
+t12_N_full mean alpha_hat in pane 0.022
+== [2026-12-01 18:31:45] CAL depth
+t12 G (768, 768)
+t12 P (768, 768)
+== [2026-12-01 18:31:51] test renders
+288 jobs -> A1/jobs_test.json
+t12/ORBD_r12_s0 K 14.33 f 0.950 seed 0 1.98s
+t12/PBD_r12_s0 K 14.33 f 0.950 seed 0 1.99s
+t12/PCAL_r12_s0 K 17.25 f 0.865 seed 0 1.99s
+bd512 A1_test done: 288 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 5184}
+== [2026-12-01 18:43:14] references
+t12 r 8.0 2.3s
+t12 r 12.0 2.3s
+== [2026-12-01 18:44:38] decision
+  "n_worse_both": 6,
+  "pass": false
+ },
+ "A1_2": {
+  "rel_change": -0.19191863667536602,
+  "OR_minus_S": {
+   "n": 12,
+   "est": -0.9277158035270155,
+   "lo": -1.3411301900691492,
+   "hi": -0.5683579615683715
+  },
+  "n_better": 12,
+  "abs_reduction": 0.9277158035270161,
+  "two_sigma_seed": 0.05687524439028026,
+  "pass": false
+ },
+ "reading": "A1-1 fails: no meaningful overlap-concentrated error established; do not train for this benchmark",
+ "per_region": {
+  "CAL": {
+   "pane": 9.924217673102666,
+   "surface": NaN,
+   "overlap": 17.69237278448001,
+   "transmission": 9.251105618991524,
+   "band": 9.709397407128284,
+   "outside": 6.990889260480909
+  },
+  "A": {
+   "pane": 10.20372881056639,
+   "surface": NaN,
+   "overlap": 12.885122769161864,
+   "transmission": 10.105151601925376,
+   "band": 7.428584588199814,
+   "outside": 3.212057624001156
+  },
+  "S": {
+   "pane": 6.321506304833771,
+   "surface": NaN,
+   "overlap": 18.044462634219045,
+   "transmission": 5.473009985821634,
+   "band": 5.235377767621615,
+   "outside": 3.253979829205706
+  },
+  "BLEND": {
+   "pane": 6.067301868682506,
+   "surface": NaN,
+   "overlap": 13.905257331794436,
+   "transmission": 5.460356850613827,
+   "band": 5.062107698617392,
+   "outside": 3.253979829205706
+  },
+  "SEP-full": {
+   "pane": 6.5349550546392585,
+   "surface": NaN,
+   "overlap": 13.805639683421992,
+   "transmission": 5.965251937001587,
+   "band": 5.61837795824862,
+   "outside": 3.9839196531415992
+  },
+  "SEP-oracle": {
+   "pane": 4.833901592872738,
+   "surface": NaN,
+   "overlap": 5.110192215248127,
+   "transmission": 4.854883631211157,
+   "band": 4.648855287822367,
+   "outside": 3.872872566394936
+  },
+  "OR-BD": {
+   "pane": 3.9061857893457215,
+   "surface": NaN,
+   "overlap": 2.6009587087959978,
+   "transmission": 4.098541559408383,
+   "band": 3.6998763252189533,
+   "outside": 3.283386258204312
+  }
+ },
+ "decomposition": {
+  "layer_information": 0.9277158035270161,
+  "editor_rendering": 3.9061857893457215
+ }
+}
+== [2026-12-01 18:48:40] A1 done in 1031 s (cap 4500 s)

@@ -323,3 +323,57 @@ launch.
 - **Launcher.** The A1 chain was added: separator, CAL depth, 288 test renders, references, decision. The ledger runs
   from session start with a 4,500 s cap (1.25 GPU-h).
 - **Dry run.** The test-job and decision code was dry-run on synthetic photos with a stand-in for BokehDiff (test only).
+
+## A1 results (Dec 1, 2026; 12 test sets t01–t12; A5000 medium class with the workspace mounted)
+- **Run.**
+  - 288 renders, partial = False, every PISA call fp32.
+  - Total 1,031 s (about 0.29 GPU-h, cap 1.25), so the whole of Experiment A used about 0.58 GPU-h.
+  - Files: `results/A1/` (`score512.json` holds every per-set, per-level and per-region number; `log_a1.txt`).
+  - SEP-full is flagged by A0's C5 (d1). On the test N versions its mean α̂ in the pane was 0.002–0.033.
+- **Strongest known-map baseline: S\* = SEP-oracle** (round 47 separator given the true α). Mean pane error (×255):
+
+  | Method | Pane error |
+  |---|---|
+  | OR-BD | 3.91 |
+  | SEP-oracle | 4.83 |
+  | BLEND | 6.07 |
+  | S | 6.32 |
+  | SEP-full | 6.53 (flagged) |
+  | CAL | 9.92 |
+  | A | 10.20 |
+
+- **A1-1 (overlap error exists): FAILS.**
+  - S\*'s error on G is 4.83, against BD-true's 4.28 on N and 6.34 on P. The ratio to max(N, P) is 0.76 (needed ≥ 1.25); against N alone it is 1.13.
+  - G − N = +0.55 [0.11, 1.05]: the CI excludes 0, but the effect is far below the threshold.
+  - G − P = −1.51 [−3.37, +0.21].
+  - G was worse than both N and P in 6/12 sets (needed 8).
+  - The opaque in-focus object (P) had a *higher* error than the glass in 7/12 sets.
+- **A1-2 (headroom with true layers): FAILS** (reported for completeness; the reading follows A1-1).
+  - OR-BD is better than S\* in 12/12 sets, with paired difference −0.93 [−1.34, −0.57].
+  - That is a 19% relative reduction, against the ≥ 25% required. The 2 σ_seed part (0.06) is met.
+- **Frozen reading:** "A1-1 fails: no meaningful overlap-concentrated error is established for the strongest known-map
+  baseline under this reference; do not train a new method for this benchmark." Experiment B as planned is therefore
+  not started.
+- **Reported, not decided (bounded to this benchmark).**
+  - **Mixed-pixel error** (overlap region, 0.2 < α < 0.8):
+    - The simple known-map methods are high: S 18.0, BLEND 13.9, A 12.9.
+    - SEP-oracle is 5.1 and OR-BD 2.6.
+    - With the true transparency, external separation and compositing already removes most of the overlap error.
+  - **Surface-detail correlation** (median across levels): SEP-oracle 0.94–0.96 and OR-BD 0.93–0.97, against BLEND
+    0.48–0.71, S 0.22–0.64 and CAL 0.33–0.56.
+  - **Delivered far-plane blur outside the pane:** within tolerance for every known-depth method at every level.
+    - For example, 3.9 / 8.9 / 11.8 px for S at 4 / 8 / 12 px.
+    - CAL: 2.5 / 6.8 / 11.1 px.
+  - **Transmission patches inside the pane** (4 sets measurable):
+    - A leaves the background sharp (about 1.2 px at every level), as expected for the pane-at-focus map.
+    - S, BLEND and SEP-* deliver close to the request.
+  - **The practical gap is larger than the overlap gap.**
+    - CAL (estimated depth) is at 9.92 and the flagged SEP-full (estimated α) at 6.53, against SEP-oracle's 4.83 with the
+      true α.
+    - On this benchmark most of the remaining error comes from not knowing the transparency and depth, not from how
+      known maps are used.
+    - This is an observation for planning, not a tested claim.
+  - **Decomposition for S\*:** 0.93 from layer information (S\* − OR-BD) and 3.91 from the editor's own rendering
+    (OR-BD vs the reference).
+- **Not tested:** curved glass, reflections, refraction, foreground blur, real photographs, other editors, and families
+  beyond the six used. The reference is a planar multi-plane aperture model, not camera ground truth.
