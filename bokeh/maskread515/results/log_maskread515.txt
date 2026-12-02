@@ -1,0 +1,48 @@
+== [2026-12-02 13:07:49] session STAGE=A code=4055f52
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-c1a48854-3148-f9e5-255b-7d40e862b2b1)
+== [2026-12-02 13:07:50] SMOKE chain
+train 4 kept; 0 ambiguous skipped
+dev 4 kept; 2 ambiguous skipped
+test 4 kept; 0 ambiguous skipped
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/maskread515_smoke/data/train successfully.
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/maskread515_smoke/data/dev successfully.
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/maskread515_smoke/data/test successfully.
+downstream 2 of 4
+metric validation {'identity': 1.0, 'iou_monotone': 1.0, 'fn_up_on_erosion': 1.0, 'fp_up_on_dilation': 1.0, 'thin_removal': 0.333, 'shift_lowers_bf': 0.5} {'identity': True, 'iou_monotone': True, 'fn_up_on_erosion': True, 'fp_up_on_dilation': True, 'thin_removal': False, 'shift_lowers_bf': False}
+Using pretrained models from HuggingFace...
+  0%|          | 0.00/40.2M [00:00<?, ?B/s]  0%|          | 144k/40.2M [00:00<00:29, 1.45MB/s]  4%|▍         | 1.80M/40.2M [00:00<00:03, 10.8MB/s] 28%|██▊       | 11.3M/40.2M [00:00<00:00, 51.1MB/s] 44%|████▍     | 17.8M/40.2M [00:00<00:00, 54.1MB/s] 69%|██████▉   | 27.7M/40.2M [00:00<00:00, 71.0MB/s] 88%|████████▊ | 35.5M/40.2M [00:00<00:00, 74.4MB/s]100%|██████████| 40.2M/40.2M [00:00<00:00, 62.6MB/s]
+BiRefNet s/image 0.30972814559936523
+8 feature jobs ['train', 'dev']
+loaded 4 4 0s
+dev means {'LIN': {'iou': 0.028, 'bf': 0.06, 'fn': 0.964, 'fp': 0.035, 'thin_recall': 0.003}, 'DEC': {'iou': 0.418, 'bf': 0.239, 'fn': 0.251, 'fp': 0.145, 'thin_recall': 0.587}, 'RGB': {'iou': 0.273, 'bf': 0.299, 'fn': 0.179, 'fp': 0.486, 'thin_recall': 0.678}, 'BRN': {'iou': 0.881, 'bf': 0.926, 'fn': 0.031, 'fp': 0.023, 'thin_recall': 0.782}}
+GATE {'D_star': 'DEC', 'rgb_margin': 0.06916393835619, 'dIoU_vs_RGB': 0.14545514927142317, 'se_vs_RGB': 0.034581969178095, 'dIoU_vs_BRN': -0.4627030813926448, 'se_vs_BRN': 0.04129231444252888, 'bf_D': 0.23935553089158249, 'bf_BRN': 0.9256516302899823, 'D_end_to_end_s': 2.950367975234985, 'BRN_s': 0.30972814559936523, 'meaningful_vs_RGB': True, 'plausible_vs_BRN_quality': False, 'plausible_vs_BRN_cost': False, 'pass': False}
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/maskread515_smoke/data/syn successfully.
+20 feature jobs ['test', 'syn']
+regions: 4 images; 2 with measurable background blur; 1 with measurable foreground defocus
+test masks {'BRN': {'iou': 0.982519332806425, 'bf': 0.9634289835872802, 'fn': 0.003604826976293813, 'fp': 0.007124453270758223, 'thin_recall': 0.7790121782428795}, 'RGB': {'iou': 0.30452148698484505, 'bf': 0.2461777409276699, 'fn': 0.2615821596708721, 'fp': 0.5369820617722567, 'thin_recall': 0.4862987199343196}, 'DEC': {'iou': 0.19864059273396817, 'bf': 0.12653564959046693, 'fn': 0.6989805779309891, 'fp': 0.11860210187313373, 'thin_recall': 0.7035236014758718}}
+2 BD-monotone jobs
+bd512 q3 done: 2 renders, partial False, C4 {}, PISA calls {'torch.float16|torch.float32': 48}
+decision {'D_star': 'DEC', 'editing_usefulness_vs_RGB': {'n': 2, 'est': 0.0, 'lo': 0.0, 'hi': 0.0}, 'useful': False, 'joint_R3_minus_R1': -0.5, 'copied_bg_R3_minus_R1': {'n': 2, 'est': 0.09362415538226365, 'lo': 0.07994700856425788, 'hi': 0.10730130220026941}, 'missed_R3_minus_R1': {'n': 2, 'est': 0.6200173096806993, 'lo': 0.3686050322251757, 'hi': 0.871429587136223}, 'practical': False}
+summary {'real': {'R0': {'joint': 0.5, 'on_target': 1.0, 'preserved': 0.5, 'copied_bg': 0.0, 'missed': 1.0}, 'R1': {'joint': 1.0, 'on_target': 1.0, 'preserved': 1.0, 'copied_bg': 0.0010178117048346056, 'missed': 0.0005875066889694684}, 'R2': {'joint': 0.5, 'on_target': 0.5, 'preserved': 1.0, 'copied_bg': 0.3313691067213289, 'missed': 0.26535513788002685}, 'R3': {'joint': 0.5, 'on_target': 1.0, 'preserved': 0.5, 'copied_bg': 0.09464196708709825, 'missed': 0.6206048163696688}, 'R4': {'joint': 1.0, 'on_target': 1.0, 'preserved': 1.0, 'copied_bg': 0.0, 'missed': 0.0}}, 'syn': {'R0': {'joint': 1.0, 'on_target': 1.0, 'preserved': 1.0, 'copied_bg': 0.0, 'missed': 1.0, 'band_err': 7.122187578421542}, 'R1': {'joint': 1.0, 'on_target': 1.0, 'preserved': 1.0, 'copied_bg': 0.022312114520673113, 'missed': 0.0, 'band_err': 5.548042074756831}, 'R2': {'joint': 0.0, 'on_target': 0.0, 'preserved': 1.0, 'copied_bg': 0.551003198050712, 'missed': 0.6408053325150446, 'band_err': 6.844777482004678}, 'R3': {'joint': 1.0, 'on_target': 1.0, 'preserved': 1.0, 'copied_bg': 0.1821442168582959, 'missed': 0.7729419185461737, 'band_err': 6.277046210394124}, 'R4': {'joint': 1.0, 'on_target': 1.0, 'preserved': 1.0, 'copied_bg': 0.0, 'missed': 0.0, 'band_err': 5.59482910287928}}}
+== [2026-12-02 13:13:21] smoke done in 331 s
+== [2026-12-02 13:13:21] Q1
+train 400 kept; 48 ambiguous skipped
+dev 100 kept; 21 ambiguous skipped
+test 300 kept; 24 ambiguous skipped
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/maskread515/data/train successfully.
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/maskread515/data/dev successfully.
+Data preparation completed for /home/yuz271/DSC180-Capstone/outputs/maskread515/data/test successfully.
+downstream 60 of 300
+metric validation {'identity': 1.0, 'iou_monotone': 1.0, 'fn_up_on_erosion': 1.0, 'fp_up_on_dilation': 1.0, 'thin_removal': 0.7, 'shift_lowers_bf': 0.08} {'identity': True, 'iou_monotone': True, 'fn_up_on_erosion': True, 'fp_up_on_dilation': True, 'thin_removal': False, 'shift_lowers_bf': False}
+check {'id': 'de0307', 'H1_output_hooks_vs_none_maxdiff': 0, 'H2_output_repeat_maxdiff': 0, 'H2_feature_repeat_maxdiff': {'mid': 0.0, 'up0': 0.0, 'up2': 0.0}, 'H3_shapes': {'mid': [1, 1280, 32, 42], 'up0': [1, 1280, 64, 84], 'up2': [1, 320, 128, 168]}, 'tiles': 12, 'seconds': 2.94641375541687}
+check {'id': 'de0198', 'H1_output_hooks_vs_none_maxdiff': 0, 'H2_output_repeat_maxdiff': 0, 'H2_feature_repeat_maxdiff': {'mid': 0.0, 'up0': 0.0, 'up2': 0.0}, 'H3_shapes': {'mid': [1, 1280, 32, 42], 'up0': [1, 1280, 64, 84], 'up2': [1, 320, 128, 168]}, 'tiles': 12, 'seconds': 2.954315662384033}
+BiRefNet s/image 0.3126235008239746
+== [2026-12-02 13:28:33] STAGE A done (session 1244 s); commit manifests and checks before STAGE B
+== [2026-12-02 13:29:49] session STAGE=B code=2a485b3
+GPU 0: NVIDIA RTX A5000 (UUID: GPU-faab5526-3d21-ea49-daf3-8c90e13776b4)
+== [2026-12-02 13:29:50] Q2
+500 feature jobs ['train', 'dev']
+loaded 400 100 19s
+dev means {'LIN': {'iou': 0.558, 'bf': 0.559, 'fn': 0.218, 'fp': 0.073, 'thin_recall': 0.413}, 'DEC': {'iou': 0.613, 'bf': 0.682, 'fn': 0.17, 'fp': 0.066, 'thin_recall': 0.511}, 'RGB': {'iou': 0.328, 'bf': 0.307, 'fn': 0.276, 'fp': 0.252, 'thin_recall': 0.566}, 'BRN': {'iou': 0.877, 'bf': 0.929, 'fn': 0.06, 'fp': 0.015, 'thin_recall': 0.733}}
+GATE {'D_star': 'DEC', 'rgb_margin': 0.03882455334667413, 'dIoU_vs_RGB': 0.2852389254080099, 'se_vs_RGB': 0.019412276673337066, 'dIoU_vs_BRN': -0.26360451176174027, 'se_vs_BRN': 0.019629218295463866, 'bf_D': 0.6816552467202018, 'bf_BRN': 0.9289168576284388, 'D_end_to_end_s': 2.9650631666183473, 'BRN_s': 0.3126235008239746, 'meaningful_vs_RGB': True, 'bf_usable': False, 'plausible_vs_BRN_quality': False, 'plausible_vs_BRN_cost': False, 'pass': False}
+== [2026-12-02 14:02:33] GATE FAILED: stop (no Q3); session 1964 s

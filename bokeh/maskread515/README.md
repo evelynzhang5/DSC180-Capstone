@@ -194,3 +194,29 @@ Branch `q2-maskread515` (off `q2-preserve514`). A5000, medium class, course work
     - **thin-structure recall.** Recall of the removed thin part was ≤ 0.1 in 100%, but IoU stayed ≥ 0.9 in only 70%; on many DIS objects the thin part is a large share of the mask.
 - **Consequence for the gate (applying the frozen rule, recorded before Stage B):** the quality alternative "boundary F(D*) ≥ boundary F(BRN)" is disabled, because boundary F is descriptive. The quality clause uses IoU only. `train515.py` reads `metric_validation.json` and applies this.
 - **Smoke chain (4 images per set, 2 epochs; pipeline test only, not results):** every stage, Q3 included, ran end to end.
+
+## Q2 results and stop (Stage B, Dec 2)
+- **Session:** 1,964 s. **Study total ≈ 3,208 s ≈ 0.89 of 4.0 GPU-h.**
+- **Files:** `results/Q2/gate.json` (per-image development metrics for every arm), `results/log_maskread515.txt`.
+- **Feature extraction** (500 training and development images): median 2.96 s per image; peak GPU memory 10.7 GB.
+
+| Development (DIS-VD, 100) | IoU | Missed subject (FN) | False background (FP) | Boundary F (descriptive) | Thin recall (descriptive) | Trainable params | Training (cached) | Readout per image | Mask end-to-end per image |
+|---|---|---|---|---|---|---|---|---|---|
+| LIN (`up_blocks.0`, linear) | 0.558 | 0.218 | 0.073 | 0.559 | 0.41 | 1.3 k | 50 s | 0.003 s | 2.96 s (incl. zero pass) |
+| **DEC** (3 locations) | **0.613** | 0.170 | 0.066 | 0.682 | 0.51 | 332 k | 78 s | 0.003 s | **2.97 s** |
+| RGB-only | 0.328 | 0.276 | 0.252 | 0.307 | 0.57 | 390 k | 109 s | 0.005 s | 0.005 s |
+| BiRefNet (frozen) | **0.877** | 0.060 | 0.015 | 0.929 | 0.73 | 0 (≈ 220 M frozen) | — | — | **0.31 s** |
+
+- **Gate (frozen): FAILED, so the study stops. No Q3; Q4 stays unrun.**
+  - **Meaningful advantage over RGB: yes.** IoU(DEC) − IoU(RGB) = +0.285 (bootstrap SE 0.019; margin 0.039).
+  - **Plausible quality advantage over BiRefNet: no.** IoU(DEC) − IoU(BRN) = −0.264 (SE 0.020; needed ≥ −0.02). DEC beat BiRefNet on 3 / 100 images. The boundary-F alternative was disabled by Q1's validation, and DEC was also lower there (0.68 vs 0.93, descriptive).
+  - **Plausible cost advantage: no.** 2.97 s per image (the zero-request pass dominates) against BiRefNet's 0.31 s.
+- **Caveats.**
+  - BiRefNet was trained on DIS-TR and model-selected on DIS-VD/TEs, so the development comparison leans towards it. It also has ~220 M parameters trained on the full 3,000-image DIS-TR; the readouts had 400 images and ≤ 0.4 M parameters.
+  - The untouched AM-2k test set was **not evaluated**, as the gate requires. Generalisation to it is unknown for every arm.
+
+**Conclusion (separating the three questions, bounded to these features, readouts and data).**
+- **Mask readability: yes, partly.** Frozen BokehDiff zero-request features carry substantial subject information: a 1.3 k-parameter linear readout of one layer reaches IoU 0.56, and a 0.33 M decoder 0.61. An RGB-only decoder of the same size, trained on the same 400 images, reaches 0.33.
+- **Editing usefulness: not tested.** The gate stopped the study before the downstream restoration comparison.
+- **Practical advantage: none shown.** The best diffusion readout is far below the external segmenter BokehDiff already uses (0.61 vs 0.88 IoU) and about 10× slower per image, because it needs the extra zero-request pass.
+- On this evidence, replacing BiRefNet's mask with a diffusion-feature readout is not justified. The open question from Study 14 stands: an internal method needs a validated boundary measure and a demonstrated, repeatable boundary failure of simple restoration before it has a target.
