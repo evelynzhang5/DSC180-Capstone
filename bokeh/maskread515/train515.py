@@ -133,7 +133,9 @@ if __name__ == "__main__":
              dIoU_vs_BRN=float(np.mean(dI(D, "BRN"))), se_vs_BRN=se_b, bf_D=res[D]["mean"]["bf"], bf_BRN=res["BRN"]["mean"]["bf"],
              D_end_to_end_s=d_cost, BRN_s=brn_s)
     g["meaningful_vs_RGB"] = bool(g["dIoU_vs_RGB"] >= g["rgb_margin"])
-    g["plausible_vs_BRN_quality"] = bool(g["dIoU_vs_BRN"] >= -max(0.01, se_b) or g["bf_D"] >= g["bf_BRN"])
+    mv = C.jload(f"{C.OUT}/Q1/metric_validation.json")["valid"]     # README Q1: a metric failing validation is descriptive only
+    g["bf_usable"] = bool(mv.get("shift_lowers_bf", False))
+    g["plausible_vs_BRN_quality"] = bool(g["dIoU_vs_BRN"] >= -max(0.01, se_b) or (g["bf_usable"] and g["bf_D"] >= g["bf_BRN"]))
     g["plausible_vs_BRN_cost"] = bool(np.isfinite(brn_s) and d_cost < brn_s)
     g["pass"] = bool(g["meaningful_vs_RGB"] and (g["plausible_vs_BRN_quality"] or g["plausible_vs_BRN_cost"]))
     C.jdump(dict(gate=g, arms={k: {kk: vv for kk, vv in v.items() if kk != "per_image"} for k, v in res.items()},

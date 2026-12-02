@@ -172,3 +172,25 @@ Branch `q2-maskread515` (off `q2-preserve514`). A5000, medium class, course work
 5. **Downstream BokehDiff output** per scene and request: Depth Anything V2 Base depth, BiRefNet focus and the round 45 controller gap from BiRefNet-based `regions40` tiles (the deployed pipeline).
    - If BiRefNet leaves no behind tile, the gap uses the reference-based eligibility tiles, and this is flagged per job.
    - Synthetic scenes reuse their existing PBD renders (true single depth, benchmark K), identical for every arm.
+
+## Q1 results (Stage A, Dec 2; committed before Stage B, i.e. before any training or test evaluation)
+- **Session:** 1,244 s (smoke chain 331 s, Q1 ≈ 912 s; ≈ 0.35 GPU-h).
+- **Files:** `results/Q1/` (`manifests515.json`, `downstream515.json`, `metric_validation.json`, `feat_checks.json`, `brn_timing.json`).
+- **Manifests:**
+  - train 400 (48 ambiguous skipped), development 100 (21 skipped), test 300 (24 skipped);
+  - downstream: 60 of the 300 test images eligible.
+  - DIS train and development are disjoint by image (asserted); AM-2k is a separate source.
+- **Hook checks** (4 development images):
+  - **H1** output with hooks = output without hooks (max diff 0);
+  - **H2** repeated extraction identical (output and all three feature maps, max diff 0);
+  - **H3** 12 tiles; shapes mid 32 × 42, up0 64 × 84, up2 128 × 168 for a 1024 × 768 input (1344 × 1024 processed);
+  - zero pass 2.95 s per image; peak GPU memory 10.8 GB.
+  - **H4** holds by construction. **H5** asserted in `prep515`.
+- **BiRefNet time:** 0.31 s per image (1024² input, models loaded).
+- **Metric validation** (100 development masks):
+  - **validated:** identity, IoU (monotone under erosion and dilation), false negatives (rise under erosion), false positives (rise under dilation).
+  - **Not validated, so descriptive only:**
+    - **boundary F.** The 3 px shift check passed in only 8%, because a 3 px shift lies inside the 6 px tolerance. This is a flaw in the check's design, but the frozen rule applies.
+    - **thin-structure recall.** Recall of the removed thin part was ≤ 0.1 in 100%, but IoU stayed ≥ 0.9 in only 70%; on many DIS objects the thin part is a large share of the mask.
+- **Consequence for the gate (applying the frozen rule, recorded before Stage B):** the quality alternative "boundary F(D*) ≥ boundary F(BRN)" is disabled, because boundary F is descriptive. The quality clause uses IoU only. `train515.py` reads `metric_validation.json` and applies this.
+- **Smoke chain (4 images per set, 2 epochs; pipeline test only, not results):** every stage, Q3 included, ran end to end.
